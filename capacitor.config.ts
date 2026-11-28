@@ -4,7 +4,6 @@ const config: CapacitorConfig = {
   appId: 'com.prynce.active',
   appName: 'ACTIVE by PRYNCE',
   webDir: 'dist',
-  bundledWebRuntime: false,
   backgroundColor: '#ffffff'
 };
 
