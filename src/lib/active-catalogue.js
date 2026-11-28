@@ -22,17 +22,20 @@ export async function loadActiveCatalogue() {
     getRows('active_app_releases?select=id,app_id,version,platform,architecture,min_os_version,asset_url,asset_name,mime_type,file_size_bytes,sha256,release_notes,published_at&status=eq.published&order=published_at.desc')
   ]);
 
-  const latest = new Map();
+  const latestAndroid = new Map();
+  const latestWeb = new Map();
   for (const release of releases) {
-    const current = latest.get(release.app_id);
+    const target = release.platform === 'android' ? latestAndroid : latestWeb;
+    const current = target.get(release.app_id);
     if (!current || new Date(release.published_at || 0) > new Date(current.published_at || 0)) {
-      latest.set(release.app_id, release);
+      target.set(release.app_id, release);
     }
   }
 
   return apps.map(app => {
-    const release = latest.get(app.id);
-    const downloadUrl = release?.platform === 'android' ? release.asset_url : null;
+    const androidRelease = latestAndroid.get(app.id);
+    const webRelease = latestWeb.get(app.id);
+    const downloadUrl = androidRelease?.asset_url || null;
     return {
       id: app.slug,
       name: app.name,
@@ -40,14 +43,14 @@ export async function loadActiveCatalogue() {
       icon: '⬡',
       summary: app.summary,
       description: app.description,
-      status: downloadUrl ? `Android ${release.version} available` : (app.website_url ? 'Website available' : 'Approved listing'),
+      status: downloadUrl ? `Android ${androidRelease.version} available` : (app.website_url ? 'Website available' : 'Approved listing'),
       kind: 'Approved app',
       devices: ['This device', 'Tablet', ...(downloadUrl ? [] : [])],
-      url: app.website_url || (release?.platform === 'web' ? release.asset_url : null),
+      url: app.website_url || webRelease?.asset_url || null,
       downloadUrl,
-      releaseVersion: release?.version || null,
-      releaseSha256: release?.sha256 || null,
-      releaseSizeBytes: release?.file_size_bytes || null
+      releaseVersion: androidRelease?.version || webRelease?.version || null,
+      releaseSha256: androidRelease?.sha256 || webRelease?.sha256 || null,
+      releaseSizeBytes: androidRelease?.file_size_bytes || webRelease?.file_size_bytes || null
     };
   });
 }
