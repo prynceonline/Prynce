@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Search, Menu, Smartphone, Tv, Tablet, ChevronDown, ChevronRight, Download, ShieldCheck, Home, Gamepad2, Grid3X3, UserRound, ArrowUpRight, X, Star, Globe2, CircleHelp } from 'lucide-react';
 import './styles.css';
+import { loadActiveCatalogue } from './lib/active-catalogue.js';
 
 const apps = [
  {id:'news',name:'PRYNCE NEWS 24',category:'News',icon:'📰',summary:'News, opportunities and updates from Ghana and around the world.',status:'Website available',kind:'Prynce app',devices:['This device','Android TV','Tablet'],url:'https://headless-bkznydlmefs-prynceonline-140c.wix-site-host.com/',tone:'news'},
@@ -24,10 +25,13 @@ function AppCard({app,onOpen}) {
    <span className="app-info"><b>{app.name}</b><small>{app.category} <i>·</i> {app.kind}</small><span className="app-desc">{app.summary}</span></span>
    <ChevronRight size={18} className="arrow"/>
   </button>
-  <div className="app-card-footer"><span className="app-status"><span className={'dot '+(app.url?'live':'pending')}/>{app.status}</span>{app.url?<a href={app.url} target="_blank" rel="noreferrer">Open <ArrowUpRight size={13}/></a>:<span className="free-label">Free listing</span>}</div>
+  <div className="app-card-footer"><span className="app-status"><span className={'dot '+((app.url||app.downloadUrl)?'live':'pending')}/>{app.status}</span>{app.downloadUrl?<a href={app.downloadUrl} target="_blank" rel="noreferrer">Download <Download size={13}/></a>:app.url?<a href={app.url} target="_blank" rel="noreferrer">Open <ArrowUpRight size={13}/></a>:<span className="free-label">Free listing</span>}</div>
  </article>;
 }
 function AppStore(){
+ const [catalogueApps,setCatalogueApps]=useState(apps);
+ const [catalogueLive,setCatalogueLive]=useState(false);
+ useEffect(()=>{let active=true;loadActiveCatalogue().then(remote=>{if(!active||!remote.length)return;const names=new Set(remote.map(a=>a.name.trim().toLowerCase()));const preserved=apps.filter(a=>!names.has(a.name.trim().toLowerCase()));setCatalogueApps([...remote,...preserved]);setCatalogueLive(true)}).catch(()=>{});return()=>{active=false}},[]);
  const [query,setQuery]=useState('');
  const [category,setCategory]=useState('For you');
  const [device,setDevice]=useState('This device');
@@ -37,7 +41,7 @@ function AppStore(){
  const [activeNav,setActiveNav]=useState('Home');
  const [saved,setSaved]=useState(()=>{try{return JSON.parse(localStorage.getItem('active-saved-apps')||'[]')}catch{return []}});
  useEffect(()=>{try{localStorage.setItem('active-saved-apps',JSON.stringify(saved))}catch{}},[saved]);
- const filtered=useMemo(()=>apps.filter(a=>(category==='For you'||category==='All apps'||(category==='Games'?a.category==='Entertainment':a.category===category))&&(a.name+' '+a.category+' '+a.summary).toLowerCase().includes(query.toLowerCase())&&a.devices.includes(device)&& (activeNav!=='Saved'||saved.includes(a.id))),[query,category,device,activeNav,saved]);
+ const filtered=useMemo(()=>catalogueApps.filter(a=>(category==='For you'||category==='All apps'||(category==='Games'?a.category==='Entertainment':a.category===category))&&(a.name+' '+a.category+' '+a.summary).toLowerCase().includes(query.toLowerCase())&&a.devices.includes(device)&& (activeNav!=='Saved'||saved.includes(a.id))),[catalogueApps,query,category,device,activeNav,saved]);
  const save=(id)=>setSaved(s=>s.includes(id)?s.filter(x=>x!==id):[...s,id]);
  return <div className="store">
   <header className="topbar">
@@ -60,7 +64,7 @@ function AppStore(){
    </section>
    <section className="quick-cats"><button onClick={()=>setCategory('Entertainment')}><span className="quick-icon purple"><Tv/></span><span>Entertainment</span></button><button onClick={()=>setCategory('Shopping')}><span className="quick-icon orange"><Grid3X3/></span><span>Shopping</span></button><button onClick={()=>setCategory('Education')}><span className="quick-icon green"><Tablet/></span><span>Education</span></button><button onClick={()=>setCategory('News')}><span className="quick-icon blue"><Globe2/></span><span>News</span></button></section>
    <section className="catalogue" id="all-apps">
-    <div className="section-title"><div><span className="eyebrow">DISCOVER THE PRYNCE ECOSYSTEM</span><h2>{category==='For you'?'Apps made for you':category}</h2><p>Explore available projects and follow development of upcoming apps.</p></div><span className="result-count">{filtered.length} results</span></div>
+    <div className="section-title"><div><span className="eyebrow">DISCOVER THE PRYNCE ECOSYSTEM</span><h2>{category==='For you'?'Apps made for you':category}</h2><p>Explore available projects and follow development of upcoming apps.</p></div><span className="result-count">{filtered.length} results{catalogueLive?' · live catalogue':''}</span></div>
     <div className="filter-line"><span>Apps</span><span className="filter-device"><Smartphone size={14}/>{device}</span></div>
     <div className="app-grid">{filtered.map(a=><AppCard key={a.id} app={a} onOpen={setSelected}/>)}</div>
     {filtered.length===0&&<div className="empty"><Search/><b>No apps found for this device</b><span>Try another search or select a different device.</span></div>}
@@ -70,7 +74,7 @@ function AppStore(){
   </main>
   <footer><a className="brand" href="#"><span className="brand-logo">A<span>✦</span></span><span>ACTIVE<small>by PRYNCE</small></span></a><span>Discover more. Do more.</span><small>© {new Date().getFullYear()} Prynce · Independent app discovery platform</small></footer>
   <nav className="bottom-nav"><button className={activeNav==='Home'?'on':''} onClick={()=>{setActiveNav('Home');setCategory('For you')}}><Home/><span>Home</span></button><button className={activeNav==='Games'?'on':''} onClick={()=>{setActiveNav('Games');setCategory('Entertainment')}}><Gamepad2/><span>Games</span></button><button className={activeNav==='Apps'?'on':''} onClick={()=>{setActiveNav('Apps');setCategory('All apps')}}><Grid3X3/><span>Apps</span></button><button className={activeNav==='Saved'?'on':''} onClick={()=>{setActiveNav('Saved');setQuery('')}}><UserRound/><span>Saved</span></button></nav>
-  {selected&&<div className="modal-backdrop" onClick={()=>setSelected(null)}><div className="app-modal" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setSelected(null)}><X/></button><div className="modal-head"><AppIcon app={selected} large/><div><h2>{selected.name}</h2><span>{selected.category} · {selected.kind}</span></div></div><p>{selected.summary}</p><div className="modal-meta"><span><ShieldCheck size={15}/> {selected.url?'Website available':'Release in development'}</span><span><Globe2 size={15}/> Free to access</span></div><div className="modal-description">ACTIVE listing status: <b>{selected.status}</b>. {selected.url?'You can open the current project website.':'The Android package is not yet published. A download button will appear after a verified release is available.'}</div><div className="modal-actions">{selected.url?<a className="install-button" href={selected.url} target="_blank" rel="noreferrer">Open project <ArrowUpRight size={16}/></a>:<button className="install-button disabled" disabled><Download size={16}/> Not downloadable yet</button>}<button className="save-button" onClick={()=>save(selected.id)}>{saved.includes(selected.id)?'Saved ✓':'Save app'}</button></div></div></div>}
+  {selected&&<div className="modal-backdrop" onClick={()=>setSelected(null)}><div className="app-modal" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setSelected(null)}><X/></button><div className="modal-head"><AppIcon app={selected} large/><div><h2>{selected.name}</h2><span>{selected.category} · {selected.kind}</span></div></div><p>{selected.summary}</p><div className="modal-meta"><span><ShieldCheck size={15}/> {selected.url?'Website available':'Release in development'}</span><span><Globe2 size={15}/> Free to access</span></div><div className="modal-description">ACTIVE listing status: <b>{selected.status}</b>. {selected.downloadUrl?'A published release is available. Check the publisher and release details before installing.':selected.url?'You can open the current project website.':'The Android package is not yet published. A download button will appear after an approved release is available.'}</div><div className="modal-actions">{selected.downloadUrl?<a className="install-button" href={selected.downloadUrl} target="_blank" rel="noreferrer" download><Download size={16}/> Download release</a>:selected.url?<a className="install-button" href={selected.url} target="_blank" rel="noreferrer">Open project <ArrowUpRight size={16}/></a>:<button className="install-button disabled" disabled><Download size={16}/> Not downloadable yet</button>}<button className="save-button" onClick={()=>save(selected.id)}>{saved.includes(selected.id)?'Saved ✓':'Save app'}</button></div></div></div>}
  </div>;
 }
 createRoot(document.getElementById('root')).render(<AppStore/>);
