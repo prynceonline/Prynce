@@ -27,3 +27,12 @@
 .bottom-nav button.on{color:var(--active-purple)}
 .search-wrap:focus-within{outline-color:#d9ceff}
 @media(prefers-reduced-motion:no-preference){.app-card{transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}.app-card:hover{transform:translateY(-2px)}}
+
+/* Install affordance and small-screen touch targets */
+.install-app-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 12px;border:1px solid #ded6f0;border-radius:22px;background:#f6f2ff;color:var(--active-purple);font:700 11px 'DM Sans';white-space:nowrap;cursor:pointer;flex-shrink:0}
+.install-app-button:hover{background:#eee7ff}
+.install-help ol{padding-left:22px;color:#51485f;font:500 12px/1.8 'DM Sans'}
+.install-help li{padding-left:3px;margin:5px 0}
+.install-help-note{padding:11px 12px;background:#f7f4fc;border-radius:9px;color:#776d85;font-size:10px;line-height:1.6}
+@media(max-width:760px){.install-app-button{min-height:34px;padding:0 9px;font-size:10px}.topbar{gap:8px}.install-app-button svg{width:14px}}
+@media(max-width:380px){.install-app-button span{display:none}.install-app-button{width:34px;padding:0}}
