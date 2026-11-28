@@ -6,7 +6,7 @@
   "scope": "/Prynce/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#24105d",
+  "theme_color": "#211b59",
   "icons": [
     {
       "src": "/Prynce/active-icon.svg",
