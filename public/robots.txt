@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /Prynce/
+
+Sitemap: https://prynceonline.github.io/Prynce/sitemap.xml
