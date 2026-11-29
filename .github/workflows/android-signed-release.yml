@@ -250,35 +250,7 @@ jobs:
           test -s "$APK_PATH"
           test -s "$AAB_PATH"
           clamscan --infected --max-filesize=512M --max-scansize=1G --max-recursion=20 "$APK_PATH" "$AAB_PATH" | tee release/CLAMAV-SCAN-REPORT.txt
-          grep -Eq '^Infected files: 0        uses: actions/upload-artifact@v7
-        with:
-          name: ACTIVE-android-${{ inputs.release_label }}
-          path: |
-            release/ACTIVE-${{ inputs.release_label }}.apk
-            release/SHA256SUMS.txt
-            release/APK-SIGNATURE-VERIFICATION.txt
-            release/AAB-SIGNATURE-VERIFICATION.txt
-            android/app/build/outputs/bundle/release/app-release.aab
-            release/BUILD-INFO.txt
-            release/CLAMAV-SCAN-REPORT.txt
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Confirm candidate is private until separately approved
-        if: always()
-        run: |
-          echo "This workflow only builds and stores a signed candidate artifact."
-          echo "Use the separate publish-tested-candidate workflow only after physical-phone testing of this exact APK."
-
-  confirmation-required:
-    name: Release confirmation required
-    if: inputs.confirm_release != true
-    runs-on: ubuntu-latest
-    steps:
-      - name: Stop without building
-        run: |
-          echo "No release was authorized. Set confirm_release=true to create a signed candidate. Set confirm_real_device_qa=true only after this exact signed candidate has passed physical-phone testing; otherwise it remains a private CI artifact."
- release/CLAMAV-SCAN-REPORT.txt
+          grep -Eq "^Infected files: 0$" release/CLAMAV-SCAN-REPORT.txt
 
       - name: Upload signed Android release artifacts
         uses: actions/upload-artifact@v7
@@ -291,6 +263,7 @@ jobs:
             release/AAB-SIGNATURE-VERIFICATION.txt
             android/app/build/outputs/bundle/release/app-release.aab
             release/BUILD-INFO.txt
+            release/CLAMAV-SCAN-REPORT.txt
           if-no-files-found: error
           retention-days: 30
 
