@@ -24,9 +24,11 @@ jobs:
 
       - name: Select Xcode 26+
         run: |
-          xcodebuild -version
-          xcodebuild -showsdks | grep -q 'iOS'
-          xcodebuild -version | grep -Eq 'Xcode 26|Xcode 27'
+          XCODE_VERSION="$(xcodebuild -version)"
+          printf '%s\n' "$XCODE_VERSION"
+          xcodebuild -showsdks > "$RUNNER_TEMP/available-sdks.txt"
+          grep -q 'iOS' "$RUNNER_TEMP/available-sdks.txt"
+          printf '%s\n' "$XCODE_VERSION" | grep -Eq 'Xcode 26|Xcode 27'
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
