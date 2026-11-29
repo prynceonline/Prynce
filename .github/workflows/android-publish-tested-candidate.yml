@@ -39,10 +39,10 @@ jobs:
       - name: Download signed candidate from its original workflow run
         uses: actions/download-artifact@v4
         with:
-          github-token: \${{ github.token }}
-          repository: \${{ github.repository }}
-          run-id: \${{ inputs.candidate_run_id }}
-          name: ACTIVE-android-\${{ inputs.release_label }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.candidate_run_id }}
+          name: ACTIVE-android-${{ inputs.release_label }}
           path: candidate
 
       - name: Set up Android SDK verification tools
@@ -50,8 +50,8 @@ jobs:
 
       - name: Verify candidate hash, package identity and APK signature
         env:
-          RELEASE_LABEL: \${{ inputs.release_label }}
-          TESTED_CANDIDATE_SHA256: \${{ inputs.tested_candidate_sha256 }}
+          RELEASE_LABEL: ${{ inputs.release_label }}
+          TESTED_CANDIDATE_SHA256: ${{ inputs.tested_candidate_sha256 }}
         run: |
           set -euo pipefail
           if [[ ! "$TESTED_CANDIDATE_SHA256" =~ ^[A-Fa-f0-9]{64}$ ]]; then
@@ -61,7 +61,7 @@ jobs:
           APK_PATH="$(find candidate -type f -name "ACTIVE-$RELEASE_LABEL.apk" -print -quit)"
           test -n "$APK_PATH" && test -s "$APK_PATH"
           ACTUAL_SHA256="$(sha256sum "$APK_PATH" | awk '{print $1}')"
-          if [ "\${ACTUAL_SHA256,,}" != "\${TESTED_CANDIDATE_SHA256,,}" ]; then
+          if [ "${ACTUAL_SHA256,,}" != "${TESTED_CANDIDATE_SHA256,,}" ]; then
             echo "::error::Candidate APK does not match the hash tested on physical phones."
             echo "Expected: $TESTED_CANDIDATE_SHA256"
             echo "Actual:   $ACTUAL_SHA256"
@@ -79,8 +79,8 @@ jobs:
 
       - name: Publish the verified APK
         env:
-          GH_TOKEN: \${{ github.token }}
-          RELEASE_LABEL: \${{ inputs.release_label }}
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_LABEL: ${{ inputs.release_label }}
         run: |
           set -euo pipefail
           TAG="active-v$RELEASE_LABEL"
