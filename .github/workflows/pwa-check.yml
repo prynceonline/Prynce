@@ -59,6 +59,9 @@ jobs:
             ['HTML links manifest', html.includes('manifest.webmanifest')],
             ['privacy page exists', existsSync('public/privacy-policy.html')],
             ['external account deletion page exists', existsSync('public/delete-account.html')],
+            ['generated sitemap exists', existsSync('dist/sitemap.xml')],
+            ['PRYNCE TV has a crawlable app detail page', existsSync('dist/apps/prynce-tv/index.html')],
+            ['in-development apps are not advertised as downloads', readFileSync('dist/apps/prynce-marketplace/index.html', 'utf8').includes('not available to download yet')],
             ['manifest icon exists', manifest.icons?.some(icon => existsSync('public/' + icon.src.split('/').pop()))]
           ];
           let failed = false;
