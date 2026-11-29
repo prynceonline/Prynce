@@ -36,9 +36,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - name: Install locked dependencies
-        run: npm ci
+      - name: Install dependencies (repository currently has no npm lockfile)
+        run: npm install
       - name: Build production web app
         run: npm run build
       - name: Verify PWA shell and legal routes
