@@ -59,7 +59,7 @@ if [[ "$DEVICE_STATE" != "device" ]]; then
   "${ADB[@]}" devices -l || true
   exit 3
 fi
-DEVICE_MODEL="$("${ADB[@]}" shell getprop ro.product.manufacturer | tr -d '\r') $(" ${ADB[@]}" shell getprop ro.product.model | tr -d '\r')"
+DEVICE_MODEL="$("${ADB[@]}" shell getprop ro.product.manufacturer | tr -d '\r') $("${ADB[@]}" shell getprop ro.product.model | tr -d '\r')"
 ANDROID_RELEASE="$("${ADB[@]}" shell getprop ro.build.version.release | tr -d '\r')"
 API_LEVEL="$("${ADB[@]}" shell getprop ro.build.version.sdk | tr -d '\r')"
 ABI="$("${ADB[@]}" shell getprop ro.product.cpu.abi | tr -d '\r')"
