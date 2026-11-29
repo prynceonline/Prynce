@@ -12,6 +12,10 @@ export default function DeveloperHub({ onClose }) {
   const [session, setSession] = useState(null);
   const [mode, setMode] = useState('signup');
   const [name, setName] = useState('');
+  const [publisherName, setPublisherName] = useState('');
+  const [publisherEmail, setPublisherEmail] = useState('');
+  const [publisherWebsite, setPublisherWebsite] = useState('');
+  const [supportUrl, setSupportUrl] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [website, setWebsite] = useState('');
@@ -43,12 +47,19 @@ export default function DeveloperHub({ onClose }) {
     if (!session?.user) return;
     (async () => {
       const { data: profile } = await supabase.from('active_developer_profiles')
-        .select('user_id').eq('user_id', session.user.id).maybeSingle();
+        .select('user_id,display_name,website_url,public_contact_email,support_url')
+        .eq('user_id', session.user.id).maybeSingle();
       if (!profile) {
         const displayName = session.user.user_metadata?.display_name || session.user.email?.split('@')[0] || 'Developer';
         const { error } = await supabase.from('active_developer_profiles')
           .insert({ user_id: session.user.id, display_name: displayName });
         if (error) setMessage(error.message);
+        setPublisherName(displayName);
+      } else {
+        setPublisherName(profile.display_name || '');
+        setPublisherWebsite(profile.website_url || '');
+        setPublisherEmail(profile.public_contact_email || '');
+        setSupportUrl(profile.support_url || '');
       }
       const { data, error } = await supabase.from('active_app_submissions')
         .select('id,app_name,summary,category,status,created_at,reviewer_notes')
@@ -90,6 +101,24 @@ export default function DeveloperHub({ onClose }) {
         setSession(data.session);
       }
     } catch (error) { setMessage(error.message || 'Could not complete sign-in.'); }
+    finally { setBusy(false); }
+  };
+
+  const savePublisherProfile = async (event) => {
+    event.preventDefault();
+    if (!session?.user) return;
+    setBusy(true); setMessage('');
+    try {
+      const { error } = await supabase.from('active_developer_profiles').upsert({
+        user_id: session.user.id,
+        display_name: publisherName.trim(),
+        website_url: publisherWebsite.trim() || null,
+        public_contact_email: publisherEmail.trim() || null,
+        support_url: supportUrl.trim() || null
+      }, { onConflict: 'user_id' });
+      if (error) throw error;
+      setMessage('Public publisher profile saved. Contact details appear on app listings only after an app is approved.');
+    } catch (error) { setMessage(error.message || 'Could not save publisher details.'); }
     finally { setBusy(false); }
   };
 
@@ -191,6 +220,14 @@ export default function DeveloperHub({ onClose }) {
         <button type="button" onClick={()=>setMode(mode==='signup'?'signin':'signup')} style={{border:0,background:'transparent',color:'#5145a5',fontWeight:700,cursor:'pointer'}}>{mode==='signup'?'Already registered? Sign in':'New to ACTIVE? Create an account'}</button>
       </form> : <div style={{display:'grid',gap:16}}>
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap'}}><span style={{fontSize:13,color:'#5f5c73'}}>Signed in as <b>{session.user.email}</b></span><span style={{display:'flex',gap:7,flexWrap:'wrap'}}>{adminAccess&&<button onClick={()=>setAdminOpen(v=>!v)} style={{border:0,background:'#eeeaff',color:'#30276f',borderRadius:9,padding:'8px 12px',fontWeight:700,cursor:'pointer'}}> {adminOpen?'Hide admin review':'Admin review'} </button>}<button onClick={()=>setDeleteOpen(v=>!v)} style={{border:'1px solid #efc8c5',background:'#fff',color:'#a3332d',borderRadius:9,padding:'8px 12px',cursor:'pointer'}}>Delete account</button><button onClick={()=>supabase.auth.signOut()} style={{border:'1px solid #dedbea',background:'#fff',borderRadius:9,padding:'8px 12px',cursor:'pointer'}}>Sign out</button></span></div>
+        <form onSubmit={savePublisherProfile} style={{display:'grid',gap:10,padding:14,border:'1px solid #e8e4f1',borderRadius:13,background:'#fcfbfe'}}>
+          <div><h3 style={{margin:'0 0 4px'}}>Public developer profile</h3><p style={{margin:0,fontSize:12,lineHeight:1.5,color:'#6b6677'}}>These details help users identify and contact the publisher. They are shown publicly only beside an approved app listing.</p></div>
+          <label style={label}>Developer or studio name<input required minLength="2" maxLength="80" value={publisherName} onChange={e=>setPublisherName(e.target.value)} style={field} placeholder="Your public publisher name"/></label>
+          <label style={label}>Public contact email<input type="email" maxLength="254" value={publisherEmail} onChange={e=>setPublisherEmail(e.target.value)} style={field} placeholder="support@example.com"/></label>
+          <label style={label}>Developer website<input type="url" maxLength="500" value={publisherWebsite} onChange={e=>setPublisherWebsite(e.target.value)} style={field} placeholder="https://example.com"/></label>
+          <label style={label}>Support website (optional)<input type="url" maxLength="500" value={supportUrl} onChange={e=>setSupportUrl(e.target.value)} style={field} placeholder="https://example.com/support"/></label>
+          <button type="submit" disabled={busy} style={{...button,width:'fit-content'}}>{busy?'Saving…':'Save public publisher profile'}</button>
+        </form>
         {deleteOpen&&<section style={{border:'1px solid #efc8c5',background:'#fff8f7',borderRadius:12,padding:14,display:'grid',gap:9}}><b style={{color:'#9c302a'}}>Permanently delete your developer account?</b><p style={{margin:0,fontSize:12,lineHeight:1.6,color:'#6c4a47'}}>This removes your account, app submissions, developer profile and private uploaded APK files. This cannot be undone. Moderation audit records are retained with the account identifier detached.</p><label style={{display:'grid',gap:5,fontSize:12,fontWeight:700}}>Type DELETE to confirm<input value={deleteConfirmation} onChange={e=>setDeleteConfirmation(e.target.value)} style={field} autoComplete="off" /></label><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button type="button" disabled={deleteConfirmation!=='DELETE'||deletingAccount} onClick={deleteDeveloperAccount} style={{...button,background:'#a3332d',opacity:deleteConfirmation==='DELETE'&&!deletingAccount?1:.55}}>{deletingAccount?'Deleting…':'Permanently delete account'}</button><button type="button" onClick={()=>{setDeleteOpen(false);setDeleteConfirmation('')}} style={{...button,background:'#fff',color:'#514b65',border:'1px solid #ddd'}}>Cancel</button></div></section>}
         {adminOpen&&adminAccess&&<ActiveAdminPanel supabase={supabase} onClose={()=>setAdminOpen(false)}/>}
         <form onSubmit={submitApp} style={{display:'grid',gap:12}}>
