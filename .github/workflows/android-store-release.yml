@@ -1,0 +1,105 @@
+name: ACTIVE Android Store Release (AAB)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-aab:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Require protected signing secrets
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.ACTIVE_ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ACTIVE_ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ACTIVE_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ACTIVE_ANDROID_KEY_PASSWORD }}
+        run: |
+          for name in KEYSTORE_B64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing GitHub Actions secret for ${name}. Configure the four ACTIVE_ANDROID_* signing secrets before running a store release."
+              exit 1
+            fi
+          done
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android 16 SDK
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Sync Capacitor Android
+        run: npx cap sync android
+
+      - name: Restore protected Android signing key
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.ACTIVE_ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/active-upload-key.jks"
+          test -s "$RUNNER_TEMP/active-upload-key.jks"
+
+      - name: Build signed Android App Bundle
+        working-directory: android
+        env:
+          STORE_PASSWORD: ${{ secrets.ACTIVE_ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ACTIVE_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ACTIVE_ANDROID_KEY_PASSWORD }}
+          KEYSTORE_FILE: ${{ runner.temp }}/active-upload-key.jks
+        run: |
+          ./gradlew --no-daemon bundleRelease \
+            -Pandroid.injected.signing.store.file="$KEYSTORE_FILE" \
+            -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD" \
+            -Pandroid.injected.signing.store.type=jks
+
+      - name: Verify AAB and generate checksum
+        run: |
+          AAB="android/app/build/outputs/bundle/release/app-release.aab"
+          test -s "$AAB"
+          sha256sum "$AAB" > "$AAB.sha256"
+
+      - name: Upload signed AAB and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: active-google-play-aab
+          path: |
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/build/outputs/bundle/release/app-release.aab.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove temporary signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/active-upload-key.jks"
