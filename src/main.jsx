@@ -54,12 +54,14 @@ function AppStore(){
  useEffect(()=>{const capture=e=>{e.preventDefault();setInstallPrompt(e)};window.addEventListener('beforeinstallprompt',capture);return()=>window.removeEventListener('beforeinstallprompt',capture)},[]);
  const installApp=async()=>{if(!installPrompt){setInstallHelp(true);return}await installPrompt.prompt();setInstallPrompt(null)};
  const filtered=useMemo(()=>catalogueApps.filter(a=>(category==='For you'||category==='All apps'||(category==='Games'?a.category==='Entertainment':a.category===category))&&(a.name+' '+a.category+' '+a.summary).toLowerCase().includes(query.toLowerCase())&&a.devices.includes(device)&& (activeNav!=='Saved'||saved.includes(a.id))),[catalogueApps,query,category,device,activeNav,saved]);
+ useEffect(()=>{const sharedId=new URLSearchParams(window.location.search).get('app');if(!sharedId)return;const sharedApp=catalogueApps.find(app=>app.id===sharedId);if(sharedApp)setSelected(sharedApp)},[catalogueApps]);
  const save=(id)=>setSaved(s=>s.includes(id)?s.filter(x=>x!==id):[...s,id]);
  const shareContent=async(app=null)=>{
   const knownSlugs={news:'prynce-news-24',tv:'prynce-tv',market:'prynce-marketplace',jewelry:'step-in-jewelries',school:'school-management',rider:'rider-connect',online:'prynce-online','prynce-x':'prynce-x'};
   const rawId=app?String(app.id||app.name).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):null;
   const slug=app?(knownSlugs[rawId]||rawId):null;
-  const url=app?new URL(`apps/${slug}/`,window.location.origin+import.meta.env.BASE_URL).href:window.location.href;
+  const staticSlugs=new Set(['prynce-news-24','prynce-tv','prynce-marketplace','step-in-jewelries','school-management','rider-connect','prynce-online','prynce-x']);
+  const url=app?new URL(staticSlugs.has(slug)?`apps/${slug}/`:`?app=${encodeURIComponent(app.id)}`,window.location.origin+import.meta.env.BASE_URL).href:window.location.href;
   const title=app?`${app.name} on ACTIVE`:'Discover ACTIVE by PRYNCE';
   const text=app?`${app.name} — ${app.summary} Discover it on ACTIVE.`:'Discover apps and digital experiences from ACTIVE by PRYNCE. Browse and share free listings.';
   try{
