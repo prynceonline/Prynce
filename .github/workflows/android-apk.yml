@@ -67,6 +67,11 @@ jobs:
       - name: Sync web app into Android
         run: npx cap sync android
 
+      - name: Verify Android target SDK
+        run: |
+          grep -Eq 'targetSdkVersion[[:space:]]*=[[:space:]]*36' android/variables.gradle
+          grep -Eq 'compileSdkVersion[[:space:]]*=[[:space:]]*36' android/variables.gradle
+
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
