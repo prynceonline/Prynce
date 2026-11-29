@@ -136,7 +136,7 @@ jobs:
 
             # Fail on a fatal native or WebView process crash during this test.
             adb logcat -d -t 12000 > "artifacts/android-emulator/logcat-api-${{ matrix.api-level }}.txt"
-            if grep -E 'FATAL EXCEPTION|Fatal signal [0-9]+|Process: com\\.prynce\\.active' "artifacts/android-emulator/logcat-api-${{ matrix.api-level }}.txt"; then
+            if grep -E 'FATAL EXCEPTION|Fatal signal [0-9]+|Process: com\.prynce\.active' "artifacts/android-emulator/logcat-api-${{ matrix.api-level }}.txt"; then
               echo "::error::ACTIVE crashed on Android API ${{ matrix.api-level }}"
               exit 1
             fi
