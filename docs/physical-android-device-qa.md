@@ -9,6 +9,10 @@ This stage is separate from emulator QA. A passing emulator matrix does **not** 
 - Physical Android phones: **not yet verified** until the exact signed candidate has been installed and exercised on representative real devices.
 - Public signed APK: blocked until physical-device evidence and explicit release approval are complete.
 
+## CI workflow safety check
+
+Changes under `.github/workflows/` now trigger the pinned open-source `rhysd/actionlint` 1.7.12 container. It checks GitHub Actions workflow syntax, expressions, and embedded shell commands. A successful commit is not itself proof that this new check passed; confirm the corresponding GitHub Actions run before treating the workflow set as validated.
+
 ## Free / open-source test stack
 
 1. **Android SDK Platform-Tools (adb)** — install, launch, inspect and collect logs from a USB-connected Android phone.
