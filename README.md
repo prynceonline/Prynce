@@ -18,7 +18,7 @@ ACTIVE is Prynce's public app-discovery platform. It helps people discover appro
 - Sitemap and crawler rules for search-engine discovery.
 - Public GitHub Release containing an Android debug APK and its SHA-256 checksum.
 
-**Android download status:** No customer-facing APK is approved for download yet. The earlier debug APK is not a supported release and must not be promoted as a phone installer. The automatic debug-build workflow now retains short-lived CI test artifacts only. The signed-release workflow can create a private signed candidate; it will publish a public APK only when the user explicitly confirms that the exact candidate passed installation and core-flow checks on representative physical Android phones. A build or emulator pass alone is not proof of real-device compatibility or store approval.
+**Android download status:** No customer-facing APK is approved for download yet. The earlier debug APK is not a supported release and must not be promoted as a phone installer. The automatic debug-build workflow now retains short-lived CI test artifacts only. The historical Active.1.0 debug release has been converted to a draft so its unverified APK is no longer listed as a public release. The signed-release workflow can create a private signed candidate; it will publish a public APK only when the user explicitly confirms that the exact candidate passed installation and core-flow checks on representative physical Android phones. A build or emulator pass alone is not proof of real-device compatibility or store approval.
 
 ## Install ACTIVE on a phone now
 
@@ -38,7 +38,7 @@ The wording varies by browser and device. This installs the web app experience; 
 - **Backend:** Supabase PostgreSQL, Auth and Row Level Security, using the free tier subject to current limits.
 - **Search:** PostgreSQL full-text search through a least-privilege RPC; no service-role key in the browser.
 - **Android packaging:** Capacitor with Android Studio / Gradle.
-- **Quality and security:** Playwright browser checks, axe accessibility checks, CodeQL and dependency scanning.
+- **Quality and security:** Playwright responsive and accessibility checks, Chromium/Firefox/WebKit interaction checks, Android Emulator install/launch/rotation checks across API 26/29/33/36, CodeQL, Gitleaks and dependency scanning.
 
 No paid marketplace builder is required. Hosting, bandwidth, storage and free-tier limits still apply.
 
