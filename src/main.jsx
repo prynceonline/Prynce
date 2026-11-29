@@ -31,7 +31,7 @@ function AppCard({app,onOpen}) {
    <span className="app-info"><b>{app.name}</b><small>{app.category} <i>·</i> {app.kind}</small><span className="app-desc">{app.summary}</span></span>
    <ChevronRight size={18} className="arrow"/>
   </button>
-  <div className="app-card-footer"><span className="app-status"><span className={'dot '+((app.url||app.downloadUrl)?'live':'pending')}/>{app.status}</span>{app.downloadUrl&&!isStoreApp?<a href={app.downloadUrl} target="_blank" rel="noreferrer">Download <Download size={13}/></a>:app.url?<a href={app.url} target="_blank" rel="noreferrer">Open <ArrowUpRight size={13}/></a>:isStoreApp&&app.downloadUrl?<span className="free-label">Release on ACTIVE website</span>:<span className="free-label">Free listing</span>}</div>
+  <div className="app-card-footer"><span className="app-status"><span className={'dot '+((app.url||app.downloadUrl)?'live':'pending')}/>{app.status}</span>{app.downloadUrl&&!isStoreApp?<a href={app.downloadUrl} target="_blank" rel="noreferrer">Download <Download size={13}/></a>:app.url?<a href={app.url} target="_blank" rel="noreferrer">Open <ArrowUpRight size={13}/></a>:isStoreApp&&app.downloadUrl?<span className="free-label">Release on ACTIVE website</span>:<span className="free-label">{app.status === 'In development' ? 'Coming soon' : 'Details coming soon'}</span>}</div>
  </article>;
 }
 function AppStore(){
@@ -102,7 +102,7 @@ function AppStore(){
     {filtered.length===0&&<div className="empty"><Search/><b>No apps found for this device</b><span>Try another search or select a different device.</span></div>}
    </section>
 
-   <section className="safety"><ShieldCheck/><span><b>Free access. No account needed for public downloads.</b><small>Browse openly and download published Android releases directly. File checks happen before publication; upcoming projects are clearly marked.</small></span><a href="https://github.com/prynceonline/Prynce/releases" target="_blank" rel="noreferrer">Browse Android downloads</a></section>
+   <section className="safety"><ShieldCheck/><span><b>Browse freely. No untested APKs are promoted.</b><small>Install ACTIVE as a web app now. Android downloads will appear only after signing, security checks and representative physical-phone testing.</small></span><a href="https://prynceonline.github.io/Prynce/" aria-label="Open ACTIVE web app">Open ACTIVE</a></section>
   </main>
   {shareFeedback&&<div className="share-feedback" role="status" aria-live="polite">{shareFeedback}</div>}
   <footer><a className="brand" href="#"><span className="brand-logo"><svg className="active-mark" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d="M256 70 445 440H344L256 258 168 440H67L256 70ZM256 190 218 280H294L256 190Z"/><circle cx="302" cy="365" r="25" fill="#F4B72D"/></svg></span><span>ACTIVE<small>by PRYNCE</small></span></a><span>Discover more. Do more.</span><nav className="legal-links" aria-label="Legal information"><a href="https://prynceonline.github.io/Prynce/privacy-policy.html" target="_blank" rel="noreferrer">Privacy Policy</a><a href="https://prynceonline.github.io/Prynce/delete-account.html" target="_blank" rel="noreferrer">Delete Account</a></nav><small>© {new Date().getFullYear()} Prynce · Independent app discovery platform</small></footer>
