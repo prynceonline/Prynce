@@ -41,7 +41,7 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies (repository currently has no npm lockfile)
-        run: npm install
+        run: npm ci --no-audit --no-fund
       - name: Build production web app
         run: npm run build
       - name: Verify PWA shell and legal routes
