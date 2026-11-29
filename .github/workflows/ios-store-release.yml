@@ -133,7 +133,7 @@ jobs:
           shasum -a 256 release/ACTIVE.ipa > release/ACTIVE.ipa.sha256
 
       - name: Upload signed IPA artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: active-app-store-ipa
           path: release/*
