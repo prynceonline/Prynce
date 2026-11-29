@@ -56,7 +56,8 @@ try {
         impact: violation.impact,
         description: violation.description,
         help: violation.help,
-        nodes: violation.nodes.length
+        nodes: violation.nodes.length,
+        details: violation.nodes.map(node => ({ target: node.target, html: node.html, failureSummary: node.failureSummary }))
       }));
     });
     const blockingAccessibility = accessibility.filter(issue =>
