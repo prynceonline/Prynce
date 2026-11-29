@@ -3,6 +3,14 @@ name: Deploy ACTIVE to GitHub Pages
 on:
   push:
     branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.ts'
+      - 'vite.config.js'
   workflow_dispatch:
 
 permissions:
