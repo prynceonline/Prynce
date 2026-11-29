@@ -1,10 +1,12 @@
 # ACTIVE — PRYNCE App Discovery & Distribution
 
-ACTIVE is Prynce's public app-discovery platform. It helps people discover approved apps, open official web experiences, and download verified releases when available.
+ACTIVE is Prynce's public app-discovery platform. It helps people discover approved apps, open official web experiences, and download releases when available.
 
 - **Live website:** https://prynceonline.github.io/Prynce/
 - **Source repository:** https://github.com/prynceonline/Prynce
 - **Public releases:** https://github.com/prynceonline/Prynce/releases
+- **Current Android test download:** https://github.com/prynceonline/Prynce/releases/download/Active.1.0/app-debug.apk
+- **Android checksum file:** https://github.com/prynceonline/Prynce/releases/download/Active.1.0/app-debug.apk.sha256
 
 ## What is live
 
@@ -15,8 +17,9 @@ ACTIVE is Prynce's public app-discovery platform. It helps people discover appro
 - Protected approval workflow that publishes approved submissions into the public catalogue.
 - Public catalogue reads restricted to approved records by database policies.
 - Sitemap and crawler rules for search-engine discovery.
+- Public GitHub Release containing an Android debug APK and its SHA-256 checksum.
 
-**Important release status:** the latest verified database snapshot had no verified downloadable app releases. Do not present an APK link as available until a real binary has been built, scanned, reviewed, published and installation-tested. A website listing is not the same as an Android app download.
+**Android download status:** ACTIVE 1.0 currently has a publicly downloadable **debug/test APK**. It is not yet a signed production release, has not been represented as Play Store-ready, and should be used for testing only. The checksum is published beside the APK. A public binary link does not by itself mean that the app has passed real-device installation testing or store review.
 
 ## Install ACTIVE on a phone now
 
@@ -26,7 +29,7 @@ ACTIVE can be opened and installed as a web app without waiting for Google Play 
 2. On Android Chrome, open the browser menu and choose **Install app** or **Add to Home screen** when offered.
 3. Confirm the install, then open ACTIVE from the phone's home screen.
 
-The wording varies by browser and device. This installs the web app experience; it does not install an Android APK.
+The wording varies by browser and device. This installs the web app experience; it does not install the Android APK.
 
 ## Free/open-source architecture
 
@@ -46,7 +49,7 @@ The Supabase project contains the catalogue, developer submission and review fou
 
 Only trusted server-side review operations should approve submissions or publish releases. Never put Supabase service-role credentials, Android signing keys or passwords in frontend code, source files, issues or chat messages.
 
-The latest verified database snapshot had zero approved app listings, zero published releases and zero submissions. These counts are operational state, not demo data; do not create fake apps, reviews, downloads or release records to make the catalogue look populated.
+The latest verified database snapshot had zero approved app listings, zero published database release records and zero submissions. These are backend operational counts, separate from the static project catalogue and the GitHub-hosted ACTIVE debug APK. Do not create fake apps, reviews, downloads or database release records to make the catalogue look populated.
 
 ## Android release pipeline
 
@@ -59,7 +62,7 @@ A protected GitHub Actions workflow can build and publish a signed Android APK/A
 
 Add them privately in **Repository → Settings → Secrets and variables → Actions**. Never paste the keystore or passwords into a public issue, commit, or chat message. After configuration, run the signed Android release workflow manually with its explicit release confirmation enabled. Verify the generated signature and SHA-256 checksum, then attach the tested binary to a versioned GitHub Release.
 
-Previously generated Android debug APK and iOS simulator builds are CI artifacts for testing only. They are not signed public releases and must not be advertised as store-ready downloads.
+The currently published debug APK and iOS simulator build are testing outputs only. They are not signed public Android production releases or iOS App Store packages.
 
 ## Database migrations
 
