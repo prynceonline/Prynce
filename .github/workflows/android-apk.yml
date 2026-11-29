@@ -1,4 +1,4 @@
-name: Build ACTIVE Android APK
+name: Build and publish ACTIVE Android APK
 
 on:
   workflow_dispatch:
@@ -9,11 +9,12 @@ on:
       - 'public/**'
       - 'index.html'
       - 'package.json'
+      - 'package-lock.json'
       - 'capacitor.config.ts'
       - '.github/workflows/android-apk.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: active-android-build-${{ github.ref }}
@@ -24,15 +25,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 22.12.0
+          cache: npm
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v7
         with:
           distribution: temurin
           java-version: '21'
@@ -83,8 +85,8 @@ jobs:
       - name: Generate APK SHA-256 checksum
         run: sha256sum android/app/build/outputs/apk/debug/app-debug.apk > android/app/build/outputs/apk/debug/app-debug.apk.sha256
 
-      - name: Upload unsigned debug APK and checksum
-        uses: actions/upload-artifact@v4
+      - name: Upload APK and checksum as build artifacts
+        uses: actions/upload-artifact@v7
         with:
           name: active-android-debug-apk
           path: |
@@ -92,3 +94,12 @@ jobs:
             android/app/build/outputs/apk/debug/app-debug.apk.sha256
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish APK and checksum to public GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload Active.1.0 \
+            android/app/build/outputs/apk/debug/app-debug.apk \
+            android/app/build/outputs/apk/debug/app-debug.apk.sha256 \
+            --clobber
