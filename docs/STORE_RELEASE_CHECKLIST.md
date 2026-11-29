@@ -12,6 +12,12 @@
 
 The mobile build workflow produces an Android **debug APK** and an unsigned iOS **Simulator app**. These are engineering smoke-test artifacts only. They are not signed store releases and must not be uploaded to either store.
 
+## Store-policy functionality gate
+
+ACTIVE must offer a useful, stable and distinctive app experience—not just a thin website wrapper. Before submission, add and test meaningful app-specific features such as native-feeling search and navigation, verified publisher/release details, device compatibility, saved library, release/update history, secure link handling, accessibility and clear offline/error states. Keep the app catalogue accurate and populated with real, permission-cleared apps. Do not submit placeholder listings or pretend in-development projects are downloadable.
+
+Google Play disallows apps with limited functionality and certain website-only webviews. Apple App Review Guideline 4.2 requires an app experience beyond a repackaged website; guideline 4.2.2 has a specific catalog exception, but the app still needs real utility, quality and completeness. Review the current policies before submission.
+
 ## Google Play release gate
 
 Before a Play Store release:
