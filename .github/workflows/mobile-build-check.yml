@@ -45,7 +45,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Install web dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Build web application
         run: npm run build
       - name: Generate Android project
@@ -76,7 +76,7 @@ jobs:
         with:
           node-version: 22
       - name: Install web dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Build web application
         run: npm run build
       - name: Generate iOS project
