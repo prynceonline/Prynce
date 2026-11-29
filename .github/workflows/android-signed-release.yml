@@ -8,7 +8,12 @@ on:
         required: true
         type: string
       confirm_release:
-        description: Confirm that this is an intentional release build
+        description: Confirm that this is an intentional signed candidate build
+        required: true
+        type: boolean
+        default: false
+      confirm_real_device_qa:
+        description: Confirm that this exact signed candidate passed installation and core-flow tests on representative physical Android phones. Leave false to build a private test candidate only.
         required: true
         type: boolean
         default: false
@@ -201,6 +206,7 @@ jobs:
           retention-days: 30
 
       - name: Publish verified APK as a public GitHub Release
+        if: inputs.confirm_real_device_qa == true
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_LABEL: ${{ inputs.release_label }}
@@ -223,7 +229,7 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "ACTIVE Android $RELEASE_LABEL" \
-            --notes "Public Android APK download for ACTIVE. The APK package ID and signing certificate were checked during this build. SHA-256 checksums and signature verification details are attached. Android App Bundle is retained as a CI artifact for store submission and is not presented as a phone-install download." \
+            --notes "Public Android APK download for ACTIVE. This exact signed candidate was confirmed as having passed representative physical Android device testing. The APK package ID and signing certificate were checked during this build. SHA-256 checksums and signature verification details are attached. Android App Bundle is retained as a CI artifact for store submission and is not presented as a phone-install download." \
             --latest
 
   confirmation-required:
@@ -233,4 +239,4 @@ jobs:
     steps:
       - name: Stop without building
         run: |
-          echo "Release was not confirmed. No signing or release build was performed."
+          echo "No release was authorized. Set confirm_release=true to create a signed candidate. Set confirm_real_device_qa=true only after this exact signed candidate has passed physical-phone testing; otherwise it remains a private CI artifact."
