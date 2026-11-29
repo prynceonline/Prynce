@@ -26,7 +26,7 @@ const deviceOptions=[{label:'This device',icon:Smartphone},{label:'Android TV',i
 function AppIcon({app,large=false}) { return <span className={'app-icon '+app.tone+(large?' large':'')}>{app.icon}</span>; }
 function AppCard({app,onOpen}) {
  return <article className="app-card">
-  <button className="app-card-main" onClick={()=>onOpen(app)} aria-label={'View '+app.name}>
+  <button className="app-card-main" onClick={()=>onOpen(app)} aria-label={app.name}>
    <AppIcon app={app}/>
    <span className="app-info"><b>{app.name}</b><small>{app.category} <i>·</i> {app.kind}</small><span className="app-desc">{app.summary}</span></span>
    <ChevronRight size={18} className="arrow"/>
@@ -73,9 +73,9 @@ function AppStore(){
  };
  return <div className="store">
   <header className="topbar">
-   <a className="brand" href="#"><span className="brand-logo"><svg className="active-mark" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d="M256 70 445 440H344L256 258 168 440H67L256 70ZM256 190 218 280H294L256 190Z"/><circle cx="302" cy="365" r="25" fill="#F4B72D"/></svg></span><span>ACTIVE<small>by PRYNCE</small></span></a>
+   <a className="brand" href="#top" aria-label="ACTIVE home"><span className="brand-logo"><svg className="active-mark" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d="M256 70 445 440H344L256 258 168 440H67L256 70ZM256 190 218 280H294L256 190Z"/><circle cx="302" cy="365" r="25" fill="#F4B72D"/></svg></span><span>ACTIVE<small>by PRYNCE</small></span></a>
    <div className="search-wrap"><Search size={19}/><input aria-label="Search apps" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search apps and games"/>{query&&<button onClick={()=>setQuery('')} aria-label="Clear search"><X size={17}/></button>}</div>
-   <button className="developer-nav-button" onClick={()=>setDeveloperHubOpen(true)}><UserRound size={15}/><span>For Developers</span></button>
+   <button className="developer-nav-button" onClick={()=>setDeveloperHubOpen(true)} aria-label="For Developers"><UserRound size={15}/><span>For Developers</span></button>
    <button className="share-site-button" onClick={()=>shareContent()} aria-label="Share ACTIVE"><Share2 size={15}/><span>Share</span></button>
    <button className="install-app-button" onClick={installApp} aria-label="Install ACTIVE on this device"><Download size={15}/><span>Install</span></button>
    <a className="profile" href="#about" aria-label="About ACTIVE"><UserRound size={19}/></a>
