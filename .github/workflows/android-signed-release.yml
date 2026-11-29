@@ -1,0 +1,236 @@
+name: ACTIVE signed Android release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_label:
+        description: Human-readable release label (for example 0.1.2)
+        required: true
+        type: string
+      confirm_release:
+        description: Confirm that this is an intentional release build
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: active-android-release
+  cancel-in-progress: false
+
+jobs:
+  signed-apk:
+    name: Build, sign and verify Android APK and App Bundle
+    if: inputs.confirm_release == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Validate release label
+        env:
+          RELEASE_LABEL: ${{ inputs.release_label }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_LABEL" =~ ^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$ ]]; then
+            echo "::error::Release label must be 1-64 safe characters (letters, numbers, dot, underscore, plus or hyphen)."
+            exit 1
+          fi
+
+      - name: Validate protected release secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.ACTIVE_ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ACTIVE_ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ACTIVE_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ACTIVE_ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_B64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::A required ACTIVE_ANDROID_* repository secret is missing."
+              exit 1
+            fi
+          done
+
+      - name: Checkout source
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android 16 SDK and build tools
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Install web dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build web application
+        run: npm run build
+
+      - name: Generate and sync Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Verify Android target SDK
+        run: |
+          grep -Eq 'targetSdkVersion[[:space:]]*=[[:space:]]*36' android/variables.gradle
+          grep -Eq 'compileSdkVersion[[:space:]]*=[[:space:]]*36' android/variables.gradle
+
+      - name: Build signed Android App Bundle
+        working-directory: android
+        env:
+          STORE_PASSWORD: ${{ secrets.ACTIVE_ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ACTIVE_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ACTIVE_ANDROID_KEY_PASSWORD }}
+          KEYSTORE_FILE: ${{ runner.temp }}/active-release-keystore.jks
+          KEYSTORE_B64: ${{ secrets.ACTIVE_ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          chmod +x ./gradlew
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$KEYSTORE_FILE"
+          test -s "$KEYSTORE_FILE"
+          ./gradlew bundleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file="$KEYSTORE_FILE" \
+            -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD" \
+            -Pandroid.injected.signing.store.type=jks
+
+      - name: Build unsigned release APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Sign and verify APK; verify App Bundle; generate checksums
+        env:
+          KEYSTORE_B64: ${{ secrets.ACTIVE_ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ACTIVE_ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ACTIVE_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ACTIVE_ANDROID_KEY_PASSWORD }}
+          RELEASE_LABEL: ${{ inputs.release_label }}
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          KEYSTORE_PATH="$RUNNER_TEMP/active-release-keystore.jks"
+          trap 'rm -f "$KEYSTORE_PATH"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+
+          UNSIGNED_APK="$(find android/app/build/outputs/apk/release -type f -name '*.apk' | head -n 1)"
+          SIGNED_AAB="android/app/build/outputs/bundle/release/app-release.aab"
+          if [ -z "$UNSIGNED_APK" ] || [ ! -s "$SIGNED_AAB" ]; then
+            echo "::error::Gradle did not produce both release APK and App Bundle outputs"
+            exit 1
+          fi
+
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          APKSIGNER="$BUILD_TOOLS/apksigner"
+          ZIPALIGN="$BUILD_TOOLS/zipalign"
+          test -x "$APKSIGNER"
+          test -x "$ZIPALIGN"
+
+          "$ZIPALIGN" -f -v 4 "$UNSIGNED_APK" "$RUNNER_TEMP/ACTIVE-aligned.apk"
+          "$APKSIGNER" sign \
+            --ks "$KEYSTORE_PATH" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:STORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out "release/ACTIVE-$RELEASE_LABEL.apk" \
+            "$RUNNER_TEMP/ACTIVE-aligned.apk"
+
+          APK_PATH="release/ACTIVE-$RELEASE_LABEL.apk"
+          "$APKSIGNER" verify --verbose --print-certs "$APK_PATH" > release/APK-SIGNATURE-VERIFICATION.txt
+
+          # Fail closed unless the APK identity matches the app configured in Capacitor.
+          AAPT="$BUILD_TOOLS/aapt"
+          test -x "$AAPT"
+          BADGING="$("$AAPT" dump badging "$APK_PATH")"
+          APK_PACKAGE="$(printf '%s\n' "$BADGING" | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -n 1)"
+          APK_VERSION_CODE="$(printf '%s\n' "$BADGING" | sed -n "s/^package:.*versionCode='\([^']*\)'.*/\1/p" | head -n 1)"
+          APK_VERSION_NAME="$(printf '%s\n' "$BADGING" | sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p" | head -n 1)"
+          EXPECTED_PACKAGE="com.prynce.active"
+          if [ "$APK_PACKAGE" != "$EXPECTED_PACKAGE" ] || [ -z "$APK_VERSION_CODE" ] || [ -z "$APK_VERSION_NAME" ]; then
+            echo "::error::APK package identity or version metadata is invalid."
+            exit 1
+          fi
+
+          # Compare the APK signing certificate with the certificate in the protected keystore.
+          EXPECTED_CERT_SHA256="$(keytool -exportcert -keystore "$KEYSTORE_PATH" -alias "$KEY_ALIAS" -storepass "$STORE_PASSWORD" | openssl dgst -sha256 | awk '{print toupper($NF)}')"
+          ACTUAL_CERT_SHA256="$(sed -n 's/.*Signer #1 certificate SHA-256 digest: //p' release/APK-SIGNATURE-VERIFICATION.txt | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          if [ -z "$EXPECTED_CERT_SHA256" ] || [ "$ACTUAL_CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::APK signing certificate does not match the protected release keystore."
+            exit 1
+          fi
+
+          jarsigner -verify -verbose -certs "$SIGNED_AAB" > release/AAB-SIGNATURE-VERIFICATION.txt
+          sha256sum "$APK_PATH" "$SIGNED_AAB" | tee "release/SHA256SUMS.txt"
+          {
+            printf 'Release label: %s\nCommit: %s\n' "$RELEASE_LABEL" "$GITHUB_SHA"
+            printf 'Package ID: %s\nVersion code: %s\nVersion name: %s\n' "$APK_PACKAGE" "$APK_VERSION_CODE" "$APK_VERSION_NAME"
+            printf 'Signing certificate SHA-256: %s\n' "$ACTUAL_CERT_SHA256"
+          } > release/BUILD-INFO.txt
+
+      - name: Upload signed Android release artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ACTIVE-android-${{ inputs.release_label }}
+          path: |
+            release/ACTIVE-${{ inputs.release_label }}.apk
+            release/SHA256SUMS.txt
+            release/APK-SIGNATURE-VERIFICATION.txt
+            release/AAB-SIGNATURE-VERIFICATION.txt
+            android/app/build/outputs/bundle/release/app-release.aab
+            release/BUILD-INFO.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish verified APK as a public GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_LABEL: ${{ inputs.release_label }}
+        run: |
+          set -euo pipefail
+          TAG="active-v$RELEASE_LABEL"
+          APK_PATH="release/ACTIVE-$RELEASE_LABEL.apk"
+
+          # Do not silently replace an existing public release.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::Release $TAG already exists. Choose a new release label."
+            exit 1
+          fi
+
+          gh release create "$TAG" \
+            "$APK_PATH" \
+            release/SHA256SUMS.txt \
+            release/APK-SIGNATURE-VERIFICATION.txt \
+            release/BUILD-INFO.txt \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "ACTIVE Android $RELEASE_LABEL" \
+            --notes "Public Android APK download for ACTIVE. The APK package ID and signing certificate were checked during this build. SHA-256 checksums and signature verification details are attached. Android App Bundle is retained as a CI artifact for store submission and is not presented as a phone-install download." \
+            --latest
+
+  confirmation-required:
+    name: Release confirmation required
+    if: inputs.confirm_release != true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Stop without building
+        run: |
+          echo "Release was not confirmed. No signing or release build was performed."

@@ -9,6 +9,10 @@ on:
       - 'index.html'
       - 'package.json'
       - 'capacitor.config.ts'
+      - 'package-lock.json'
+      - '.github/workflows/android-signed-release.yml'
+      - '.github/workflows/android-store-release.yml'
+      - '.github/workflows/android-apk.yml'
       - '.github/workflows/mobile-build-check.yml'
   push:
     branches: [main]
@@ -18,6 +22,10 @@ on:
       - 'index.html'
       - 'package.json'
       - 'capacitor.config.ts'
+      - 'package-lock.json'
+      - '.github/workflows/android-signed-release.yml'
+      - '.github/workflows/android-store-release.yml'
+      - '.github/workflows/android-apk.yml'
       - '.github/workflows/mobile-build-check.yml'
   workflow_dispatch:
 
