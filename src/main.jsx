@@ -40,8 +40,8 @@ function AppStore(){
  const [developerHubOpen,setDeveloperHubOpen]=useState(false);
  const [installPrompt,setInstallPrompt]=useState(null);
  const [installHelp,setInstallHelp]=useState(false);
- useEffect(()=>{let active=true;loadActiveCatalogue().then(remote=>{if(!active||!remote.length)return;const names=new Set(remote.map(a=>a.name.trim().toLowerCase()));const preserved=apps.filter(a=>!names.has(a.name.trim().toLowerCase()));setCatalogueApps([...remote,...preserved]);setCatalogueLive(true)}).catch(()=>{});return()=>{active=false}},[]);
  const [query,setQuery]=useState('');
+ useEffect(()=>{let active=true;const timer=setTimeout(()=>{loadActiveCatalogue(query).then(remote=>{if(!active)return;const names=new Set(remote.map(a=>a.name.trim().toLowerCase()));const preserved=apps.filter(a=>!names.has(a.name.trim().toLowerCase()));setCatalogueApps([...remote,...preserved]);if(remote.length)setCatalogueLive(true)}).catch(()=>{});},220);return()=>{active=false;clearTimeout(timer)}},[query]);
  const [category,setCategory]=useState('For you');
  const [device,setDevice]=useState('This device');
  const [deviceOpen,setDeviceOpen]=useState(false);
