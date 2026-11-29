@@ -27,6 +27,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - name: Validate release label
+        env:
+          RELEASE_LABEL: ${{ inputs.release_label }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_LABEL" =~ ^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$ ]]; then
+            echo "::error::Release label must be 1-64 safe characters (letters, numbers, dot, underscore, plus or hyphen)."
+            exit 1
+          fi
+
       - name: Validate release secrets
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -132,4 +142,3 @@ jobs:
       - name: Stop without building
         run: |
           echo "Release was not confirmed. No signing or release build was performed."
-          exit 1
