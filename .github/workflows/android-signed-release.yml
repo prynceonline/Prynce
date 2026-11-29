@@ -88,6 +88,11 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Verify Android target SDK
+        run: |
+          grep -Eq 'targetSdkVersion[[:space:]]*=[[:space:]]*36' android/variables.gradle
+          grep -Eq 'compileSdkVersion[[:space:]]*=[[:space:]]*36' android/variables.gradle
+
       - name: Build unsigned release APK
         working-directory: android
         run: |
@@ -121,7 +126,7 @@ jobs:
           test -x "$APKSIGNER"
           test -x "$ZIPALIGN"
 
-          zipalign -f -v 4 "$UNSIGNED_APK" "$RUNNER_TEMP/ACTIVE-aligned.apk"
+          "$ZIPALIGN" -f -v 4 "$UNSIGNED_APK" "$RUNNER_TEMP/ACTIVE-aligned.apk"
           "$APKSIGNER" sign \
             --ks "$KEYSTORE_PATH" \
             --ks-key-alias "$KEY_ALIAS" \
