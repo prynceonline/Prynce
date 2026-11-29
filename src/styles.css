@@ -288,3 +288,47 @@ main, main > section, .welcome, .developer-banner, .catalogue, .quick-cats {
     font-size: 10px;
   }
 }
+
+
+/* Clear empty states and saved-app navigation feedback */
+.empty {
+  padding: 24px 18px;
+  text-align: center;
+}
+.empty-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  margin-top: 5px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--active-purple, #5b35c8);
+  color: #fff;
+  font: 700 11px 'DM Sans', sans-serif;
+  cursor: pointer;
+}
+.empty-action:focus-visible,
+.app-card-main:focus-visible,
+.modal-close:focus-visible,
+.bottom-nav button:focus-visible {
+  outline: 3px solid #a88be8;
+  outline-offset: 3px;
+}
+.app-modal[role="dialog"] {
+  max-height: min(88vh, 760px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 760px) {
+  .empty {
+    min-height: 190px;
+    padding: 24px 14px;
+  }
+  .empty > span {
+    max-width: 260px;
+    line-height: 1.6;
+  }
+}
