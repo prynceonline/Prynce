@@ -10,6 +10,8 @@ import DeveloperHub from './DeveloperHub.jsx';
 // The public web catalogue remains the separate release-download channel.
 const isStoreApp = Capacitor.isNativePlatform();
 
+const browserDeviceLabels=['Any browser','Android','iPhone / iPad','Windows','macOS','Linux'];
+
 const apps = [
  {id:'news',name:'PRYNCE NEWS 24',category:'News',icon:'📰',summary:'News, opportunities and updates from Ghana and around the world.',status:'Website available',kind:'Prynce app',devices:['This device',...browserDeviceLabels,'Android TV','Tablet'],url:'https://headless-bkznydlmefs-prynceonline-140c.wix-site-host.com/',tone:'news'},
  {id:'tv',name:'PRYNCE TV',category:'Entertainment',icon:'📺',summary:'Open the Prynce TV web experience for Ghanaian television, sports and entertainment.',status:'TV website available',kind:'Prynce app',devices:['This device','Android TV','Tablet'],url:'https://headless-bkznydlmefs-prynceonline-140c.wix-site-host.com/tv.html',tone:'tv'},
@@ -21,7 +23,6 @@ const apps = [
  {id:'prynce-x',name:'PrynceX',category:'Shopping',icon:'✦',summary:'Prynce sales and commerce platform concept.',status:'In development',kind:'Prynce project',devices:['This device','Tablet'],tone:'prynce'}
 ];
 const categories=['For you','All apps','News','Entertainment','Shopping','Education'];
-const browserDeviceLabels=['Any browser','Android','iPhone / iPad','Windows','macOS','Linux'];
 const deviceOptions=[{label:'This device',icon:Smartphone},{label:'Any browser',icon:Globe2},{label:'Android',icon:Smartphone},{label:'iPhone / iPad',icon:Smartphone},{label:'Windows',icon:Monitor},{label:'macOS',icon:Laptop},{label:'Linux',icon:Laptop},{label:'Android TV',icon:Tv},{label:'Tablet',icon:Tablet}];
 function getInstallGuide() {
  const ua=navigator.userAgent||'';
