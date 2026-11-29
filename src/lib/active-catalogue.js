@@ -54,6 +54,7 @@ export async function loadActiveCatalogue(searchQuery = '') {
       name: app.name,
       category: app.category,
       icon: '⬡',
+      iconUrl: app.icon_url || null,
       summary: app.summary,
       description: app.description,
       status: downloadUrl ? `Android ${androidRelease.version} available` : (app.website_url ? 'Website available' : 'Approved listing'),
