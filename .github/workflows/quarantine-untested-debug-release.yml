@@ -1,0 +1,24 @@
+name: Quarantine untested ACTIVE debug release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/quarantine-untested-debug-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  quarantine:
+    name: Hide unverified debug APK from public releases
+    runs-on: ubuntu-latest
+    steps:
+      - name: Convert historical debug release to a private draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release edit Active.1.0 --draft --repo "$GITHUB_REPOSITORY"
+          echo "Active.1.0 is now a draft. Its test assets are retained but no longer offered as a public release."
