@@ -30,6 +30,18 @@ ACTIVE can be opened and installed as a web app without waiting for Google Play 
 
 The wording varies by browser and device. This installs the web app experience; it does not install the Android APK.
 
+## Universal device access and installation
+
+The public website is the universal entry point: **https://prynceonline.github.io/Prynce/**. It can be opened from modern browsers on Android, iPhone/iPad, Windows, macOS, Linux and compatible connected-device browsers. The Install button now provides platform-aware instructions for the detected device.
+
+- **Android:** browser PWA install where supported; native APK only after signed release and physical-device verification.
+- **iPhone/iPad:** Add to Home Screen from the browser Share menu; native iOS app requires Apple signing and App Store approval.
+- **Windows/macOS:** install the PWA through supported Edge/Chrome browsers; Safari on macOS 17+ supports Add to Dock.
+- **Linux:** supported browser access and PWA installation where offered; native packages require separate builds.
+- **Smart TVs and other gadgets:** use the built-in browser where compatible; native TV/console apps require separate platform builds.
+
+A single binary cannot run on every operating system, processor architecture or gadget. Browser access is the broadest route; native installers are separate, platform-specific and subject to signing, compatibility, security and store policies. ACTIVE does not bypass those protections or claim untested universal compatibility. See [the universal installation guide](docs/UNIVERSAL_INSTALL_GUIDE.md).
+
 ## Free/open-source architecture
 
 - **Frontend:** React + Vite.
