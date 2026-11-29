@@ -47,7 +47,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === "GET") {
     const [submissionsResult, uploadsResult, auditResult] = await Promise.all([
       admin.from("active_app_submissions")
-        .select("id,developer_id,app_name,package_id,category,website_url,source_repository,notes,status,reviewer_notes,created_at,reviewed_at")
+        .select("id,developer_id,app_name,summary,package_id,category,website_url,source_repository,notes,status,reviewer_notes,created_at,reviewed_at")
         .order("created_at", { ascending: false }).limit(100),
       admin.from("active_app_uploads")
         .select("id,submission_id,developer_id,original_file_name,file_size_bytes,mime_type,sha256,status,created_at,verified_at")

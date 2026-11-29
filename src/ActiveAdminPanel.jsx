@@ -51,7 +51,7 @@ export default function ActiveAdminPanel({ supabase, onClose }) {
       {data.submissions.length===0 ? <p style={{fontSize:13,color:'#777'}}>No submissions are waiting in the queue.</p> : data.submissions.map(item=><article key={item.id} style={{background:'#fff',border:'1px solid #e8e5f0',borderRadius:11,padding:12,display:'grid',gap:8}}>
         <div style={{display:'flex',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}><b>{item.app_name}</b><span style={{fontSize:11,fontWeight:700,color:'#5c4b9a'}}>{item.status.replace('_',' ')}</span></div>
         <small style={{color:'#777'}}>Developer {item.developer_id} · {item.category} · {new Date(item.created_at).toLocaleString()}</small>
-        <p style={{margin:0,fontSize:13,lineHeight:1.5}}>{item.notes}</p>
+        {item.summary&&<p style={{margin:0,fontSize:13,fontWeight:650,lineHeight:1.5}}>{item.summary}</p>}<p style={{margin:0,fontSize:13,lineHeight:1.5}}>{item.notes}</p>
         {item.package_id&&<small>Package: {item.package_id}</small>}
         {item.source_repository&&<a href={item.source_repository} target="_blank" rel="noreferrer" style={{fontSize:12}}>Source repository</a>}
         {item.website_url&&<a href={item.website_url} target="_blank" rel="noreferrer" style={{fontSize:12}}>Developer website</a>}

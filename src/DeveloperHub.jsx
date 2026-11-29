@@ -16,6 +16,7 @@ export default function DeveloperHub({ onClose }) {
   const [password, setPassword] = useState('');
   const [website, setWebsite] = useState('');
   const [appName, setAppName] = useState('');
+  const [summary, setSummary] = useState('');
   const [packageId, setPackageId] = useState('');
   const [category, setCategory] = useState('Productivity');
   const [source, setSource] = useState('');
@@ -50,7 +51,7 @@ export default function DeveloperHub({ onClose }) {
         if (error) setMessage(error.message);
       }
       const { data, error } = await supabase.from('active_app_submissions')
-        .select('id,app_name,category,status,created_at,reviewer_notes')
+        .select('id,app_name,summary,category,status,created_at,reviewer_notes')
         .order('created_at', { ascending: false });
       if (error) setMessage(error.message);
       else setSubmissions(data || []);
@@ -100,6 +101,7 @@ export default function DeveloperHub({ onClose }) {
       const { error } = await supabase.from('active_app_submissions').insert({
         developer_id: session.user.id,
         app_name: appName.trim(),
+        summary: summary.trim(),
         package_id: packageId.trim() || null,
         category,
         source_repository: source.trim() || null,
@@ -108,9 +110,9 @@ export default function DeveloperHub({ onClose }) {
       });
       if (error) throw error;
       setMessage('Submission received. It is pending review and is not published or downloadable yet.');
-      setAppName(''); setPackageId(''); setSource(''); setWebsite(''); setNotes('');
+      setAppName(''); setSummary(''); setPackageId(''); setSource(''); setWebsite(''); setNotes('');
       const { data } = await supabase.from('active_app_submissions')
-        .select('id,app_name,category,status,created_at,reviewer_notes')
+        .select('id,app_name,summary,category,status,created_at,reviewer_notes')
         .order('created_at', { ascending: false });
       setSubmissions(data || []);
     } catch (error) { setMessage(error.message || 'Could not submit this app.'); }
@@ -194,6 +196,7 @@ export default function DeveloperHub({ onClose }) {
         <form onSubmit={submitApp} style={{display:'grid',gap:12}}>
           <div style={{padding:13,borderRadius:12,background:'#f4f0ff',fontSize:12,lineHeight:1.6}}><b>Developer dashboard</b><div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:8}}><span style={{padding:'5px 9px',background:'#fff',borderRadius:20}}>Apps submitted: {submissions.length}</span><span style={{padding:'5px 9px',background:'#fff',borderRadius:20}}>Private uploads: {uploads.length}</span><span style={{padding:'5px 9px',background:'#fff',borderRadius:20}}>Awaiting review: {submissions.filter(x=>x.status==='submitted'||x.status==='under_review').length}</span></div></div><h3 style={{margin:'2px 0'}}>1. Submit an app</h3>
           <label style={label}>App name<input required minLength="2" maxLength="100" value={appName} onChange={e=>setAppName(e.target.value)} style={field}/></label>
+          <label style={label}>Short public description<input required minLength="10" maxLength="280" value={summary} onChange={e=>setSummary(e.target.value)} style={field} placeholder="A clear one-sentence description of your app"/></label>
           <label style={label}>Category<select value={category} onChange={e=>setCategory(e.target.value)} style={field}>{['Productivity','Education','Entertainment','News','Shopping','Games','Lifestyle','Utilities','Other'].map(x=><option key={x}>{x}</option>)}</select></label>
           <label style={label}>Android package ID (optional)<input value={packageId} onChange={e=>setPackageId(e.target.value)} style={field} placeholder="com.example.app"/></label>
           <label style={label}>Website URL (optional)<input type="url" value={website} onChange={e=>setWebsite(e.target.value)} style={field} placeholder="https://example.com"/></label>
@@ -203,7 +206,7 @@ export default function DeveloperHub({ onClose }) {
         </form>
         <div style={{borderTop:'1px solid #eceaf3',paddingTop:12}}>
           <h3 style={{margin:'0 0 10px'}}>2. Your submissions and review progress</h3>
-          {submissions.length===0?<p style={{fontSize:13,color:'#777'}}>No submissions yet.</p>:submissions.map(item=><div key={item.id} style={{padding:'10px 0',borderBottom:'1px solid #eee',display:'flex',justifyContent:'space-between',gap:12}}><span><b>{item.app_name}</b><small style={{display:'block',color:'#777'}}>{item.category} · {new Date(item.created_at).toLocaleDateString()}</small>{item.reviewer_notes&&<small style={{display:'block',color:'#777'}}>{item.reviewer_notes}</small>}
+          {submissions.length===0?<p style={{fontSize:13,color:'#777'}}>No submissions yet.</p>:submissions.map(item=><div key={item.id} style={{padding:'10px 0',borderBottom:'1px solid #eee',display:'flex',justifyContent:'space-between',gap:12}}><span><b>{item.app_name}</b>{item.summary&&<small style={{display:'block',color:'#555'}}>{item.summary}</small>}<small style={{display:'block',color:'#777'}}>{item.category} · {new Date(item.created_at).toLocaleDateString()}</small>{item.reviewer_notes&&<small style={{display:'block',color:'#777'}}>{item.reviewer_notes}</small>}
             <div style={{display:'grid',gap:7,marginTop:9}}>
               <label style={{fontSize:12,color:'#555'}}>Android APK (max 100 MB)
                 <input type="file" accept=".apk,application/vnd.android.package-archive" disabled={item.status==='rejected'||uploadingId===item.id}
