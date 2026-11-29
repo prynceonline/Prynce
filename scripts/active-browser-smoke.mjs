@@ -1,4 +1,5 @@
 import { chromium } from 'playwright';
+import axe from 'axe-core';
 import { spawn } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
 
@@ -42,6 +43,25 @@ try {
 
     const response = await page.goto(baseUrl, { waitUntil: 'networkidle', timeout: 30000 });
     const title = await page.title();
+    await page.addScriptTag({ content: axe.source });
+    const accessibility = await page.evaluate(async () => {
+      const results = await window.axe.run(document, {
+        runOnly: {
+          type: 'tag',
+          values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
+        }
+      });
+      return results.violations.map(violation => ({
+        id: violation.id,
+        impact: violation.impact,
+        description: violation.description,
+        help: violation.help,
+        nodes: violation.nodes.length
+      }));
+    });
+    const blockingAccessibility = accessibility.filter(issue =>
+      issue.impact === 'critical' || issue.impact === 'serious'
+    );
     const metrics = await page.evaluate(() => ({
       viewportWidth: document.documentElement.clientWidth,
       documentWidth: document.documentElement.scrollWidth,
@@ -55,7 +75,8 @@ try {
       ['page title identifies ACTIVE', title.toLowerCase().includes('active')],
       ['React root is present', metrics.rootPresent],
       ['main heading is present', metrics.headingCount > 0],
-      ['no horizontal page overflow', metrics.documentWidth <= metrics.viewportWidth + 1 && metrics.bodyWidth <= metrics.viewportWidth + 1]
+      ['no horizontal page overflow', metrics.documentWidth <= metrics.viewportWidth + 1 && metrics.bodyWidth <= metrics.viewportWidth + 1],
+      ['no serious or critical WCAG accessibility violations', blockingAccessibility.length === 0]
     ];
 
     console.log('\n' + device.name + ' (' + device.width + 'px)');
@@ -64,6 +85,7 @@ try {
       if (!ok) failed = true;
     }
     console.log('Layout metrics:', JSON.stringify(metrics));
+    console.log('WCAG accessibility violations:', JSON.stringify(accessibility));
 
     if (checks.some(([, ok]) => !ok)) {
       await mkdir('artifacts/playwright', { recursive: true });
