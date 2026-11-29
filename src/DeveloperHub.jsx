@@ -120,7 +120,25 @@ export default function DeveloperHub({ onClose }) {
         support_url: supportUrl.trim() || null
       }, { onConflict: 'user_id' });
       if (error) throw error;
-      setMessage('Public publisher profile saved. Contact details appear on app listings only after an app is approved.');
+      const { data: approvedApps, error: appsError } = await supabase.from('active_apps')
+        .select('id').eq('developer_id', session.user.id).eq('status', 'approved');
+      if (appsError) throw appsError;
+      if (approvedApps?.length) {
+        const contacts = approvedApps.map(app => ({
+          app_id: app.id,
+          developer_id: session.user.id,
+          publisher_name: publisherName.trim(),
+          public_contact_email: publisherEmail.trim() || null,
+          developer_website: publisherWebsite.trim() || null,
+          support_url: supportUrl.trim() || null
+        }));
+        const { error: contactsError } = await supabase.from('active_app_publisher_contacts')
+          .upsert(contacts, { onConflict: 'app_id' });
+        if (contactsError) throw contactsError;
+        setMessage('Publisher profile saved and applied to your approved app listings.');
+      } else {
+        setMessage('Publisher profile saved. It will appear publicly when you have an approved app listing.');
+      }
     } catch (error) { setMessage(error.message || 'Could not save publisher details.'); }
     finally { setBusy(false); }
   };
