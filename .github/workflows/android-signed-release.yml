@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   signed-apk:
-    name: Build, sign and verify Android APK
+    name: Build, sign and verify Android APK and App Bundle
     if: inputs.confirm_release == true
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -93,13 +93,31 @@ jobs:
           grep -Eq 'targetSdkVersion[[:space:]]*=[[:space:]]*36' android/variables.gradle
           grep -Eq 'compileSdkVersion[[:space:]]*=[[:space:]]*36' android/variables.gradle
 
+      - name: Build signed Android App Bundle
+        working-directory: android
+        env:
+          STORE_PASSWORD: ${{ secrets.ACTIVE_ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ACTIVE_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ACTIVE_ANDROID_KEY_PASSWORD }}
+          KEYSTORE_FILE: ${{ runner.temp }}/active-release-keystore.jks
+          KEYSTORE_B64: ${{ secrets.ACTIVE_ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          chmod +x ./gradlew
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$KEYSTORE_FILE"
+          test -s "$KEYSTORE_FILE"
+          ./gradlew bundleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file="$KEYSTORE_FILE" \
+            -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD" \
+            -Pandroid.injected.signing.store.type=jks
+
       - name: Build unsigned release APK
         working-directory: android
-        run: |
-          chmod +x ./gradlew
-          ./gradlew assembleRelease --no-daemon
+        run: ./gradlew assembleRelease --no-daemon
 
-      - name: Sign, verify and checksum release APK
+      - name: Sign and verify APK; verify App Bundle; generate checksums
         env:
           KEYSTORE_B64: ${{ secrets.ACTIVE_ANDROID_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.ACTIVE_ANDROID_KEYSTORE_PASSWORD }}
@@ -114,9 +132,10 @@ jobs:
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$KEYSTORE_PATH"
           test -s "$KEYSTORE_PATH"
 
-          UNSIGNED_APK="$(find android/app/build/outputs/apk/release -type f -name '*.apk' ! -name '*-unsigned-signed.apk' | head -n 1)"
-          if [ -z "$UNSIGNED_APK" ]; then
-            echo "::error::Gradle did not produce a release APK"
+          UNSIGNED_APK="$(find android/app/build/outputs/apk/release -type f -name '*.apk' | head -n 1)"
+          SIGNED_AAB="android/app/build/outputs/bundle/release/app-release.aab"
+          if [ -z "$UNSIGNED_APK" ] || [ ! -s "$SIGNED_AAB" ]; then
+            echo "::error::Gradle did not produce both release APK and App Bundle outputs"
             exit 1
           fi
 
@@ -136,7 +155,8 @@ jobs:
             "$RUNNER_TEMP/ACTIVE-aligned.apk"
 
           "$APKSIGNER" verify --verbose --print-certs "release/ACTIVE-$RELEASE_LABEL.apk"
-          sha256sum "release/ACTIVE-$RELEASE_LABEL.apk" | tee "release/ACTIVE-$RELEASE_LABEL.apk.sha256"
+          jarsigner -verify -verbose -certs "$SIGNED_AAB" > release/AAB-SIGNATURE-VERIFICATION.txt
+          sha256sum "release/ACTIVE-$RELEASE_LABEL.apk" "$SIGNED_AAB" | tee "release/SHA256SUMS.txt"
           printf 'Release label: %s\nCommit: %s\n' "$RELEASE_LABEL" "$GITHUB_SHA" > release/BUILD-INFO.txt
 
       - name: Upload signed Android release artifacts
@@ -145,7 +165,9 @@ jobs:
           name: ACTIVE-android-${{ inputs.release_label }}
           path: |
             release/ACTIVE-${{ inputs.release_label }}.apk
-            release/ACTIVE-${{ inputs.release_label }}.apk.sha256
+            release/SHA256SUMS.txt
+            release/AAB-SIGNATURE-VERIFICATION.txt
+            android/app/build/outputs/bundle/release/app-release.aab
             release/BUILD-INFO.txt
           if-no-files-found: error
           retention-days: 30
