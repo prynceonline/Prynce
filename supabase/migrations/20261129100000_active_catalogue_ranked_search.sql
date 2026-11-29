@@ -73,7 +73,7 @@ begin
         setweight(to_tsvector('simple', coalesce(a.summary, '')), 'B') ||
         setweight(to_tsvector('simple', coalesce(a.description, '')), 'C')
       ) @@ parsed_query
-    order by rank desc, a.name asc
+    order by 10 desc, a.name asc
     limit safe_limit;
 end;
 $function$;
