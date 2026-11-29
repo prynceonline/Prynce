@@ -193,6 +193,7 @@ jobs:
           path: |
             release/ACTIVE-${{ inputs.release_label }}.apk
             release/SHA256SUMS.txt
+            release/APK-SIGNATURE-VERIFICATION.txt
             release/AAB-SIGNATURE-VERIFICATION.txt
             android/app/build/outputs/bundle/release/app-release.aab
             release/BUILD-INFO.txt
