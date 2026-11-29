@@ -154,15 +154,7 @@ jobs:
             exit 1
           fi
           gem install fastlane --no-document
-          fastlane supply \\
-            --aab android/app/build/outputs/bundle/release/app-release.aab \\
-            --package_name com.prynce.active \\
-            --track internal \\
-            --release_status completed \\
-            --json_key_data "$PLAY_SERVICE_ACCOUNT_JSON" \\
-            --skip_upload_metadata true \\
-            --skip_upload_images true \\
-            --skip_upload_screenshots true
+          fastlane supply --aab android/app/build/outputs/bundle/release/app-release.aab --package_name com.prynce.active --track internal --release_status completed --json_key_data "$PLAY_SERVICE_ACCOUNT_JSON" --skip_upload_metadata true --skip_upload_images true --skip_upload_screenshots true
 
       - name: Remove temporary signing key
         if: always()
