@@ -1397,3 +1397,128 @@ footer > span, footer > small {
     grid-auto-columns: 88%;
   }
 }
+
+
+/* Curated collections and publisher metadata for ACTIVE discovery. */
+.collection-shelf {
+  padding: 2px clamp(16px,4vw,54px) 34px;
+}
+.collection-heading {
+  margin-bottom: 15px;
+}
+.collection-heading h2 {
+  margin: 7px 0 5px;
+  color: #1d1d1f;
+  font-size: clamp(25px,3vw,34px);
+  font-weight: 750;
+  letter-spacing: -.055em;
+}
+.collection-heading p {
+  margin: 0;
+  color: #6e6e73;
+  font-size: 13px;
+}
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 14px;
+}
+.collection-tile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  min-height: 128px;
+  padding: 20px;
+  border: 1px solid #e5e5ea;
+  border-radius: 20px;
+  color: #1d1d1f;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.collection-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0,0,0,.07);
+}
+.collection-symbol {
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: rgba(255,255,255,.75);
+  font-size: 24px;
+}
+.collection-tile > span:nth-child(2) {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+.collection-tile small {
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .12em;
+  opacity: .65;
+}
+.collection-tile b {
+  font-size: 17px;
+  letter-spacing: -.035em;
+}
+.collection-tile em {
+  font-size: 10px;
+  font-style: normal;
+  opacity: .7;
+}
+.collection-tile > svg {
+  flex: 0 0 auto;
+  opacity: .65;
+}
+.collection-entertainment { background: linear-gradient(120deg,#e9efff,#f8f9ff); }
+.collection-commerce { background: linear-gradient(120deg,#fff0e6,#fffaf6); }
+.collection-learning { background: linear-gradient(120deg,#e8f5ed,#f8fcf9); }
+.modal-platforms {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 12px 0;
+  color: #6e6e73;
+  font-size: 10px;
+}
+.modal-platforms b {
+  margin-right: 3px;
+  color: #1d1d1f;
+}
+.modal-platforms span {
+  padding: 6px 9px;
+  border: 1px solid #e5e5ea;
+  border-radius: 999px;
+  background: #f7f7f9;
+  color: #515158;
+}
+.modal-meta {
+  flex-wrap: wrap;
+}
+@media (max-width: 760px) {
+  .collection-shelf { padding: 0 13px 25px; }
+  .collection-grid {
+    grid-template-columns: minmax(0,1fr);
+    gap: 9px;
+  }
+  .collection-tile {
+    min-height: 91px;
+    padding: 13px;
+    border-radius: 16px;
+  }
+  .collection-symbol {
+    flex-basis: 43px;
+    width: 43px;
+    height: 43px;
+  }
+  .collection-tile b { font-size: 15px; }
+  .collection-heading p { font-size: 11px; }
+}
