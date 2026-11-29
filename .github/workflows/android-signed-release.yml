@@ -1,4 +1,4 @@
-name: ACTIVE signed Android release
+name: ACTIVE signed Android candidate build
 
 on:
   workflow_dispatch:
@@ -8,17 +8,17 @@ on:
         required: true
         type: string
       confirm_release:
-        description: Confirm that this is an intentional signed candidate build
+        description: Confirm that this is an intentional private signed candidate build
         required: true
         type: boolean
         default: false
       confirm_real_device_qa:
-        description: Confirm that this exact signed candidate passed installation and core-flow tests on representative physical Android phones. Leave false to build a private test candidate only.
+        description: Optional hash check for a candidate already tested on physical phones. Public publishing is handled separately from the exact saved artifact.
         required: true
         type: boolean
         default: false
       tested_candidate_sha256:
-        description: Required when publishing. SHA-256 of the exact APK that passed physical-phone testing.
+        description: Optional SHA-256 check for a previously tested candidate artifact.
         required: false
         type: string
         default: ''
@@ -249,32 +249,11 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish verified APK as a public GitHub Release
-        if: inputs.confirm_real_device_qa == true
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_LABEL: ${{ inputs.release_label }}
+      - name: Confirm candidate is private until separately approved
+        if: always()
         run: |
-          set -euo pipefail
-          TAG="active-v$RELEASE_LABEL"
-          APK_PATH="release/ACTIVE-$RELEASE_LABEL.apk"
-
-          # Do not silently replace an existing public release.
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "::error::Release $TAG already exists. Choose a new release label."
-            exit 1
-          fi
-
-          gh release create "$TAG" \
-            "$APK_PATH" \
-            release/SHA256SUMS.txt \
-            release/APK-SIGNATURE-VERIFICATION.txt \
-            release/BUILD-INFO.txt \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" \
-            --title "ACTIVE Android $RELEASE_LABEL" \
-            --notes "Public Android APK download for ACTIVE. This exact signed candidate was confirmed as having passed representative physical Android device testing. The APK package ID and signing certificate were checked during this build. SHA-256 checksums and signature verification details are attached. Android App Bundle is retained as a CI artifact for store submission and is not presented as a phone-install download." \
-            --latest
+          echo "This workflow only builds and stores a signed candidate artifact."
+          echo "Use the separate publish-tested-candidate workflow only after physical-phone testing of this exact APK."
 
   confirmation-required:
     name: Release confirmation required
