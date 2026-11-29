@@ -12,7 +12,7 @@ on:
       - "package-lock.json"
       - ".github/workflows/playwright-qa.yml"
   push:
-    branches: [main]
+    branches: [main, "upgrade/pinned-playwright-qa"]
     paths:
       - "src/**"
       - "public/**"
@@ -43,11 +43,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Install locked application dependencies
+      - name: Install locked application and test dependencies
         run: npm ci --no-audit --no-fund
-      - name: Install Playwright test runner
-        run: npm install --no-save --package-lock=false playwright
-      - name: Install Chromium
+      - name: Install pinned Chromium
         run: npx playwright install --with-deps chromium
       - name: Build production application
         run: npm run build

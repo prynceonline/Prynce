@@ -13,7 +13,8 @@
     "android:sync": "npm run build && cap sync android",
     "android:open": "cap open android",
     "ios:sync": "npm run build && cap sync ios",
-    "ios:open": "cap open ios"
+    "ios:open": "cap open ios",
+    "test:browser": "node scripts/active-browser-smoke.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "6.3.0",
@@ -28,6 +29,8 @@
   },
   "devDependencies": {
     "@capacitor/cli": "8.6.2",
-    "typescript": "6.0.2"
+    "typescript": "6.0.2",
+    "playwright": "1.65.1",
+    "axe-core": "4.14.1"
   }
 }

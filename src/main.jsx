@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Capacitor } from '@capacitor/core';
-import { Search, Menu, Smartphone, Tv, Tablet, ChevronDown, ChevronRight, Download, ShieldCheck, Home, Gamepad2, Grid3X3, UserRound, ArrowUpRight, X, Star, Globe2, CircleHelp } from 'lucide-react';
+import { Search, Menu, Smartphone, Tv, Tablet, ChevronDown, ChevronRight, Download, ShieldCheck, Home, Gamepad2, Grid3X3, UserRound, ArrowUpRight, X, Star, Globe2, CircleHelp, Share2 } from 'lucide-react';
 import './styles.css';
 import { loadActiveCatalogue } from './lib/active-catalogue.js';
 import DeveloperHub from './DeveloperHub.jsx';
@@ -26,7 +26,7 @@ const deviceOptions=[{label:'This device',icon:Smartphone},{label:'Android TV',i
 function AppIcon({app,large=false}) { return <span className={'app-icon '+app.tone+(large?' large':'')}>{app.icon}</span>; }
 function AppCard({app,onOpen}) {
  return <article className="app-card">
-  <button className="app-card-main" onClick={()=>onOpen(app)} aria-label={'View '+app.name}>
+  <button className="app-card-main" onClick={()=>onOpen(app)}>
    <AppIcon app={app}/>
    <span className="app-info"><b>{app.name}</b><small>{app.category} <i>·</i> {app.kind}</small><span className="app-desc">{app.summary}</span></span>
    <ChevronRight size={18} className="arrow"/>
@@ -40,6 +40,7 @@ function AppStore(){
  const [developerHubOpen,setDeveloperHubOpen]=useState(false);
  const [installPrompt,setInstallPrompt]=useState(null);
  const [installHelp,setInstallHelp]=useState(false);
+ const [shareFeedback,setShareFeedback]=useState('');
  useEffect(()=>{let active=true;loadActiveCatalogue().then(remote=>{if(!active||!remote.length)return;const names=new Set(remote.map(a=>a.name.trim().toLowerCase()));const preserved=apps.filter(a=>!names.has(a.name.trim().toLowerCase()));setCatalogueApps([...remote,...preserved]);setCatalogueLive(true)}).catch(()=>{});return()=>{active=false}},[]);
  const [query,setQuery]=useState('');
  const [category,setCategory]=useState('For you');
@@ -53,12 +54,29 @@ function AppStore(){
  useEffect(()=>{const capture=e=>{e.preventDefault();setInstallPrompt(e)};window.addEventListener('beforeinstallprompt',capture);return()=>window.removeEventListener('beforeinstallprompt',capture)},[]);
  const installApp=async()=>{if(!installPrompt){setInstallHelp(true);return}await installPrompt.prompt();setInstallPrompt(null)};
  const filtered=useMemo(()=>catalogueApps.filter(a=>(category==='For you'||category==='All apps'||(category==='Games'?a.category==='Entertainment':a.category===category))&&(a.name+' '+a.category+' '+a.summary).toLowerCase().includes(query.toLowerCase())&&a.devices.includes(device)&& (activeNav!=='Saved'||saved.includes(a.id))),[catalogueApps,query,category,device,activeNav,saved]);
+ useEffect(()=>{const sharedId=new URLSearchParams(window.location.search).get('app');if(!sharedId)return;const sharedApp=catalogueApps.find(app=>app.id===sharedId);if(sharedApp)setSelected(sharedApp)},[catalogueApps]);
  const save=(id)=>setSaved(s=>s.includes(id)?s.filter(x=>x!==id):[...s,id]);
+ const shareContent=async(app=null)=>{
+  const knownSlugs={news:'prynce-news-24',tv:'prynce-tv',market:'prynce-marketplace',jewelry:'step-in-jewelries',school:'school-management',rider:'rider-connect',online:'prynce-online','prynce-x':'prynce-x'};
+  const rawId=app?String(app.id||app.name).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):null;
+  const slug=app?(knownSlugs[rawId]||rawId):null;
+  const staticSlugs=new Set(['prynce-news-24','prynce-tv','prynce-marketplace','step-in-jewelries','school-management','rider-connect','prynce-online','prynce-x']);
+  const url=app?new URL(staticSlugs.has(slug)?`apps/${slug}/`:`?app=${encodeURIComponent(app.id)}`,window.location.origin+import.meta.env.BASE_URL).href:window.location.href;
+  const title=app?`${app.name} on ACTIVE`:'Discover ACTIVE by PRYNCE';
+  const text=app?`${app.name} — ${app.summary} Discover it on ACTIVE.`:'Discover apps and digital experiences from ACTIVE by PRYNCE. Browse and share free listings.';
+  try{
+   if(navigator.share){await navigator.share({title,text,url});setShareFeedback('Shared successfully');}
+   else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);setShareFeedback('Link copied — share it anywhere');}
+   else{window.prompt('Copy this share link',url);setShareFeedback('Share link ready');}
+  }catch(error){if(error?.name!=='AbortError')setShareFeedback('Could not share. Please try again.');}
+  window.setTimeout(()=>setShareFeedback(''),3500);
+ };
  return <div className="store">
   <header className="topbar">
-   <a className="brand" href="#"><span className="brand-logo"><svg className="active-mark" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d="M256 70 445 440H344L256 258 168 440H67L256 70ZM256 190 218 280H294L256 190Z"/><circle cx="302" cy="365" r="25" fill="#F4B72D"/></svg></span><span>ACTIVE<small>by PRYNCE</small></span></a>
+   <a className="brand" href="#top"><span className="brand-logo"><svg className="active-mark" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d="M256 70 445 440H344L256 258 168 440H67L256 70ZM256 190 218 280H294L256 190Z"/><circle cx="302" cy="365" r="25" fill="#F4B72D"/></svg></span><span>ACTIVE<small>by PRYNCE</small></span></a>
    <div className="search-wrap"><Search size={19}/><input aria-label="Search apps" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search apps and games"/>{query&&<button onClick={()=>setQuery('')} aria-label="Clear search"><X size={17}/></button>}</div>
-   <button className="developer-nav-button" onClick={()=>setDeveloperHubOpen(true)}><UserRound size={15}/><span>For Developers</span></button>
+   <button className="developer-nav-button" onClick={()=>setDeveloperHubOpen(true)} aria-label="For Developers"><UserRound size={15}/><span>For Developers</span></button>
+   <button className="share-site-button" onClick={()=>shareContent()} aria-label="Share ACTIVE"><Share2 size={15}/><span>Share</span></button>
    <button className="install-app-button" onClick={installApp} aria-label="Install ACTIVE on this device"><Download size={15}/><span>Install</span></button>
    <a className="profile" href="#about" aria-label="About ACTIVE"><UserRound size={19}/></a>
    <button className="mobile-menu" onClick={()=>setMenuOpen(!menuOpen)} aria-label="Menu" aria-expanded={menuOpen}><Menu/></button>
@@ -84,13 +102,14 @@ function AppStore(){
     {filtered.length===0&&<div className="empty"><Search/><b>No apps found for this device</b><span>Try another search or select a different device.</span></div>}
    </section>
 
-   <section className="safety"><ShieldCheck/><span><b>Free access. Carefully reviewed releases.</b><small>Only verified app files will receive a download button. Upcoming projects are clearly marked.</small></span><a href="https://f-droid.org/en/docs/Setup_an_F-Droid_App_Repo/" target="_blank" rel="noreferrer">How app releases work</a></section>
+   <section className="safety"><ShieldCheck/><span><b>Free access. No account needed for public downloads.</b><small>Browse openly and download published Android releases directly. File checks happen before publication; upcoming projects are clearly marked.</small></span><a href="https://github.com/prynceonline/Prynce/releases" target="_blank" rel="noreferrer">Browse Android downloads</a></section>
   </main>
+  {shareFeedback&&<div className="share-feedback" role="status" aria-live="polite">{shareFeedback}</div>}
   <footer><a className="brand" href="#"><span className="brand-logo"><svg className="active-mark" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d="M256 70 445 440H344L256 258 168 440H67L256 70ZM256 190 218 280H294L256 190Z"/><circle cx="302" cy="365" r="25" fill="#F4B72D"/></svg></span><span>ACTIVE<small>by PRYNCE</small></span></a><span>Discover more. Do more.</span><nav className="legal-links" aria-label="Legal information"><a href="https://prynceonline.github.io/Prynce/privacy-policy.html" target="_blank" rel="noreferrer">Privacy Policy</a><a href="https://prynceonline.github.io/Prynce/delete-account.html" target="_blank" rel="noreferrer">Delete Account</a></nav><small>© {new Date().getFullYear()} Prynce · Independent app discovery platform</small></footer>
   <nav className="bottom-nav"><button className={activeNav==='Home'?'on':''} onClick={()=>{setActiveNav('Home');setCategory('For you')}}><Home/><span>Home</span></button><button className={activeNav==='Games'?'on':''} onClick={()=>{setActiveNav('Games');setCategory('Entertainment')}}><Gamepad2/><span>Games</span></button><button className={activeNav==='Apps'?'on':''} onClick={()=>{setActiveNav('Apps');setCategory('All apps')}}><Grid3X3/><span>Apps</span></button><button className={activeNav==='Saved'?'on':''} onClick={()=>{setActiveNav('Saved');setQuery('')}}><UserRound/><span>Saved</span></button><button onClick={()=>setDeveloperHubOpen(true)}><UserRound/><span>Developers</span></button></nav>
   {developerHubOpen&&<DeveloperHub onClose={()=>setDeveloperHubOpen(false)}/>}
   {installHelp&&<div className="modal-backdrop" onClick={()=>setInstallHelp(false)}><div className="app-modal install-help" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setInstallHelp(false)} aria-label="Close install help"><X/></button><div className="modal-head"><span className="brand-logo"><svg className="active-mark" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d="M256 70 445 440H344L256 258 168 440H67L256 70ZM256 190 218 280H294L256 190Z"/><circle cx="302" cy="365" r="25" fill="#F4B72D"/></svg></span><div><h2>Install ACTIVE</h2><span>Keep the app on your home screen</span></div></div><ol><li>Open this page in Chrome on Android.</li><li>Tap the browser menu <b>⋮</b>.</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Confirm to add ACTIVE to your device.</li></ol><p className="install-help-note">If the install option is unavailable, refresh the page and check that you are using a supported browser.</p><div className="modal-actions"><button className="install-button" onClick={()=>setInstallHelp(false)}>Got it</button></div></div></div>}
-  {selected&&<div className="modal-backdrop" onClick={()=>setSelected(null)}><div className="app-modal" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setSelected(null)}><X/></button><div className="modal-head"><AppIcon app={selected} large/><div><h2>{selected.name}</h2><span>{selected.category} · {selected.kind}</span></div></div><p>{selected.summary}</p><div className="modal-meta"><span><ShieldCheck size={15}/> {selected.url?'Website available':'Release in development'}</span><span><Globe2 size={15}/> Free to access</span></div><div className="modal-description">ACTIVE listing status: <b>{selected.status}</b>. {selected.downloadUrl&&!isStoreApp?'A published release is available. Check the publisher and release details before installing.':selected.downloadUrl&&isStoreApp?'This release is listed on the ACTIVE website. The store-distributed app does not download or install other apps.':selected.url?'You can open the current project website.':'The app listing is being prepared for release.'}</div><div className="modal-actions">{selected.downloadUrl&&!isStoreApp?<a className="install-button" href={selected.downloadUrl} target="_blank" rel="noreferrer" download><Download size={16}/> Download release</a>:selected.url?<a className="install-button" href={selected.url} target="_blank" rel="noreferrer">Open project <ArrowUpRight size={16}/></a>:selected.downloadUrl&&isStoreApp?<a className="install-button" href="https://prynceonline.github.io/Prynce/" target="_blank" rel="noreferrer">View on ACTIVE website <ArrowUpRight size={16}/></a>:<button className="install-button disabled" disabled>Release in development</button>}<button className="save-button" onClick={()=>save(selected.id)}>{saved.includes(selected.id)?'Saved ✓':'Save app'}</button></div></div></div>}
+  {selected&&<div className="modal-backdrop" onClick={()=>setSelected(null)}><div className="app-modal" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setSelected(null)}><X/></button><div className="modal-head"><AppIcon app={selected} large/><div><h2>{selected.name}</h2><span>{selected.category} · {selected.kind}</span></div></div><p>{selected.summary}</p><div className="modal-meta"><span><ShieldCheck size={15}/> {selected.url?'Website available':'Release in development'}</span><span><Globe2 size={15}/> Free to access</span></div><div className="modal-description">ACTIVE listing status: <b>{selected.status}</b>. {selected.downloadUrl&&!isStoreApp?'A published release is available. Check the publisher and release details before installing.':selected.downloadUrl&&isStoreApp?'This release is listed on the ACTIVE website. The store-distributed app does not download or install other apps.':selected.url?'You can open the current project website.':'The app listing is being prepared for release.'}</div><div className="modal-actions">{selected.downloadUrl&&!isStoreApp?<a className="install-button" href={selected.downloadUrl} target="_blank" rel="noreferrer" download><Download size={16}/> Download release</a>:selected.url?<a className="install-button" href={selected.url} target="_blank" rel="noreferrer">Open project <ArrowUpRight size={16}/></a>:selected.downloadUrl&&isStoreApp?<a className="install-button" href="https://prynceonline.github.io/Prynce/" target="_blank" rel="noreferrer">View on ACTIVE website <ArrowUpRight size={16}/></a>:<button className="install-button disabled" disabled>Release in development</button>}<button className="save-button share-app-button" onClick={()=>shareContent(selected)}><Share2 size={15}/> Share app</button><button className="save-button" onClick={()=>save(selected.id)}>{saved.includes(selected.id)?'Saved ✓':'Save app'}</button></div></div></div>}
  </div>;
 }
 createRoot(document.getElementById('root')).render(<AppStore/>);
