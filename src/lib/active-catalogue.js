@@ -28,11 +28,12 @@ async function searchRows(searchQuery) {
 
 export async function loadActiveCatalogue(searchQuery = '') {
   const normalizedQuery = searchQuery.trim();
-  const [apps, releases] = await Promise.all([
+  const [apps, releases, publishers] = await Promise.all([
     normalizedQuery
       ? searchRows(normalizedQuery)
       : getRows('active_apps?select=id,slug,name,summary,description,category,icon_url,website_url,status&status=eq.approved&order=name.asc'),
-    getRows('active_app_releases?select=id,app_id,version,platform,architecture,min_os_version,asset_url,asset_name,mime_type,file_size_bytes,sha256,release_notes,published_at&status=eq.published&order=published_at.desc')
+    getRows('active_app_releases?select=id,app_id,version,platform,architecture,min_os_version,asset_url,asset_name,mime_type,file_size_bytes,sha256,release_notes,published_at&status=eq.published&order=published_at.desc'),
+    getRows('active_public_app_publishers?select=app_id,publisher_name,public_contact_email,developer_website,support_url')
   ]);
 
   const latestAndroid = new Map();
@@ -45,7 +46,10 @@ export async function loadActiveCatalogue(searchQuery = '') {
     }
   }
 
+  const publishersByApp = new Map(publishers.map(publisher => [publisher.app_id, publisher]));
+
   return apps.map(app => {
+    const publisher = publishersByApp.get(app.id);
     const androidRelease = latestAndroid.get(app.id);
     const webRelease = latestWeb.get(app.id);
     const downloadUrl = androidRelease?.asset_url || null;
@@ -57,6 +61,10 @@ export async function loadActiveCatalogue(searchQuery = '') {
       iconUrl: app.icon_url || null,
       summary: app.summary,
       description: app.description,
+      publisherName: publisher?.publisher_name || null,
+      developerEmail: publisher?.public_contact_email || null,
+      developerWebsite: publisher?.developer_website || null,
+      supportUrl: publisher?.support_url || null,
       status: downloadUrl ? `Android ${androidRelease.version} available` : (app.website_url ? 'Website available' : 'Approved listing'),
       kind: 'Approved app',
       devices: ['This device', 'Tablet', ...(downloadUrl ? [] : [])],
