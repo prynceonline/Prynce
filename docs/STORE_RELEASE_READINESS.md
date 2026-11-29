@@ -38,10 +38,9 @@ Manual workflow only. Requires these GitHub Actions repository secrets:
 - `ACTIVE_ANDROID_KEYSTORE_PASSWORD`
 - `ACTIVE_ANDROID_KEY_ALIAS`
 - `ACTIVE_ANDROID_KEY_PASSWORD`
+- `ACTIVE_PLAY_SERVICE_ACCOUNT_JSON` (only when enabling internal testing upload)
 
-The workflow builds a signed `.aab`, calculates SHA-256 and stores the artifact. It can optionally upload the bundle to Google Play's internal testing track with Fastlane Supply after the owner enables that input and configures the service-account secret. The keystore must be backed up securely by the owner. Never commit the keystore or passwords. Do not rotate or replace the upload key without a planned Play Console key-management process.
-
-The workflow creates the signed AAB and checksum. It has an optional, manually selected Google Play internal-testing upload using the open-source Fastlane Supply tool. Enabling that option requires the `ACTIVE_PLAY_SERVICE_ACCOUNT_JSON` secret and a Play Console service account with release permissions. It targets the internal testing track only; it does not publish a production release.
+The workflow builds a signed `.aab`, calculates SHA-256 and stores the artifact. It can optionally upload the bundle to Google Play's internal testing track using the open-source Fastlane Supply tool. Enabling that option requires the `ACTIVE_PLAY_SERVICE_ACCOUNT_JSON` secret and a Play Console service account with release permissions. It targets the internal testing track only; it does not publish a production release. The keystore must be backed up securely by the owner. Never commit the keystore or passwords. Do not rotate or replace the upload key without a planned Play Console key-management process.
 
 ### iOS simulator validation
 
@@ -59,7 +58,7 @@ Manual workflow only. Requires these protected GitHub Actions secrets:
 - `ACTIVE_IOS_PROVISIONING_PROFILE_BASE64` — App Store distribution provisioning profile encoded as base64
 - `ACTIVE_APPLE_TEAM_ID` — the owner's Apple Developer Team ID
 
-It creates a signed IPA and SHA-256 checksum artifact. It can optionally upload that IPA to TestFlight with Fastlane Pilot after the owner enables that input and configures the App Store Connect API-key secrets. It has an optional, manually selected TestFlight upload using the open-source Fastlane Pilot tool. Enabling that option requires `ACTIVE_APP_STORE_CONNECT_KEY_ID`, `ACTIVE_APP_STORE_CONNECT_ISSUER_ID`, and `ACTIVE_APP_STORE_CONNECT_PRIVATE_KEY_BASE64`. The owner must create the app record and authorize the API key. Signing material is installed temporarily on the hosted macOS runner and removed at the end. The workflow uploads to TestFlight, not directly to public App Store release.
+It creates a signed IPA and SHA-256 checksum artifact. It can optionally upload that IPA to TestFlight using the open-source Fastlane Pilot tool. Enabling that option requires `ACTIVE_APP_STORE_CONNECT_KEY_ID`, `ACTIVE_APP_STORE_CONNECT_ISSUER_ID`, and `ACTIVE_APP_STORE_CONNECT_PRIVATE_KEY_BASE64`. The owner must create the app record and authorize the API key. Signing material is installed temporarily on the hosted macOS runner and removed at the end. TestFlight is a beta-testing channel, not the public App Store release.
 
 ## Current platform requirements checked 2026-11-29
 
