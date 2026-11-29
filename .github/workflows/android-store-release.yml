@@ -2,6 +2,12 @@ name: ACTIVE Android Store Release (AAB)
 
 on:
   workflow_dispatch:
+    inputs:
+      upload_to_internal_testing:
+        description: Upload the signed bundle to Google Play internal testing after building
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -104,6 +110,26 @@ jobs:
             android/app/build/outputs/bundle/release/app-release.aab.sha256
           if-no-files-found: error
           retention-days: 30
+
+      - name: Upload to Google Play internal testing (optional)
+        if: ${{ inputs.upload_to_internal_testing }}
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.ACTIVE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
+            echo "::error::Set ACTIVE_PLAY_SERVICE_ACCOUNT_JSON before enabling internal testing upload."
+            exit 1
+          fi
+          gem install fastlane --no-document
+          fastlane supply \\
+            --aab android/app/build/outputs/bundle/release/app-release.aab \\
+            --package_name com.prynce.active \\
+            --track internal \\
+            --release_status completed \\
+            --json_key_data "$PLAY_SERVICE_ACCOUNT_JSON" \\
+            --skip_upload_metadata true \\
+            --skip_upload_images true \\
+            --skip_upload_screenshots true
 
       - name: Remove temporary signing key
         if: always()
