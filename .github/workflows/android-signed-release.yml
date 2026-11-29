@@ -1,0 +1,135 @@
+name: ACTIVE signed Android release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_label:
+        description: Human-readable release label (for example 0.1.2)
+        required: true
+        type: string
+      confirm_release:
+        description: Confirm that this is an intentional release build
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: active-android-release
+  cancel-in-progress: false
+
+jobs:
+  signed-apk:
+    name: Build, sign and verify Android APK
+    if: inputs.confirm_release == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Validate release secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing required repository secret: $name"
+              exit 1
+            fi
+          done
+
+      - name: Checkout source
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install web dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build web application
+        run: npm run build
+
+      - name: Generate and sync Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Build unsigned release APK
+        working-directory: android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Sign and verify release APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          RELEASE_LABEL: ${{ inputs.release_label }}
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          KEYSTORE_PATH="$RUNNER_TEMP/active-release-keystore.jks"
+          trap 'rm -f "$KEYSTORE_PATH"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+
+          UNSIGNED_APK="$(find android/app/build/outputs/apk/release -type f -name '*.apk' ! -name '*-unsigned-signed.apk' | head -n 1)"
+          if [ -z "$UNSIGNED_APK" ]; then
+            echo "::error::Gradle did not produce a release APK"
+            exit 1
+          fi
+
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          if [ -z "$APKSIGNER" ]; then
+            echo "::error::Android apksigner was not found"
+            exit 1
+          fi
+
+          "$APKSIGNER" sign \
+            --ks "$KEYSTORE_PATH" \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+            --key-pass env:ANDROID_KEY_PASSWORD \
+            --out "release/ACTIVE-${RELEASE_LABEL}.apk" \
+            "$UNSIGNED_APK"
+
+          "$APKSIGNER" verify --verbose --print-certs "release/ACTIVE-${RELEASE_LABEL}.apk"
+          sha256sum "release/ACTIVE-${RELEASE_LABEL}.apk" | tee "release/ACTIVE-${RELEASE_LABEL}.apk.sha256"
+          printf 'Release label: %s\nCommit: %s\n' "$RELEASE_LABEL" "$GITHUB_SHA" > release/BUILD-INFO.txt
+
+      - name: Upload signed Android release artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ACTIVE-android-${{ inputs.release_label }}
+          path: |
+            release/ACTIVE-${{ inputs.release_label }}.apk
+            release/ACTIVE-${{ inputs.release_label }}.apk.sha256
+            release/BUILD-INFO.txt
+          if-no-files-found: error
+          retention-days: 30
+
+  confirmation-required:
+    name: Release confirmation required
+    if: inputs.confirm_release != true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Stop without building
+        run: |
+          echo "Release was not confirmed. No signing or release build was performed."
+          exit 1
