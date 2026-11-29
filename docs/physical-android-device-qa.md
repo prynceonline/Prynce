@@ -13,7 +13,7 @@ This stage is separate from emulator QA. A passing emulator matrix does **not** 
 
 1. **Android SDK Platform-Tools (adb)** — install, launch, inspect and collect logs from a USB-connected Android phone.
 2. **Android Emulator** — repeatable API-level coverage in CI; useful but not a substitute for physical devices.
-3. **Appium 4.0.2 + UiAutomator2** — open-source native Android automation. Appium 4.0.2 was released 2026-11-27. Appium server requires Node.js ^22.22.2 or ^24.15.0 or >=26.0.0 and npm >=10. Use the current UiAutomator2 driver and run Appium Doctor before testing.
+3. **Appium 4.0.2 + UiAutomator2 driver 10.4.1** — open-source native Android automation. Both were released 2026-11-27. UiAutomator2 10.x requires Appium 4. Appium server requires Node.js ^22.22.2 or ^24.15.0 or >=26.0.0 and npm >=10. Run Appium Doctor before testing.
 4. **Appium Inspector** — inspect the actual device accessibility tree and identify stable UI selectors.
 5. **Playwright** — keep the existing Chromium, Firefox and WebKit web interaction suite for browser/PWA coverage.
 
@@ -65,11 +65,24 @@ On a workstation with a real phone connected:
     node --version
     npm --version
     npm install --global appium@4.0.2
-    appium driver install uiautomator2
+    appium driver install uiautomator2@10.4.1
     appium driver doctor uiautomator2
     appium
 
 Use Appium Inspector to inspect the real app and build selectors from stable accessibility labels. Add repeatable flows for search, app detail, favourites and back navigation only after confirming the actual rendered UI hierarchy. Do not assume web labels are exposed as native accessibility nodes.
+
+
+## Exact-artifact candidate-to-public-release sequence
+
+The signed candidate workflow and public publishing workflow are intentionally separate so the APK tested on a real phone is the exact same binary later released. Do not rebuild between testing and publication.
+
+1. In GitHub Actions, run **ACTIVE signed Android candidate build** with `confirm_release=true` and `confirm_real_device_qa=false`. This creates a private signed APK artifact. The four Android signing secrets must already exist in repository Actions secrets.
+2. Record that workflow run ID, download its `ACTIVE-android-<label>` artifact, and note the APK SHA-256 from `SHA256SUMS.txt`.
+3. Install and test that exact APK on the real phones. Keep device details and screenshots/logs with the candidate hash.
+4. In GitHub Actions, run **ACTIVE publish physically tested Android candidate**. Supply the original candidate run ID, the same release label, the tested APK SHA-256, and set `confirm_physical_device_qa=true`.
+5. The publisher downloads the artifact from the original run, independently verifies the hash, package ID and Android signature, then publishes that same APK. If the hash differs, it fails closed.
+
+The publisher never rebuilds or re-signs the APK. Never set the physical-device confirmation merely to bypass testing.
 
 ## Release decision
 
