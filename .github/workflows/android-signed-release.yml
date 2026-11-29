@@ -37,17 +37,17 @@ jobs:
             exit 1
           fi
 
-      - name: Validate release secrets
+      - name: Validate protected release secrets
         env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEYSTORE_B64: ${{ secrets.ACTIVE_ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ACTIVE_ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ACTIVE_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ACTIVE_ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+          for name in KEYSTORE_B64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
             if [ -z "${!name}" ]; then
-              echo "::error::Missing required repository secret: $name"
+              echo "::error::A required ACTIVE_ANDROID_* repository secret is missing."
               exit 1
             fi
           done
@@ -67,6 +67,16 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android 16 SDK and build tools
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
       - name: Install web dependencies
         run: npm ci --no-audit --no-fund
 
@@ -84,19 +94,19 @@ jobs:
           chmod +x ./gradlew
           ./gradlew assembleRelease --no-daemon
 
-      - name: Sign and verify release APK
+      - name: Sign, verify and checksum release APK
         env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEYSTORE_B64: ${{ secrets.ACTIVE_ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ACTIVE_ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ACTIVE_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ACTIVE_ANDROID_KEY_PASSWORD }}
           RELEASE_LABEL: ${{ inputs.release_label }}
         run: |
           set -euo pipefail
           mkdir -p release
           KEYSTORE_PATH="$RUNNER_TEMP/active-release-keystore.jks"
           trap 'rm -f "$KEYSTORE_PATH"' EXIT
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$KEYSTORE_PATH"
           test -s "$KEYSTORE_PATH"
 
           UNSIGNED_APK="$(find android/app/build/outputs/apk/release -type f -name '*.apk' ! -name '*-unsigned-signed.apk' | head -n 1)"
@@ -105,22 +115,19 @@ jobs:
             exit 1
           fi
 
-          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
-          if [ -z "$APKSIGNER" ]; then
-            echo "::error::Android apksigner was not found"
-            exit 1
-          fi
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          test -x "$APKSIGNER"
 
           "$APKSIGNER" sign \
             --ks "$KEYSTORE_PATH" \
-            --ks-key-alias "$ANDROID_KEY_ALIAS" \
-            --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
-            --key-pass env:ANDROID_KEY_PASSWORD \
-            --out "release/ACTIVE-${RELEASE_LABEL}.apk" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:STORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out "release/ACTIVE-$RELEASE_LABEL.apk" \
             "$UNSIGNED_APK"
 
-          "$APKSIGNER" verify --verbose --print-certs "release/ACTIVE-${RELEASE_LABEL}.apk"
-          sha256sum "release/ACTIVE-${RELEASE_LABEL}.apk" | tee "release/ACTIVE-${RELEASE_LABEL}.apk.sha256"
+          "$APKSIGNER" verify --verbose --print-certs "release/ACTIVE-$RELEASE_LABEL.apk"
+          sha256sum "release/ACTIVE-$RELEASE_LABEL.apk" | tee "release/ACTIVE-$RELEASE_LABEL.apk.sha256"
           printf 'Release label: %s\nCommit: %s\n' "$RELEASE_LABEL" "$GITHUB_SHA" > release/BUILD-INFO.txt
 
       - name: Upload signed Android release artifacts
