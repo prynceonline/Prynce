@@ -6,7 +6,7 @@ Updated: 2026-11-29
 
 1. Keep the GitHub Pages web app as the canonical public catalogue.
 2. Maintain the Progressive Web App (PWA) manifest and service worker, test install and offline fallback on Android and iOS, and make install instructions visible.
-3. Publish signed Android test/release APKs through GitHub Releases only after owner-managed signing is configured. Publish checksums and release notes. Do not imply that GitHub Releases is Google Play.
+3. Use the manual Android release workflow to build both a signed APK and signed AAB. It can optionally publish the signed ACTIVE APK and SHA-256 checksum as a public GitHub Release when the owner supplies a version tag and enables that explicit workflow input. This requires the four Android signing secrets; it does not require a Play Console account. Do not imply that GitHub Releases is Google Play.
 4. Consider F-Droid only if the owner explicitly chooses to publish ACTIVE's native app source under an accepted free-software licence and the project passes its inclusion policy. F-Droid requires a public source repository, a recognised FOSS licence, compatible dependencies and a source-buildable app. A website wrapper alone is not sufficient.
 5. Keep the iPhone PWA route available. Public App Store distribution and TestFlight require Apple Developer Program membership. Apple's free developer account permits development/testing capabilities but not public App Store distribution.
 6. Revisit Google Play when the owner is ready for its one-time registration fee, identity verification and any applicable testing gates.
