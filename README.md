@@ -19,7 +19,7 @@ ACTIVE is Prynce's public app-discovery platform. It helps people discover appro
 - Public catalogue reads restricted to approved records by database policies.
 - Sitemap and crawler rules for search-engine discovery.
 - Public Privacy Policy, Terms of Use and external account-deletion information pages (publisher contact and legal identity still require owner confirmation).
-- Public GitHub Release containing an Android debug APK and its SHA-256 checksum.
+- Protected signed-release pipeline for private Android candidates; no customer-facing APK is currently approved for public download.
 
 **Android download status:** No customer-facing APK is approved for download yet. The earlier debug APK is not a supported release and must not be promoted as a phone installer. The automatic debug-build workflow now retains short-lived CI test artifacts only. The historical Active.1.0 debug release has been converted to a draft so its unverified APK is no longer listed as a public release. The signed-release workflow can create a private signed candidate; it will publish a public APK only when the user explicitly confirms that the exact candidate passed installation and core-flow checks on representative physical Android phones. A build or emulator pass alone is not proof of real-device compatibility or store approval.
 
