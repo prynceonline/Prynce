@@ -437,3 +437,68 @@ main, .device-row, .category-tabs, footer {
     flex: 1 1 0;
   }
 }
+
+
+/* Full-bleed responsive canvas: all primary sections follow the actual viewport width. */
+html, body, #root {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+}
+.store {
+  display: block;
+  width: 100%;
+  max-width: 1600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.topbar, .device-row, .category-tabs, main, footer {
+  width: 100%;
+  max-width: 100%;
+}
+.welcome, .developer-banner, .quick-cats, .safety, .catalogue {
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .store {
+    width: 100%;
+    max-width: none;
+  }
+  .topbar {
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+  }
+  .device-row, .category-tabs {
+    padding-left: 13px;
+    padding-right: 13px;
+  }
+  .welcome, .developer-banner, .quick-cats, .safety {
+    margin-left: 13px;
+    margin-right: 13px;
+  }
+  .welcome {
+    width: auto;
+    max-width: calc(100% - 26px);
+  }
+  .developer-banner, .safety {
+    width: auto;
+    max-width: calc(100% - 26px);
+  }
+  .quick-cats {
+    width: auto;
+    max-width: calc(100% - 26px);
+  }
+  .catalogue {
+    width: 100%;
+    padding-left: 13px;
+    padding-right: 13px;
+  }
+  .category-tabs {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .category-tabs::-webkit-scrollbar {
+    display: none;
+  }
+}
