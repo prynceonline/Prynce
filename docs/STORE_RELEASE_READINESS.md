@@ -98,10 +98,18 @@ Official sources:
 3. Create and secure the Android upload keystore; save a protected offline backup.
 4. Complete native store UX and policy review; ensure APK download controls are web-only.
 5. Complete server-side APK verification, malware scanning strategy, moderation and audit trail for the separate website distribution channel.
-6. Add a public privacy policy, terms, support contact and account deletion flow where applicable.
+6. Verify the in-app account deletion flow and external web deletion page with a disposable developer account; complete and publish the privacy policy, terms and monitored support contact.
 7. Prepare icons, screenshots, feature graphic, app descriptions, content rating, Data safety / privacy disclosures and reviewer instructions.
 8. Test on physical Android and Apple devices; fix accessibility, performance, offline/network and account flows.
 9. Owner completes Google Play and Apple developer registrations and submits builds for review.
+
+## Account deletion work added 2026-11-29
+
+- In-app deletion control is available in the signed-in Developer Hub and requires the user to type `DELETE`.
+- External deletion page: `https://prynceonline.github.io/Prynce/delete-account.html` (must be verified on the latest Pages deployment and tested with a disposable account).
+- Server-side `active-delete-account` Edge Function verifies the caller's JWT, removes private APK objects associated with the authenticated developer, and deletes that developer's Supabase Auth account; linked profile, submission and upload metadata rows cascade on user deletion.
+- Moderation audit records retain a pseudonymous actor snapshot while the live user reference is detached.
+- Public privacy page is a draft until the owner supplies a monitored contact address and confirms the publisher legal identity.
 
 ## Do not claim yet
 
