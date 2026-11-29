@@ -107,8 +107,15 @@ jobs:
             # android-emulator-runner executes this script with /usr/bin/sh.
             # Use POSIX-compatible tracing; Bash-only pipefail breaks the runner.
             set -eux
-            APK="android/app/build/outputs/apk/debug/app-debug.apk"
-            test -s "$APK"
+            # Resolve the generated APK from the workspace instead of assuming
+            # a fixed relative path; Gradle/Capacitor may vary the output root.
+            APK="$(find "$GITHUB_WORKSPACE" -type f -path "*/build/outputs/apk/debug/*.apk" -name "*.apk" -print -quit)"
+            if [ -z "$APK" ] || [ ! -s "$APK" ]; then
+              echo "::error::No non-empty debug APK was found under the workspace."
+              find "$GITHUB_WORKSPACE" -type f -path "*/build/outputs/apk/*" -print || true
+              exit 1
+            fi
+            echo "Installing QA APK: $APK"
 
             adb install -r "$APK"
             adb shell monkey -p com.prynce.active 1
