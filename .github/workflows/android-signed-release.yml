@@ -17,6 +17,11 @@ on:
         required: true
         type: boolean
         default: false
+      tested_candidate_sha256:
+        description: Required when publishing. SHA-256 of the exact APK that passed physical-phone testing.
+        required: false
+        type: string
+        default: ''
 
 permissions:
   actions: read
@@ -153,6 +158,8 @@ jobs:
           KEY_ALIAS: ${{ secrets.ACTIVE_ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ACTIVE_ANDROID_KEY_PASSWORD }}
           RELEASE_LABEL: ${{ inputs.release_label }}
+          CONFIRM_REAL_DEVICE_QA: ${{ inputs.confirm_real_device_qa }}
+          TESTED_CANDIDATE_SHA256: ${{ inputs.tested_candidate_sha256 }}
         run: |
           set -euo pipefail
           mkdir -p release
@@ -208,6 +215,19 @@ jobs:
           fi
 
           jarsigner -verify -verbose -certs "$SIGNED_AAB" > release/AAB-SIGNATURE-VERIFICATION.txt
+          APK_SHA256="$(sha256sum "$APK_PATH" | awk '{print $1}')"
+          if [ "$CONFIRM_REAL_DEVICE_QA" = "true" ]; then
+            if [[ ! "$TESTED_CANDIDATE_SHA256" =~ ^[A-Fa-f0-9]{64}$ ]]; then
+              echo "::error::Publishing requires the SHA-256 of the exact APK tested on physical phones."
+              exit 1
+            fi
+            if [ "${APK_SHA256,,}" != "${TESTED_CANDIDATE_SHA256,,}" ]; then
+              echo "::error::This build's APK hash differs from the physically tested candidate. Test this exact APK before publishing."
+              echo "Built APK SHA-256: $APK_SHA256"
+              exit 1
+            fi
+            echo "Physical-device tested APK SHA-256 matches this release build."
+          fi
           sha256sum "$APK_PATH" "$SIGNED_AAB" | tee "release/SHA256SUMS.txt"
           {
             printf 'Release label: %s\nCommit: %s\n' "$RELEASE_LABEL" "$GITHUB_SHA"
