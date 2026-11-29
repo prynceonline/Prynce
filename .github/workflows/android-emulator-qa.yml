@@ -11,6 +11,7 @@ on:
       - 'package-lock.json'
       - 'capacitor.config.ts'
       - '.github/workflows/android-emulator-qa.yml'
+      - '.github/workflows/android-signed-release.yml'
   push:
     branches: [main]
     paths:
