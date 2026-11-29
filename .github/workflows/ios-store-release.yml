@@ -80,9 +80,11 @@ jobs:
           PROFILE_UUID=$(/usr/libexec/PlistBuddy -c 'Print UUID' /dev/stdin < <(security cms -D -i "$PROFILE_PATH"))
           PROFILE_NAME=$(/usr/libexec/PlistBuddy -c 'Print Name' /dev/stdin < <(security cms -D -i "$PROFILE_PATH"))
           cp "$PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
-          echo "ACTIVE_PROFILE_UUID=$PROFILE_UUID" >> "$GITHUB_ENV"
-          echo "ACTIVE_PROFILE_NAME=$PROFILE_NAME" >> "$GITHUB_ENV"
-          echo "ACTIVE_KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
+          {
+            echo "ACTIVE_PROFILE_UUID=$PROFILE_UUID"
+            echo "ACTIVE_PROFILE_NAME=$PROFILE_NAME"
+            echo "ACTIVE_KEYCHAIN=$KEYCHAIN"
+          } >> "$GITHUB_ENV"
 
       - name: Archive iOS app
         env:
@@ -169,9 +171,9 @@ jobs:
           with open(os.path.join(os.environ['RUNNER_TEMP'], 'appstore-api-key.json'), 'w', encoding='utf-8') as f:
               json.dump(payload, f)
           PY
-          fastlane pilot upload \\
-            --api_key_path "$RUNNER_TEMP/appstore-api-key.json" \\
-            --ipa release/ACTIVE.ipa \\
+          fastlane pilot upload \
+            --api_key_path "$RUNNER_TEMP/appstore-api-key.json" \
+            --ipa release/ACTIVE.ipa \
             --skip_waiting_for_build_processing true
 
       - name: Remove signing material
