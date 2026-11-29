@@ -12,7 +12,7 @@ ACTIVE is Prynce's public app-discovery platform. It helps people discover appro
 - Responsive public catalogue with search, expanded categories, device filters and saved-app preferences.
 - App detail views show available publisher, release version, file size, platform, checksum and honest empty rating/review states; unavailable metadata is not fabricated.
 - Public app detail pages are generated for search-engine indexing from the curated catalogue.
-- Supabase PostgreSQL full-text ranked search when the backend is configured, with local catalogue fallback.
+- Supabase PostgreSQL full-text ranked search with typo-tolerant trigram matching and indexed name/category/summary fields, with local catalogue fallback.
 - Installable Progressive Web App (PWA), including manifest, service worker, app icon and install shortcuts.
 - Developer submission and administrator review interfaces.
 - Protected approval workflow that publishes approved submissions into the public catalogue.
