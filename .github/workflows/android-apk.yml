@@ -60,7 +60,7 @@ jobs:
             ${{ runner.os }}-gradle-
 
       - name: Install JavaScript dependencies
-        run: npm install
+        run: npm ci --no-audit --no-fund
 
       - name: Build web application
         run: npm run build
