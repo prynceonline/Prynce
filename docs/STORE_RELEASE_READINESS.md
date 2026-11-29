@@ -47,7 +47,19 @@ The workflow is not a Play Store upload and does not publish automatically.
 
 Workflow: `.github/workflows/ios-store-readiness.yml`
 
-Builds the Capacitor iOS target on macOS/Xcode without signing. This validates compilation only. A distribution archive / IPA still requires Apple signing assets, provisioning, an App Store Connect app record and owner-controlled credentials.
+Builds the Capacitor iOS target on macOS/Xcode without signing. This validates compilation only.
+
+### iOS signed App Store IPA
+
+Workflow: `.github/workflows/ios-store-release.yml`
+
+Manual workflow only. Requires these protected GitHub Actions secrets:
+- `ACTIVE_IOS_CERTIFICATE_BASE64` — Apple Distribution `.p12` encoded as base64
+- `ACTIVE_IOS_CERTIFICATE_PASSWORD` — password protecting the `.p12`
+- `ACTIVE_IOS_PROVISIONING_PROFILE_BASE64` — App Store distribution provisioning profile encoded as base64
+- `ACTIVE_APPLE_TEAM_ID` — the owner's Apple Developer Team ID
+
+It creates a signed IPA and SHA-256 checksum artifact. It does not upload to App Store Connect. Signing material is installed temporarily on the hosted macOS runner and removed at the end. An App Store Connect API key can be added later for a controlled TestFlight upload after the owner creates the app record and authorizes automation.
 
 ## Current platform requirements checked 2026-11-29
 
@@ -83,6 +95,7 @@ Official sources:
 
 1. Confirm the iOS simulator workflow succeeds on the current commit.
 2. Confirm Android app targetSdkVersion is 36 in the generated native project and validate the AAB workflow after owner configures signing secrets.
+3. Configure the Apple signing secrets and validate the signed IPA workflow on the owner's Apple Developer account.
 3. Create and secure the Android upload keystore; save a protected offline backup.
 4. Complete native store UX and policy review; ensure APK download controls are web-only.
 5. Complete server-side APK verification, malware scanning strategy, moderation and audit trail for the separate website distribution channel.
