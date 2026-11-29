@@ -1,4 +1,4 @@
-name: Build and publish ACTIVE Android APK
+name: Build ACTIVE Android QA artifact (not for public distribution)
 
 on:
   workflow_dispatch:
@@ -14,7 +14,7 @@ on:
       - '.github/workflows/android-apk.yml'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: active-android-build-${{ github.ref }}
@@ -95,11 +95,5 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Publish APK and checksum to public GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release upload Active.1.0 \
-            android/app/build/outputs/apk/debug/app-debug.apk \
-            android/app/build/outputs/apk/debug/app-debug.apk.sha256 \
-            --clobber
+      - name: Mark artifact as test-only
+        run: echo "Debug APK retained as a short-lived CI artifact only; never publish it as a public release."
