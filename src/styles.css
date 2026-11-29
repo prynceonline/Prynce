@@ -36,3 +36,13 @@
 .install-help-note{padding:11px 12px;background:#f7f4fc;border-radius:9px;color:#776d85;font-size:10px;line-height:1.6}
 @media(max-width:760px){.install-app-button{min-height:34px;padding:0 9px;font-size:10px}.topbar{gap:8px}.install-app-button svg{width:14px}}
 @media(max-width:380px){.install-app-button span{display:none}.install-app-button{width:34px;padding:0}}
+
+
+/* Always-visible developer entry points and release steps */
+.developer-nav-button{display:flex;align-items:center;gap:7px;min-height:38px;padding:0 13px;border:1px solid #ded4f2;border-radius:22px;background:#f5f0ff;color:#5630a5;font:700 11px 'DM Sans';white-space:nowrap;cursor:pointer}
+.developer-nav-button:hover{background:#ebe2ff;border-color:#cbb8ef}
+.developer-banner{align-items:flex-start}
+.developer-banner>div:nth-child(2){flex:1;min-width:0}
+.developer-steps{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.developer-steps span{display:inline-flex;padding:6px 9px;border:1px solid #ffffff35;border-radius:20px;background:#ffffff12;color:#f0eaff;font-size:9px;font-weight:650;white-space:nowrap}
+@media(max-width:760px){.developer-nav-button{min-height:32px;padding:0 9px;font-size:9px;gap:4px}.developer-nav-button svg{width:13px}.developer-banner{align-items:flex-start}.developer-steps{gap:5px}.developer-steps span{font-size:8px;padding:5px 7px}.bottom-nav{justify-content:space-between;padding-left:4px;padding-right:4px}.bottom-nav button{min-width:0;flex:1;font-size:7px}.bottom-nav button svg{width:17px;height:17px}}
