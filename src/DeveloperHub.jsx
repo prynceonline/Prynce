@@ -147,11 +147,11 @@ export default function DeveloperHub({ onClose }) {
     style={{position:'fixed',inset:0,zIndex:1000,background:'rgba(14,12,36,.62)',display:'grid',placeItems:'center',padding:16}}>
     <section onClick={e=>e.stopPropagation()} style={{width:'min(100%,620px)',maxHeight:'90vh',overflow:'auto',background:'#fff',borderRadius:20,padding:22,boxShadow:'0 24px 80px #0004',color:'#211b59'}}>
       <header style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,marginBottom:18}}>
-        <div style={{display:'flex',alignItems:'center',gap:12}}><span style={{width:42,height:42,borderRadius:12,display:'grid',placeItems:'center',background:'#eeeaff'}}><UserRound/></span><div><b style={{fontSize:19}}>ACTIVE Developer Hub</b><div style={{fontSize:12,color:'#777'}}>Submit apps for review</div></div></div>
+        <div style={{display:'flex',alignItems:'center',gap:12}}><span style={{width:42,height:42,borderRadius:12,display:'grid',placeItems:'center',background:'#eeeaff'}}><UserRound/></span><div><b style={{fontSize:19}}>ACTIVE Developer Hub</b><div style={{fontSize:12,color:'#777'}}>Account · submissions · review status · private releases</div></div></div>
         <button onClick={onClose} aria-label="Close developer hub" style={{border:0,background:'transparent',cursor:'pointer'}}><X/></button>
       </header>
       {!session ? <form onSubmit={submitAuth} style={{display:'grid',gap:13}}>
-        <p style={{fontSize:14,lineHeight:1.5,color:'#5f5c73'}}>Create a free developer account or sign in to track your app submissions. Email confirmation may be required.</p>
+        <div style={{padding:13,borderRadius:12,background:'#f4f0ff',color:'#403477',fontSize:12,lineHeight:1.6}}><b>Developer workflow</b><div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:7,marginTop:8}}><span>1. Free account</span><span>2. Submit app details</span><span>3. Track review status</span><span>4. Upload private APK</span></div></div><p style={{fontSize:14,lineHeight:1.5,color:'#5f5c73'}}>Create a free developer account or sign in. Your submissions and private APK upload status will appear here. Email confirmation may be required.</p>
         {mode==='signup'&&<label style={label}>Developer or studio name<input required minLength="2" maxLength="80" value={name} onChange={e=>setName(e.target.value)} style={field} placeholder="Your name or studio"/></label>}
         <label style={label}>Email address<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} style={field} placeholder="you@example.com"/></label>
         <label style={label}>Password<input required type="password" minLength="8" value={password} onChange={e=>setPassword(e.target.value)} style={field} placeholder="At least 8 characters"/></label>
@@ -160,7 +160,7 @@ export default function DeveloperHub({ onClose }) {
       </form> : <div style={{display:'grid',gap:16}}>
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap'}}><span style={{fontSize:13,color:'#5f5c73'}}>Signed in as <b>{session.user.email}</b></span><button onClick={()=>supabase.auth.signOut()} style={{border:'1px solid #dedbea',background:'#fff',borderRadius:9,padding:'8px 12px',cursor:'pointer'}}>Sign out</button></div>
         <form onSubmit={submitApp} style={{display:'grid',gap:12}}>
-          <h3 style={{margin:'2px 0'}}>Submit an app</h3>
+          <div style={{padding:13,borderRadius:12,background:'#f4f0ff',fontSize:12,lineHeight:1.6}}><b>Developer dashboard</b><div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:8}}><span style={{padding:'5px 9px',background:'#fff',borderRadius:20}}>Apps submitted: {submissions.length}</span><span style={{padding:'5px 9px',background:'#fff',borderRadius:20}}>Private uploads: {uploads.length}</span><span style={{padding:'5px 9px',background:'#fff',borderRadius:20}}>Awaiting review: {submissions.filter(x=>x.status==='submitted'||x.status==='under_review').length}</span></div></div><h3 style={{margin:'2px 0'}}>1. Submit an app</h3>
           <label style={label}>App name<input required minLength="2" maxLength="100" value={appName} onChange={e=>setAppName(e.target.value)} style={field}/></label>
           <label style={label}>Category<select value={category} onChange={e=>setCategory(e.target.value)} style={field}>{['Productivity','Education','Entertainment','News','Shopping','Games','Lifestyle','Utilities','Other'].map(x=><option key={x}>{x}</option>)}</select></label>
           <label style={label}>Android package ID (optional)<input value={packageId} onChange={e=>setPackageId(e.target.value)} style={field} placeholder="com.example.app"/></label>
@@ -170,7 +170,7 @@ export default function DeveloperHub({ onClose }) {
           <button disabled={busy} style={{...button,display:'flex',justifyContent:'center',alignItems:'center',gap:8}}><UploadCloud size={17}/>{busy?'Submitting…':'Send for review'}</button>
         </form>
         <div style={{borderTop:'1px solid #eceaf3',paddingTop:12}}>
-          <h3 style={{margin:'0 0 10px'}}>Your submissions</h3>
+          <h3 style={{margin:'0 0 10px'}}>2. Your submissions and review progress</h3>
           {submissions.length===0?<p style={{fontSize:13,color:'#777'}}>No submissions yet.</p>:submissions.map(item=><div key={item.id} style={{padding:'10px 0',borderBottom:'1px solid #eee',display:'flex',justifyContent:'space-between',gap:12}}><span><b>{item.app_name}</b><small style={{display:'block',color:'#777'}}>{item.category} · {new Date(item.created_at).toLocaleDateString()}</small>{item.reviewer_notes&&<small style={{display:'block',color:'#777'}}>{item.reviewer_notes}</small>}
             <div style={{display:'grid',gap:7,marginTop:9}}>
               <label style={{fontSize:12,color:'#555'}}>Android APK (max 100 MB)
@@ -190,7 +190,7 @@ export default function DeveloperHub({ onClose }) {
         </div>
       </div>}
       {message&&<p role="status" style={{marginTop:14,padding:12,borderRadius:10,background:'#f1effb',color:'#332a72',fontSize:13,lineHeight:1.45}}>{message}</p>}
-      <p style={{display:'flex',gap:7,alignItems:'center',fontSize:11,color:'#777',marginTop:18}}><ShieldCheck size={15}/> Submissions are private to your account until reviewed. Upload files and public releases are not enabled yet.</p>
+      <p style={{display:'flex',gap:7,alignItems:'center',fontSize:11,color:'#777',marginTop:18}}><ShieldCheck size={15}/> Your submissions are private to your account. Private APK upload is enabled; files remain inaccessible to the public until server-side verification and administrator approval are complete. Public release publishing is not enabled yet.</p>
     </section>
   </div>;
 }
