@@ -14,7 +14,7 @@ on:
         default: false
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: active-android-release
@@ -199,6 +199,32 @@ jobs:
             release/BUILD-INFO.txt
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish verified APK as a public GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_LABEL: ${{ inputs.release_label }}
+        run: |
+          set -euo pipefail
+          TAG="active-v$RELEASE_LABEL"
+          APK_PATH="release/ACTIVE-$RELEASE_LABEL.apk"
+
+          # Do not silently replace an existing public release.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::Release $TAG already exists. Choose a new release label."
+            exit 1
+          fi
+
+          gh release create "$TAG" \
+            "$APK_PATH" \
+            release/SHA256SUMS.txt \
+            release/APK-SIGNATURE-VERIFICATION.txt \
+            release/BUILD-INFO.txt \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "ACTIVE Android $RELEASE_LABEL" \
+            --notes "Public Android APK download for ACTIVE. The APK package ID and signing certificate were checked during this build. SHA-256 checksums and signature verification details are attached. Android App Bundle is retained as a CI artifact for store submission and is not presented as a phone-install download." \
+            --latest
 
   confirmation-required:
     name: Release confirmation required
