@@ -1532,3 +1532,7 @@ footer > span, footer > small {
 .app-info small { color: #5f5f66; }
 .brand small { color: #5f5f66; }
 footer > span, footer > small { color: #5f5f66; }
+
+
+/* WCAG 2.2 AA contrast correction for all catalogue eyebrow and compact navigation labels. */
+.eyebrow, .result-count, .bottom-nav button span { color: #55555b !important; }
