@@ -1,0 +1,8 @@
+title = "ACTIVE Gitleaks configuration"
+
+[allowlist]
+description = "Supabase publishable client keys are designed for use in public browser clients; service-role and secret keys remain disallowed."
+regexTarget = "secret"
+regexes = [
+  '''^sb_publishable_[A-Za-z0-9_-]+$'''
+]
