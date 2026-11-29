@@ -53,65 +53,7 @@ jobs:
           set -euo pipefail
           REPORT="candidate/CLAMAV-SCAN-REPORT.txt"
           test -s "$REPORT"
-          grep -Eq '^Infected files: 0        env:
-          RELEASE_LABEL: ${{ inputs.release_label }}
-          TESTED_CANDIDATE_SHA256: ${{ inputs.tested_candidate_sha256 }}
-        run: |
-          set -euo pipefail
-          if [[ ! "$TESTED_CANDIDATE_SHA256" =~ ^[A-Fa-f0-9]{64}$ ]]; then
-            echo "::error::A valid 64-character SHA-256 is required."
-            exit 1
-          fi
-          APK_PATH="$(find candidate -type f -name "ACTIVE-$RELEASE_LABEL.apk" -print -quit)"
-          test -n "$APK_PATH" && test -s "$APK_PATH"
-          ACTUAL_SHA256="$(sha256sum "$APK_PATH" | awk '{print $1}')"
-          if [ "${ACTUAL_SHA256,,}" != "${TESTED_CANDIDATE_SHA256,,}" ]; then
-            echo "::error::Candidate APK does not match the hash tested on physical phones."
-            echo "Expected: $TESTED_CANDIDATE_SHA256"
-            echo "Actual:   $ACTUAL_SHA256"
-            exit 1
-          fi
-          sdkmanager "build-tools;36.0.0"
-          BT="$ANDROID_HOME/build-tools/36.0.0"
-          "$BT/apksigner" verify --verbose --print-certs "$APK_PATH" | tee candidate/PUBLISH-APK-SIGNATURE.txt
-          BADGING="$("$BT/aapt" dump badging "$APK_PATH")"
-          printf '%s\n' "$BADGING" | grep -q "^package: name='com.prynce.active'"
-          printf '%s\n' "$BADGING" | grep -q "versionCode="
-          printf '%s\n' "$BADGING" | grep -q "versionName="
-          printf '%s  %s\n' "$ACTUAL_SHA256" "$(basename "$APK_PATH")" | tee candidate/PUBLISHED-APK-SHA256.txt
-          echo "Exact physical-device-tested APK hash verified."
-
-      - name: Publish the verified APK
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_LABEL: ${{ inputs.release_label }}
-        run: |
-          set -euo pipefail
-          TAG="active-v$RELEASE_LABEL"
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "::error::Release $TAG already exists. Use a new release label; do not overwrite an existing release."
-            exit 1
-          fi
-          APK_PATH="$(find candidate -type f -name "ACTIVE-$RELEASE_LABEL.apk" -print -quit)"
-          gh release create "$TAG" \
-            "$APK_PATH" \
-            candidate/PUBLISHED-APK-SHA256.txt \
-            candidate/PUBLISH-APK-SIGNATURE.txt \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "ACTIVE Android $RELEASE_LABEL" \
-            --notes "This exact signed APK was explicitly confirmed as tested on representative physical Android phones. Its SHA-256 was checked against the supplied tested-candidate hash. The APK package ID and Android signing signature were independently verified before publication." \
-            --latest
-
-  approval-required:
-    name: Physical-device approval required
-    if: inputs.confirm_physical_device_qa != true
-    runs-on: ubuntu-latest
-    steps:
-      - name: Stop without publishing
-        run: |
-          echo "No public release was created. Complete physical-phone QA and explicitly confirm the tested APK before retrying."
-          exit 1
- "$REPORT"
+          grep -Eq "^Infected files: 0$" "$REPORT"
 
       - name: Verify candidate hash, package identity and APK signature
         env:
