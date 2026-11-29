@@ -115,16 +115,20 @@ jobs:
             exit 1
           fi
 
-          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          APKSIGNER="$BUILD_TOOLS/apksigner"
+          ZIPALIGN="$BUILD_TOOLS/zipalign"
           test -x "$APKSIGNER"
+          test -x "$ZIPALIGN"
 
+          zipalign -f -v 4 "$UNSIGNED_APK" "$RUNNER_TEMP/ACTIVE-aligned.apk"
           "$APKSIGNER" sign \
             --ks "$KEYSTORE_PATH" \
             --ks-key-alias "$KEY_ALIAS" \
             --ks-pass env:STORE_PASSWORD \
             --key-pass env:KEY_PASSWORD \
             --out "release/ACTIVE-$RELEASE_LABEL.apk" \
-            "$UNSIGNED_APK"
+            "$RUNNER_TEMP/ACTIVE-aligned.apk"
 
           "$APKSIGNER" verify --verbose --print-certs "release/ACTIVE-$RELEASE_LABEL.apk"
           sha256sum "release/ACTIVE-$RELEASE_LABEL.apk" | tee "release/ACTIVE-$RELEASE_LABEL.apk.sha256"
