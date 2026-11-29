@@ -24,7 +24,7 @@ const categories=['For you','All apps','News','Entertainment','Shopping','Educat
 const deviceOptions=[{label:'This device',icon:Smartphone},{label:'Android TV',icon:Tv},{label:'Tablet',icon:Tablet}];
 
 function AppIcon({app,large=false}) {
- const imageUrl=typeof app.iconUrl==='string' && /^https?:\\/\\//i.test(app.iconUrl) ? app.iconUrl : null;
+ const imageUrl=typeof app.iconUrl==='string' && (app.iconUrl.startsWith('https://') || app.iconUrl.startsWith('http://')) ? app.iconUrl : null;
  return <span className={'app-icon '+app.tone+(large?' large':'')}>
   <span className="app-icon-fallback" aria-hidden="true">{app.icon||'⬡'}</span>
   {imageUrl&&<img className="app-icon-image" src={imageUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={event=>{event.currentTarget.hidden=true;}}/>}
