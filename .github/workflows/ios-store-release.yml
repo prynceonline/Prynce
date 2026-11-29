@@ -80,9 +80,11 @@ jobs:
           PROFILE_UUID=$(/usr/libexec/PlistBuddy -c 'Print UUID' /dev/stdin < <(security cms -D -i "$PROFILE_PATH"))
           PROFILE_NAME=$(/usr/libexec/PlistBuddy -c 'Print Name' /dev/stdin < <(security cms -D -i "$PROFILE_PATH"))
           cp "$PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
-          echo "ACTIVE_PROFILE_UUID=$PROFILE_UUID" >> "$GITHUB_ENV"
-          echo "ACTIVE_PROFILE_NAME=$PROFILE_NAME" >> "$GITHUB_ENV"
-          echo "ACTIVE_KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
+          {
+            echo "ACTIVE_PROFILE_UUID=$PROFILE_UUID"
+            echo "ACTIVE_PROFILE_NAME=$PROFILE_NAME"
+            echo "ACTIVE_KEYCHAIN=$KEYCHAIN"
+          } >> "$GITHUB_ENV"
 
       - name: Archive iOS app
         env:
