@@ -1522,3 +1522,17 @@ footer > span, footer > small {
   .collection-tile b { font-size: 15px; }
   .collection-heading p { font-size: 11px; }
 }
+
+
+/* Approved publisher artwork: image overlays the neutral icon fallback and never blocks the card. */
+.app-icon { position: relative; overflow: hidden; }
+.app-icon-fallback { position: relative; z-index: 0; display: grid; place-items: center; width: 100%; height: 100%; }
+.app-icon-image { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; padding: 5px; object-fit: contain; background: inherit; }
+/* Accessibility: keep small catalogue and footer labels above WCAG AA contrast on the light surface. */
+.app-info small { color: #5f5f66; }
+.brand small { color: #5f5f66; }
+footer > span, footer > small { color: #5f5f66; }
+
+
+/* WCAG 2.2 AA contrast correction for all catalogue eyebrow and compact navigation labels. */
+.eyebrow, .result-count, .bottom-nav button span { color: #55555b !important; }

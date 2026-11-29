@@ -23,10 +23,16 @@ const apps = [
 const categories=['For you','All apps','News','Entertainment','Shopping','Education','Lifestyle','Productivity'];
 const deviceOptions=[{label:'This device',icon:Smartphone},{label:'Android TV',icon:Tv},{label:'Tablet',icon:Tablet}];
 
-function AppIcon({app,large=false}) { return <span className={'app-icon '+app.tone+(large?' large':'')}>{app.icon}</span>; }
+function AppIcon({app,large=false}) {
+ const imageUrl=typeof app.iconUrl==='string' && (app.iconUrl.startsWith('https://') || app.iconUrl.startsWith('http://')) ? app.iconUrl : null;
+ return <span className={'app-icon '+app.tone+(large?' large':'')}>
+  <span className="app-icon-fallback" aria-hidden="true">{app.icon||'⬡'}</span>
+  {imageUrl&&<img className="app-icon-image" src={imageUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={event=>{event.currentTarget.hidden=true;}}/>}
+ </span>;
+}
 function AppCard({app,onOpen}) {
  return <article className="app-card">
-  <button className="app-card-main" onClick={()=>onOpen(app)} aria-label={`View ${app.name} details`}>
+  <button className="app-card-main" onClick={()=>onOpen(app)} title={`View ${app.name} details`}>
    <AppIcon app={app}/>
    <span className="app-info"><b>{app.name}</b><small>{app.category} <i>·</i> {app.kind}</small><span className="app-desc">{app.summary}</span></span>
    <ChevronRight size={18} className="arrow"/>
