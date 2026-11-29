@@ -50,6 +50,9 @@ export default function DeveloperHub({ onClose }) {
         .select('user_id,display_name,website_url,public_contact_email,support_url')
         .eq('user_id', session.user.id).maybeSingle();
       if (!profile) {
+        setPublisherWebsite('');
+        setPublisherEmail('');
+        setSupportUrl('');
         const displayName = session.user.user_metadata?.display_name || session.user.email?.split('@')[0] || 'Developer';
         const { error } = await supabase.from('active_developer_profiles')
           .insert({ user_id: session.user.id, display_name: displayName });
