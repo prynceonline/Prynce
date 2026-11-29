@@ -1,55 +1,108 @@
 # ACTIVE — PRYNCE App Discovery & Distribution
 
-ACTIVE is a public app catalogue for discovering Prynce applications and other approved free digital releases.
+ACTIVE is Prynce's public app-discovery platform. It helps people discover approved apps, open official web experiences, and download verified releases when available.
 
-## Current status
+- **Live website:** https://prynceonline.github.io/Prynce/
+- **Source repository:** https://github.com/prynceonline/Prynce
+- **Public releases:** https://github.com/prynceonline/Prynce/releases
 
-- Public catalogue UI: deployed through GitHub Pages.
-- Search, categories, device filters and saved-app preferences: implemented in the current frontend.
-- PWA shell and service worker: implemented; service worker is scoped to `/Prynce/`.
-- Real Android APK releases: not yet published.
-- Developer submissions and review portal: not yet connected to a live backend.
-- Supabase schema foundation: available in `supabase/migrations/`.
+## What is live
 
-The catalogue must distinguish website links, projects in development, and verified downloadable releases. Do not show a download action until a real release asset has been reviewed and published.
+- Responsive public catalogue with search, categories, device filters and saved-app preferences.
+- Supabase PostgreSQL full-text ranked search when the backend is configured, with local catalogue fallback.
+- Installable Progressive Web App (PWA), including manifest, service worker, app icon and install shortcuts.
+- Developer submission and administrator review interfaces.
+- Protected approval workflow that publishes approved submissions into the public catalogue.
+- Public catalogue reads restricted to approved records by database policies.
+- Sitemap and crawler rules for search-engine discovery.
+
+**Important release status:** the latest verified database snapshot had no verified downloadable app releases. Do not present an APK link as available until a real binary has been built, scanned, reviewed, published and installation-tested. A website listing is not the same as an Android app download.
+
+## Install ACTIVE on a phone now
+
+ACTIVE can be opened and installed as a web app without waiting for Google Play or Apple's App Store:
+
+1. Open https://prynceonline.github.io/Prynce/ in a supported browser.
+2. On Android Chrome, open the browser menu and choose **Install app** or **Add to Home screen** when offered.
+3. Confirm the install, then open ACTIVE from the phone's home screen.
+
+The wording varies by browser and device. This installs the web app experience; it does not install an Android APK.
 
 ## Free/open-source architecture
 
 - **Frontend:** React + Vite.
-- **Source control and release assets:** GitHub.
-- **Build and deployment automation:** GitHub Actions.
-- **Backend:** Supabase (PostgreSQL, Auth and Row Level Security); use the free tier subject to its current limits.
-- **Android packaging:** Capacitor for compatible web apps, with Android Studio / Gradle build tooling.
-- **Security:** checksum verification, least-privilege access, reviewed release metadata and OWASP guidance.
+- **Source control and version history:** GitHub.
+- **Build, test and deployment automation:** GitHub Actions.
+- **Backend:** Supabase PostgreSQL, Auth and Row Level Security, using the free tier subject to current limits.
+- **Search:** PostgreSQL full-text search through a least-privilege RPC; no service-role key in the browser.
+- **Android packaging:** Capacitor with Android Studio / Gradle.
+- **Quality and security:** Playwright browser checks, axe accessibility checks, CodeQL and dependency scanning.
 
-No paid marketplace builder is required. Hosting, bandwidth, storage and service free-tier limits still apply.
+No paid marketplace builder is required. Hosting, bandwidth, storage and free-tier limits still apply.
 
-## Database foundation
+## Backend and publishing controls
 
-Apply the SQL migration using the Supabase CLI after selecting the intended Supabase project:
+The Supabase project contains the catalogue, developer submission and review foundations. The ranked search function returns approved catalogue rows. The submission approval function uses SECURITY INVOKER, validates an active administrator, locks the submission row, requires a public summary, writes the approved listing and records an audit event.
+
+Only trusted server-side review operations should approve submissions or publish releases. Never put Supabase service-role credentials, Android signing keys or passwords in frontend code, source files, issues or chat messages.
+
+The latest verified database snapshot had zero approved app listings, zero published releases and zero submissions. These counts are operational state, not demo data; do not create fake apps, reviews, downloads or release records to make the catalogue look populated.
+
+## Android release pipeline
+
+A protected GitHub Actions workflow can build and publish a signed Android APK/AAB after signing material is configured. The repository requires these GitHub Actions secrets:
+
+- ACTIVE_ANDROID_KEYSTORE_BASE64
+- ACTIVE_ANDROID_KEYSTORE_PASSWORD
+- ACTIVE_ANDROID_KEY_ALIAS
+- ACTIVE_ANDROID_KEY_PASSWORD
+
+Add them privately in **Repository → Settings → Secrets and variables → Actions**. Never paste the keystore or passwords into a public issue, commit, or chat message. After configuration, run the signed Android release workflow manually with its explicit release confirmation enabled. Verify the generated signature and SHA-256 checksum, then attach the tested binary to a versioned GitHub Release.
+
+Previously generated Android debug APK and iOS simulator builds are CI artifacts for testing only. They are not signed public releases and must not be advertised as store-ready downloads.
+
+## Database migrations
+
+Select the intended Supabase project before applying migrations. For local development:
 
 ```bash
 supabase link --project-ref YOUR_PROJECT_REF
 supabase db push --remote --yes
 ```
 
-The migration creates developer profiles, app records, release metadata and submission records. Row Level Security limits public reads to approved catalogue entries and published releases. Client users cannot publish apps or releases; a trusted review workflow must do that.
-
-APK binaries should be attached to versioned GitHub Releases. Store only their HTTPS asset URL, SHA-256 checksum, file size and release metadata in Supabase. Do not store service-role keys in frontend code.
+Review migration contents and database targets before applying changes. Keep schema changes in version-controlled migration files.
 
 ## Local development
+
+Requires Node.js 22.12 or newer.
 
 ```bash
 npm install
 npm run dev
 npm run build
+npm run test:browser
+```
+
+For native Android packaging:
+
+```bash
+npm run android:sync
 ```
 
 ## Release checklist
 
 1. Confirm ownership and permission to distribute each app.
-2. Build the Android package from source using a reproducible process.
-3. Scan and test the package; record package ID, version, minimum Android version and SHA-256.
-4. Publish the binary as a GitHub Release asset.
-5. Submit release metadata for review.
-6. Publish only after manual approval and installation testing on supported devices.
+2. Review the app submission and public metadata.
+3. Build the Android package from source using the protected signing workflow.
+4. Scan and test the package; record package ID, version, minimum Android version and SHA-256.
+5. Publish the binary as a versioned GitHub Release asset.
+6. Submit release metadata for review and publish only after approval.
+7. Verify the public listing, download link, checksum and installation on a supported device.
+
+## Project principles
+
+- Keep the public experience simple, fast and mobile-first.
+- Preserve existing working features and approved records.
+- Never fabricate apps, ratings, reviews, download counts or release assets.
+- Keep all credentials private and use least-privilege access.
+- Prefer free and open-source tools; do not add paid services without explicit approval.
