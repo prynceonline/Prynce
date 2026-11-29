@@ -46,7 +46,13 @@ for (const entry of catalogue.entries || []) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="${escapeHtml(description)}">
 <meta name="theme-color" content="#211b59">
-<link rel="canonical" href="${url}">\n<link rel="manifest" href="/Prynce/manifest.webmanifest">\n<meta property="og:image" content="${BASE_URL}active-icon.svg">\n<meta name="twitter:card" content="summary">\n<meta name="twitter:title" content="${escapeHtml(entry.name)} | ACTIVE by PRYNCE">\n<meta name="twitter:description" content="${escapeHtml(description)}">\n<meta name="twitter:image" content="${BASE_URL}active-icon.svg">
+<link rel="canonical" href="${url}">
+<link rel="manifest" href="/Prynce/manifest.webmanifest">
+<meta property="og:image" content="${BASE_URL}active-icon.svg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="${escapeHtml(entry.name)} | ACTIVE by PRYNCE">
+<meta name="twitter:description" content="${escapeHtml(description)}">
+<meta name="twitter:image" content="${BASE_URL}active-icon.svg">
 <title>${escapeHtml(entry.name)} | ACTIVE by PRYNCE</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="${escapeHtml(entry.name)} | ACTIVE by PRYNCE">
@@ -96,6 +102,11 @@ document.getElementById('share-app').addEventListener('click', async () => {
   urls.push(url);
 }
 
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(url => `  <url><loc>${escapeHtml(url)}</loc></url>`).join('\n')}\n</urlset>\n`;
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(url => `  <url><loc>${escapeHtml(url)}</loc></url>`).join('
+')}
+</urlset>
+`;
 writeFileSync('public/sitemap.xml', sitemap);
 console.log(`Generated ${urls.length - 1} crawlable app pages and sitemap.xml`);
