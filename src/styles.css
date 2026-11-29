@@ -69,3 +69,12 @@ footer .legal-links{display:flex;align-items:center;gap:12px;flex-wrap:wrap}foot
   .search-wrap{padding-left:8px;padding-right:8px}
   .search-wrap input{font-size:10px}
 }
+
+
+/* Global discovery and share actions */
+.share-site-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 12px;border:1px solid #ded6f0;border-radius:22px;background:#fff;color:var(--active-purple);font:700 11px 'DM Sans';white-space:nowrap;cursor:pointer;flex-shrink:0}
+.share-site-button:hover,.share-app-button:hover{background:#f5f0ff}
+.share-app-button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.share-feedback{position:fixed;z-index:20;left:50%;bottom:82px;transform:translateX(-50%);max-width:calc(100vw - 28px);padding:11px 16px;border-radius:24px;background:#211b59;color:white;font:650 12px 'DM Sans';box-shadow:0 8px 28px #17102530;text-align:center}
+@media(max-width:760px){.share-site-button{min-height:32px;padding:0 9px;font-size:10px}.share-site-button svg{width:13px}}
+@media(max-width:480px){.share-site-button{width:34px;min-width:34px;flex:0 0 34px;padding:0}.share-site-button span{display:none}}
