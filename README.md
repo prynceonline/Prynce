@@ -5,8 +5,7 @@ ACTIVE is Prynce's public app-discovery platform. It helps people discover appro
 - **Live website:** https://prynceonline.github.io/Prynce/
 - **Source repository:** https://github.com/prynceonline/Prynce
 - **Public releases:** https://github.com/prynceonline/Prynce/releases
-- **Current Android test download:** https://github.com/prynceonline/Prynce/releases/download/Active.1.0/app-debug.apk
-- **Android checksum file:** https://github.com/prynceonline/Prynce/releases/download/Active.1.0/app-debug.apk.sha256
+- **Android release status:** No customer-facing APK is currently approved for download. The previous debug APK is a test artifact, not a supported public release.
 
 ## What is live
 
@@ -19,7 +18,7 @@ ACTIVE is Prynce's public app-discovery platform. It helps people discover appro
 - Sitemap and crawler rules for search-engine discovery.
 - Public GitHub Release containing an Android debug APK and its SHA-256 checksum.
 
-**Android download status:** ACTIVE 1.0 currently has a publicly downloadable **debug/test APK**. It is not yet a signed production release, has not been represented as Play Store-ready, and should be used for testing only. The checksum is published beside the APK. A public binary link does not by itself mean that the app has passed real-device installation testing or store review.
+**Android download status:** No customer-facing APK is approved for download yet. The earlier debug APK is not a supported release and must not be promoted as a phone installer. The automatic debug-build workflow now retains short-lived CI test artifacts only. The signed-release workflow can create a private signed candidate; it will publish a public APK only when the user explicitly confirms that the exact candidate passed installation and core-flow checks on representative physical Android phones. A build or emulator pass alone is not proof of real-device compatibility or store approval.
 
 ## Install ACTIVE on a phone now
 
@@ -60,9 +59,9 @@ A protected GitHub Actions workflow can build and publish a signed Android APK/A
 - ACTIVE_ANDROID_KEY_ALIAS
 - ACTIVE_ANDROID_KEY_PASSWORD
 
-Add them privately in **Repository → Settings → Secrets and variables → Actions**. Never paste the keystore or passwords into a public issue, commit, or chat message. After configuration, run the signed Android release workflow manually with its explicit release confirmation enabled. Verify the generated signature and SHA-256 checksum, then attach the tested binary to a versioned GitHub Release.
+Add them privately in **Repository → Settings → Secrets and variables → Actions**. Never paste the keystore or passwords into a public issue, commit, or chat message. After configuration, run the signed Android release workflow manually with confirm_release=true and confirm_real_device_qa=false to create a private signed candidate artifact. Install and test that exact candidate on representative physical phones, including supported Android versions, screen sizes, network conditions and core app flows. Only then run the workflow with confirm_real_device_qa=true to permit public release publication. Never share signing keys or passwords in chat.
 
-The currently published debug APK and iOS simulator build are testing outputs only. They are not signed public Android production releases or iOS App Store packages.
+Debug APKs and iOS simulator builds are test outputs only. They are not customer-facing Android production releases or iOS App Store packages. Do not publish or distribute a candidate APK until it has passed security checks, emulator coverage, signature verification and representative physical-device testing.
 
 ## Database migrations
 
