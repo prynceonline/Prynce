@@ -22,6 +22,9 @@ export default function DeveloperHub({ onClose }) {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [submissions, setSubmissions] = useState([]);
+  const [apkFiles, setApkFiles] = useState({});
+  const [uploads, setUploads] = useState([]);
+  const [uploadingId, setUploadingId] = useState(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
@@ -45,6 +48,11 @@ export default function DeveloperHub({ onClose }) {
         .order('created_at', { ascending: false });
       if (error) setMessage(error.message);
       else setSubmissions(data || []);
+      const { data: uploadRows, error: uploadError } = await supabase.from('active_app_uploads')
+        .select('id,submission_id,original_file_name,file_size_bytes,status,created_at,sha256')
+        .order('created_at', { ascending: false });
+      if (uploadError) setMessage(uploadError.message);
+      else setUploads(uploadRows || []);
     })();
   }, [session]);
 
@@ -94,6 +102,43 @@ export default function DeveloperHub({ onClose }) {
     finally { setBusy(false); }
   };
 
+  const uploadApk = async (submission) => {
+    const file = apkFiles[submission.id];
+    if (!file || !session?.user) return;
+    if (!file.name.toLowerCase().endsWith('.apk')) {
+      setMessage('Please choose an Android APK file.');
+      return;
+    }
+    if (file.size <= 0 || file.size > 100 * 1024 * 1024) {
+      setMessage('APK files must be smaller than 100 MB.');
+      return;
+    }
+    setUploadingId(submission.id); setMessage('');
+    const storagePath = `${session.user.id}/${submission.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.apk`;
+    try {
+      const { error: storageError } = await supabase.storage.from('active-app-releases')
+        .upload(storagePath, file, { contentType: 'application/vnd.android.package-archive', upsert: false });
+      if (storageError) throw storageError;
+      const { data: uploadRow, error: recordError } = await supabase.from('active_app_uploads').insert({
+        submission_id: submission.id,
+        developer_id: session.user.id,
+        storage_path: storagePath,
+        original_file_name: file.name.slice(0, 255),
+        file_size_bytes: file.size,
+        mime_type: 'application/vnd.android.package-archive'
+      }).select('id,submission_id,original_file_name,file_size_bytes,status,created_at,sha256').single();
+      if (recordError) {
+        await supabase.storage.from('active-app-releases').remove([storagePath]);
+        throw recordError;
+      }
+      setUploads(current => [uploadRow, ...current]);
+      setApkFiles(current => ({ ...current, [submission.id]: null }));
+      setMessage('APK uploaded privately. It is awaiting file verification and administrator review; it is not publicly downloadable.');
+    } catch (error) {
+      setMessage(error.message || 'APK upload failed. Please try again.');
+    } finally { setUploadingId(null); }
+  };
+
   const field = { width:'100%', padding:'12px 13px', border:'1px solid #d9d8e8', borderRadius:10, font:'inherit', boxSizing:'border-box', background:'#fff', color:'#211b59' };
   const label = { display:'grid', gap:6, fontSize:13, fontWeight:650, color:'#35324d' };
   const button = { border:0, borderRadius:10, padding:'12px 16px', background:'#30276f', color:'#fff', fontWeight:700, cursor:'pointer', font:'inherit' };
@@ -126,7 +171,22 @@ export default function DeveloperHub({ onClose }) {
         </form>
         <div style={{borderTop:'1px solid #eceaf3',paddingTop:12}}>
           <h3 style={{margin:'0 0 10px'}}>Your submissions</h3>
-          {submissions.length===0?<p style={{fontSize:13,color:'#777'}}>No submissions yet.</p>:submissions.map(item=><div key={item.id} style={{padding:'10px 0',borderBottom:'1px solid #eee',display:'flex',justifyContent:'space-between',gap:12}}><span><b>{item.app_name}</b><small style={{display:'block',color:'#777'}}>{item.category} · {new Date(item.created_at).toLocaleDateString()}</small>{item.reviewer_notes&&<small style={{display:'block',color:'#777'}}>{item.reviewer_notes}</small>}</span><span style={{fontSize:12,fontWeight:700,color:'#6656a8'}}>{item.status.replace('_',' ')}</span></div>)}
+          {submissions.length===0?<p style={{fontSize:13,color:'#777'}}>No submissions yet.</p>:submissions.map(item=><div key={item.id} style={{padding:'10px 0',borderBottom:'1px solid #eee',display:'flex',justifyContent:'space-between',gap:12}}><span><b>{item.app_name}</b><small style={{display:'block',color:'#777'}}>{item.category} · {new Date(item.created_at).toLocaleDateString()}</small>{item.reviewer_notes&&<small style={{display:'block',color:'#777'}}>{item.reviewer_notes}</small>}
+            <div style={{display:'grid',gap:7,marginTop:9}}>
+              <label style={{fontSize:12,color:'#555'}}>Android APK (max 100 MB)
+                <input type="file" accept=".apk,application/vnd.android.package-archive" disabled={item.status==='rejected'||uploadingId===item.id}
+                  onChange={e=>setApkFiles(current=>({...current,[item.id]:e.target.files?.[0]||null}))}
+                  style={{display:'block',marginTop:5,maxWidth:'100%',fontSize:12}}/>
+              </label>
+              <button type="button" disabled={!apkFiles[item.id]||uploadingId===item.id||item.status==='rejected'}
+                onClick={()=>uploadApk(item)} style={{...button,padding:'8px 12px',fontSize:12,width:'fit-content'}}>
+                {uploadingId===item.id?'Uploading…':'Upload APK privately'}
+              </button>
+              {uploads.filter(upload=>upload.submission_id===item.id).map(upload=><small key={upload.id} style={{color:'#69647c'}}>
+                {upload.original_file_name} · {(upload.file_size_bytes/1048576).toFixed(1)} MB · {upload.status}
+              </small>)}
+            </div>
+          </span><span style={{fontSize:12,fontWeight:700,color:'#6656a8'}}>{item.status.replace('_',' ')}</span></div>)}
         </div>
       </div>}
       {message&&<p role="status" style={{marginTop:14,padding:12,borderRadius:10,background:'#f1effb',color:'#332a72',fontSize:13,lineHeight:1.45}}>{message}</p>}
