@@ -2,6 +2,12 @@ name: ACTIVE iOS App Store Release (IPA)
 
 on:
   workflow_dispatch:
+    inputs:
+      upload_to_testflight:
+        description: Upload the signed IPA to TestFlight after building
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -133,6 +139,40 @@ jobs:
           path: release/*
           if-no-files-found: error
           retention-days: 30
+
+      - name: Upload to TestFlight (optional)
+        if: ${{ inputs.upload_to_testflight }}
+        env:
+          API_KEY_ID: ${{ secrets.ACTIVE_APP_STORE_CONNECT_KEY_ID }}
+          API_ISSUER_ID: ${{ secrets.ACTIVE_APP_STORE_CONNECT_ISSUER_ID }}
+          API_PRIVATE_KEY_BASE64: ${{ secrets.ACTIVE_APP_STORE_CONNECT_PRIVATE_KEY_BASE64 }}
+        run: |
+          for name in API_KEY_ID API_ISSUER_ID API_PRIVATE_KEY_BASE64; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing App Store Connect secret: $name"
+              exit 1
+            fi
+          done
+          gem install fastlane --no-document
+          printf '%s' "$API_PRIVATE_KEY_BASE64" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
+          python3 - <<'PY'
+          import json, os
+          key_path = os.path.join(os.environ['RUNNER_TEMP'], 'AuthKey.p8')
+          with open(key_path, encoding='utf-8') as f:
+              private_key = f.read()
+          payload = {
+              'key_id': os.environ['API_KEY_ID'],
+              'issuer_id': os.environ['API_ISSUER_ID'],
+              'key': private_key,
+              'in_house': False
+          }
+          with open(os.path.join(os.environ['RUNNER_TEMP'], 'appstore-api-key.json'), 'w', encoding='utf-8') as f:
+              json.dump(payload, f)
+          PY
+          fastlane pilot upload \\
+            --api_key_path "$RUNNER_TEMP/appstore-api-key.json" \\
+            --ipa release/ACTIVE.ipa \\
+            --skip_waiting_for_build_processing true
 
       - name: Remove signing material
         if: always()
