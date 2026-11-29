@@ -24,6 +24,7 @@ ABI="$("${ADB[@]}" shell getprop ro.product.cpu.abi | tr -d '\r')"
 RESOLUTION="$("${ADB[@]}" shell wm size | tr -d '\r')"
 DENSITY="$("${ADB[@]}" shell wm density | tr -d '\r')"
 printf 'Device: %s\nAndroid: %s (API %s)\nABI: %s\nDisplay: %s; %s\nAPK: %s\n' "$DEVICE_MODEL" "$ANDROID_RELEASE" "$API_LEVEL" "$ABI" "$RESOLUTION" "$DENSITY" "$(basename "$APK_PATH")" | tee "$OUT_DIR/device-info.txt"
+sha256sum "$APK_PATH" | tee "$OUT_DIR/apk-sha256.txt"
 # Install/update the exact candidate. -r preserves app data.
 "${ADB[@]}" install -r "$APK_PATH" | tee "$OUT_DIR/install.txt"
 "${ADB[@]}" shell pm path "$PACKAGE_ID" | tee "$OUT_DIR/package-path.txt"
