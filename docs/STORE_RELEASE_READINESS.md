@@ -1,0 +1,100 @@
+# ACTIVE — Store release readiness
+
+Last reviewed: 2026-11-29
+
+## Release channels
+
+ACTIVE has two distinct distribution channels:
+
+1. **Google Play / Apple App Store native apps:** curated app discovery, publisher information, safe website links, search, saved listings, and developer-facing account features. These builds must not download or install third-party APKs or executable app packages.
+2. **ACTIVE public website:** the broader web catalogue and private developer submission pipeline. Any future public APK distribution remains separate from the store-distributed native apps and must use verified, moderated releases with clear publisher identity and provenance.
+
+Google Play policy prohibits apps that let users install other apps on devices and restricts executable-code downloads from outside Google Play. Apps that provide access to other apps or software without installation are still subject to Google Play policies and may receive additional review. All catalogue entries, publisher links, descriptions, screenshots and user-submitted content must be moderated. See:
+- https://support.google.com/googleplay/android-developer/answer/16559646
+- https://support.google.com/googleplay/android-developer/answer/10146128
+
+Apple's review rules require meaningful app functionality, not merely a repackaged website. Guideline 4.2.2 expressly treats catalogs differently from ordinary link aggregators, but approval is not guaranteed; ACTIVE must deliver a useful, native-feeling discovery experience and comply with privacy, content-rights and safety rules. See:
+- https://developer.apple.com/app-store/review/guidelines/
+
+## Current repository and native build setup
+
+- Repository: https://github.com/prynceonline/Prynce
+- Public web catalogue: https://prynceonline.github.io/Prynce/
+- Capacitor app ID: `com.prynce.active`
+- Display name: `ACTIVE by PRYNCE`
+- Capacitor major version: 8
+- Android target SDK toolchain in CI: Android 16 / API 36
+- iOS simulator CI: macOS 26 runner with Xcode 26+
+- Existing website and debug APK pipelines remain separate from store-release workflows.
+
+## Store build workflows
+
+### Android signed App Bundle
+
+Workflow: `.github/workflows/android-store-release.yml`
+
+Manual workflow only. Requires these GitHub Actions repository secrets:
+- `ACTIVE_ANDROID_KEYSTORE_BASE64`
+- `ACTIVE_ANDROID_KEYSTORE_PASSWORD`
+- `ACTIVE_ANDROID_KEY_ALIAS`
+- `ACTIVE_ANDROID_KEY_PASSWORD`
+
+The workflow builds a signed `.aab`, calculates SHA-256 and stores the artifact. The keystore must be backed up securely by the owner. Never commit the keystore or passwords. Do not rotate or replace the upload key without a planned Play Console key-management process.
+
+The workflow is not a Play Store upload and does not publish automatically.
+
+### iOS simulator validation
+
+Workflow: `.github/workflows/ios-store-readiness.yml`
+
+Builds the Capacitor iOS target on macOS/Xcode without signing. This validates compilation only. A distribution archive / IPA still requires Apple signing assets, provisioning, an App Store Connect app record and owner-controlled credentials.
+
+## Current platform requirements checked 2026-11-29
+
+### Google Play
+
+- New apps and updates submitted from 2026-08-31 must target Android 16 / API 36 or higher (subject to Google's stated exceptions).
+- New apps are published as Android App Bundles (`.aab`).
+- New personal developer accounts created after 2023-11-13 must complete a closed test with at least 12 testers opted in continuously for 14 days before applying for production access.
+- Current listed registration fee: US$25 one time.
+- Developer identity and contact verification are required.
+- Store listing, privacy policy, Data safety, app access, content rating, target audience, ads declaration and app review details must be completed accurately.
+
+Official sources:
+- https://support.google.com/googleplay/android-developer/answer/11926878
+- https://support.google.com/googleplay/android-developer/answer/14151465
+- https://support.google.com/googleplay/android-developer/answer/6112435
+
+### Apple App Store
+
+- Capacitor iOS builds require macOS and Xcode; Capacitor 8 requires Xcode 26 or later.
+- Since 2026-04-28, App Store Connect uploads must use Xcode 26 or later with the iOS 26 SDK or later.
+- App Store distribution requires Apple Developer Program membership, currently US$99 per year.
+- A complete privacy disclosure, age rating, product page, app review notes, working backend and demo access where login is required are necessary.
+- App Review can reject apps that are incomplete, unstable, thin website wrappers, or primarily link aggregators. The catalog exception does not guarantee approval.
+
+Official sources:
+- https://capacitorjs.com/docs/getting-started/environment-setup
+- https://developer.apple.com/news/upcoming-requirements/
+- https://developer.apple.com/programs/
+- https://developer.apple.com/app-store/review/guidelines/
+
+## Remaining release gates
+
+1. Confirm the iOS simulator workflow succeeds on the current commit.
+2. Confirm Android app targetSdkVersion is 36 in the generated native project and validate the AAB workflow after owner configures signing secrets.
+3. Create and secure the Android upload keystore; save a protected offline backup.
+4. Complete native store UX and policy review; ensure APK download controls are web-only.
+5. Complete server-side APK verification, malware scanning strategy, moderation and audit trail for the separate website distribution channel.
+6. Add a public privacy policy, terms, support contact and account deletion flow where applicable.
+7. Prepare icons, screenshots, feature graphic, app descriptions, content rating, Data safety / privacy disclosures and reviewer instructions.
+8. Test on physical Android and Apple devices; fix accessibility, performance, offline/network and account flows.
+9. Owner completes Google Play and Apple developer registrations and submits builds for review.
+
+## Do not claim yet
+
+- ACTIVE is not published on Google Play or the Apple App Store.
+- The Android debug APK is not a production release.
+- The signed AAB workflow cannot run until protected signing secrets are configured.
+- The iOS simulator build is not a signed IPA and cannot be submitted to App Store Connect.
+- Store approval is controlled by Google and Apple and cannot be guaranteed.
