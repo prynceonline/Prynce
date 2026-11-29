@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Delete your ACTIVE account — PRYNCE</title>
+  <style>
+    :root{color-scheme:light;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#211b59;background:#f7f6fb}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
+    main{width:min(100%,560px);background:#fff;border:1px solid #e5e1ef;border-radius:22px;padding:28px;box-shadow:0 18px 60px #211b5914}
+    .brand{font-size:13px;font-weight:800;letter-spacing:.14em;color:#6c5bb5}
+    h1{font-size:clamp(25px,5vw,34px);margin:10px 0}p{color:#625e76;line-height:1.65;font-size:14px}
+    form,.stack{display:grid;gap:13px;margin-top:18px}
+    label{font-size:13px;font-weight:700;display:grid;gap:7px}
+    input{width:100%;padding:13px;border:1px solid #d9d5e7;border-radius:10px;font:inherit}
+    button{border:0;border-radius:10px;padding:13px 16px;font:inherit;font-weight:750;background:#30276f;color:white;cursor:pointer}
+    button:disabled{opacity:.45;cursor:not-allowed}.danger{background:#a3332d}
+    .notice{border-radius:11px;padding:12px;background:#f3f0ff;color:#403477;font-size:13px;line-height:1.55}
+    .warning{background:#fff3f1;color:#8f3029}.hidden{display:none}
+    a{color:#5145a5}small{color:#777;line-height:1.5}
+  </style>
+</head>
+<body>
+<main>
+  <div class="brand">ACTIVE BY PRYNCE</div>
+  <h1>Delete your developer account</h1>
+  <p>This secure page lets you request deletion of your ACTIVE developer account from a web browser, even if you no longer have the app installed.</p>
+  <div class="notice">Sign in with the same email and password used for your ACTIVE Developer Hub account. Your identity is verified through ACTIVE's authentication service.</div>
+  <form id="sign-in-form">
+    <label>Email address<input id="email" type="email" autocomplete="username" required></label>
+    <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+    <button id="sign-in-button" type="submit">Sign in securely</button>
+  </form>
+  <section id="delete-section" class="stack hidden">
+    <div class="notice warning"><b>This action is permanent.</b><br>It deletes your ACTIVE developer account, developer profile, app submissions, upload metadata and private APK files. It cannot be undone. Limited moderation audit records may be retained for security and accountability, as explained in the privacy policy.</div>
+    <label>Type DELETE to confirm<input id="confirm-delete" autocomplete="off" placeholder="Type DELETE"></label>
+    <button id="delete-button" class="danger" type="button" disabled>Permanently delete my account</button>
+  </section>
+  <p id="status" role="status" aria-live="polite"></p>
+  <small>Need help? Review the <a href="./privacy-policy.html">ACTIVE privacy policy</a> or return to the <a href="./">ACTIVE catalogue</a>.</small>
+</main>
+<script type="module">
+  import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.0";
+  const supabase = createClient(
+    "https://hgpiiwigenzggopznpwk.supabase.co",
+    "sb_publishable_8W01g_xTbZJa4yw9VsFBMQ_UnW4OtDh"
+  );
+  const signInForm = document.getElementById("sign-in-form");
+  const signInButton = document.getElementById("sign-in-button");
+  const deleteSection = document.getElementById("delete-section");
+  const confirmInput = document.getElementById("confirm-delete");
+  const deleteButton = document.getElementById("delete-button");
+  const status = document.getElementById("status");
+  let signedIn = false;
+
+  confirmInput.addEventListener("input", () => {
+    deleteButton.disabled = confirmInput.value !== "DELETE" || !signedIn;
+  });
+
+  signInForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    signInButton.disabled = true;
+    status.textContent = "Verifying your account…";
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: document.getElementById("email").value.trim(),
+      password: document.getElementById("password").value
+    });
+    signInButton.disabled = false;
+    if (error || !data.session) {
+      status.textContent = error?.message || "Could not verify this account.";
+      return;
+    }
+    signedIn = true;
+    signInForm.classList.add("hidden");
+    deleteSection.classList.remove("hidden");
+    status.textContent = "Account verified. Review the deletion information and confirm only if you want to continue.";
+  });
+
+  deleteButton.addEventListener("click", async () => {
+    if (!signedIn || confirmInput.value !== "DELETE") return;
+    deleteButton.disabled = true;
+    status.textContent = "Deleting your account and associated files…";
+    const { error } = await supabase.functions.invoke("active-delete-account", {
+      body: { confirm: "DELETE" }
+    });
+    if (error) {
+      status.textContent = error.message || "Deletion could not be completed. Please try again.";
+      deleteButton.disabled = false;
+      return;
+    }
+    await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+    signedIn = false;
+    deleteSection.classList.add("hidden");
+    status.textContent = "Your ACTIVE developer account and associated submissions and private uploads have been deleted.";
+  });
+</script>
+</body>
+</html>
