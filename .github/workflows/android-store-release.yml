@@ -3,6 +3,15 @@ name: ACTIVE Android Release (AAB + APK)
 on:
   workflow_dispatch:
     inputs:
+      publish_github_release:
+        description: Publish the signed ACTIVE APK as a public GitHub Release
+        required: false
+        type: boolean
+        default: false
+      release_tag:
+        description: Version tag for the public GitHub Release, for example v1.0.0
+        required: false
+        type: string
       upload_to_internal_testing:
         description: Upload the signed bundle to Google Play internal testing after building
         required: false
@@ -10,7 +19,7 @@ on:
         default: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android-aab:
@@ -113,6 +122,27 @@ jobs:
             android/active-release-checksums.sha256
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish signed ACTIVE APK to GitHub Releases (optional)
+        if: ${{ inputs.publish_github_release }}
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          if [ -z "$RELEASE_TAG" ]; then
+            echo "::error::Provide a release_tag such as v1.0.0."
+            exit 1
+          fi
+
+      - name: Create public GitHub Release
+        if: ${{ inputs.publish_github_release }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag }}
+          name: ACTIVE ${{ inputs.release_tag }}
+          generate_release_notes: true
+          files: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/active-release-checksums.sha256
 
       - name: Upload to Google Play internal testing (optional)
         if: ${{ inputs.upload_to_internal_testing }}
