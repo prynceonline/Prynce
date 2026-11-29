@@ -12,6 +12,8 @@ on:
       - 'capacitor.config.ts'
       - '.github/workflows/android-emulator-qa.yml'
       - '.github/workflows/android-signed-release.yml'
+      - 'scripts/physical-android-device-preflight.sh'
+      - 'docs/physical-android-device-qa.md'
   push:
     branches: [main]
     paths:
