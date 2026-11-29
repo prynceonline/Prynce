@@ -18,6 +18,15 @@ function slugFor(entry) {
     .replace(/^-|-$/g, '');
 }
 
+function safePublicUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 mkdirSync(outputDir, { recursive: true });
 const urls = [BASE_URL];
 
@@ -25,12 +34,16 @@ for (const entry of catalogue.entries || []) {
   const slug = slugFor(entry);
   if (!slug) continue;
   const url = new URL(`apps/${slug}/`, BASE_URL).href;
-  const available = entry.status === 'website_available' && entry.website;
-  const status = available ? 'Website available' : 'In development';
-  const description = entry.description || `${entry.name} — ${entry.category} project from PRYNCE. ${available ? 'Open the official website from ACTIVE.' : 'This project is still in development and is not available to download yet.'}`;
-  const action = available
-    ? `<a class="action" href="${escapeHtml(entry.website)}" rel="noopener noreferrer">Open official website</a>`
-    : '<p class="notice">This project is in development. A download will appear only after a verified release has been approved.</p>';
+  const websiteUrl = safePublicUrl(entry.website);
+  const androidReleaseUrl = safePublicUrl(entry.android_release);
+  const websiteAvailable = entry.status === 'website_available' && websiteUrl;
+  const status = androidReleaseUrl ? 'Free Android download available' : websiteAvailable ? 'Website available' : 'In development';
+  const description = entry.description || `${entry.name} — ${entry.category} project from PRYNCE. ${androidReleaseUrl ? 'A public Android release is available.' : websiteAvailable ? 'Open the official website from ACTIVE.' : 'This project is still in development and is not available to download yet.'}`;
+  const actions = [
+    androidReleaseUrl ? `<a class="action" href="${escapeHtml(androidReleaseUrl)}" rel="noopener noreferrer" download>Download Android app — free</a>` : '',
+    websiteAvailable ? `<a class="action secondary" href="${escapeHtml(websiteUrl)}" rel="noopener noreferrer">Open official website</a>` : ''
+  ].filter(Boolean).join('');
+  const action = actions || '<p class="notice">This project is being prepared. A download link will appear here when a public release is available.</p>';
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -66,7 +79,8 @@ main{width:min(100%,680px);background:white;border:1px solid #e6e5ef;border-radi
 .brand{font-weight:800;letter-spacing:.12em;color:#211b59;font-size:14px}.eyebrow{margin-top:44px;color:#6a6685;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 h1{font-size:clamp(32px,7vw,52px);line-height:1.05;letter-spacing:-.04em;margin:12px 0}
 p{font-size:17px;line-height:1.65;color:#57566b}.status{display:inline-flex;border-radius:99px;background:#efeff8;color:#39345f;padding:8px 13px;font-size:13px;font-weight:700}
-.action{display:inline-block;margin-top:20px;padding:14px 20px;background:#211b59;color:white;border-radius:12px;text-decoration:none;font-weight:700}
+.action{display:inline-block;margin:20px 10px 0 0;padding:14px 20px;background:#211b59;color:white;border-radius:12px;text-decoration:none;font-weight:700}
+.action.secondary{background:#eee9fb;color:#211b59}
 .notice{padding:14px 16px;border-radius:12px;background:#f5f4fa;color:#55516f;font-size:14px}
 .share-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:22px}.share{border:0;border-radius:12px;padding:14px 20px;background:#eee9fb;color:#211b59;font:700 14px system-ui;cursor:pointer}.share:hover{background:#e2d9f8}.back{display:inline-block;color:#39345f;font-weight:650;text-decoration:none}
 </style>
@@ -76,7 +90,7 @@ p{font-size:17px;line-height:1.65;color:#57566b}.status{display:inline-flex;bord
 <h1>${escapeHtml(entry.name)}</h1>
 <p>${escapeHtml(description)}</p>
 <span class="status">${status}</span>
-${action}
+<div class="actions">${action}</div>
 <div class="share-row"><button class="share" type="button" id="share-app">Share this app</button><a class="back" href="/Prynce/">← Back to ACTIVE app directory</a></div>
 <script>
 document.getElementById('share-app').addEventListener('click', async () => {
