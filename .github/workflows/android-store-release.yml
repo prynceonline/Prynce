@@ -1,4 +1,4 @@
-name: ACTIVE Android Store Release (AAB)
+name: ACTIVE Android Release (AAB + APK)
 
 on:
   workflow_dispatch:
@@ -80,7 +80,7 @@ jobs:
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/active-upload-key.jks"
           test -s "$RUNNER_TEMP/active-upload-key.jks"
 
-      - name: Build signed Android App Bundle
+      - name: Build signed Android App Bundle and APK
         working-directory: android
         env:
           STORE_PASSWORD: ${{ secrets.ACTIVE_ANDROID_KEYSTORE_PASSWORD }}
@@ -88,26 +88,29 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ACTIVE_ANDROID_KEY_PASSWORD }}
           KEYSTORE_FILE: ${{ runner.temp }}/active-upload-key.jks
         run: |
-          ./gradlew --no-daemon bundleRelease \
+          ./gradlew --no-daemon bundleRelease assembleRelease \
             -Pandroid.injected.signing.store.file="$KEYSTORE_FILE" \
             -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
             -Pandroid.injected.signing.key.password="$KEY_PASSWORD" \
             -Pandroid.injected.signing.store.type=jks
 
-      - name: Verify AAB and generate checksum
+      - name: Verify signed packages and generate checksums
         run: |
           AAB="android/app/build/outputs/bundle/release/app-release.aab"
+          APK="android/app/build/outputs/apk/release/app-release.apk"
           test -s "$AAB"
-          sha256sum "$AAB" > "$AAB.sha256"
+          test -s "$APK"
+          sha256sum "$AAB" "$APK" > android/active-release-checksums.sha256
 
-      - name: Upload signed AAB and checksum
+      - name: Upload signed Android packages and checksums
         uses: actions/upload-artifact@v4
         with:
-          name: active-google-play-aab
+          name: active-android-release-packages
           path: |
             android/app/build/outputs/bundle/release/app-release.aab
-            android/app/build/outputs/bundle/release/app-release.aab.sha256
+            android/app/build/outputs/apk/release/app-release.apk
+            android/active-release-checksums.sha256
           if-no-files-found: error
           retention-days: 30
 
