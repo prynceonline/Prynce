@@ -33,7 +33,7 @@ export async function loadActiveCatalogue(searchQuery = '') {
       ? searchRows(normalizedQuery)
       : getRows('active_apps?select=id,slug,name,summary,description,category,icon_url,website_url,status&status=eq.approved&order=name.asc'),
     getRows('active_app_releases?select=id,app_id,version,platform,architecture,min_os_version,asset_url,asset_name,mime_type,file_size_bytes,sha256,release_notes,published_at&status=eq.published&order=published_at.desc'),
-    getRows('active_public_app_publishers?select=app_id,publisher_name,public_contact_email,developer_website,support_url')
+    getRows('active_app_publisher_contacts?select=app_id,publisher_name,public_contact_email,developer_website,support_url')
   ]);
 
   const latestAndroid = new Map();
