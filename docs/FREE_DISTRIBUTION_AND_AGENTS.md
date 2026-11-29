@@ -16,12 +16,16 @@ Updated: 2026-11-29
 These are tools the owner or a developer can run; they are not hosted agents that this repository can summon for free without compute/model access.
 
 - OpenHands (MIT): multi-step software engineering agent and self-hostable environment.
-- OpenCode (MIT): terminal coding agent with support for local model providers.
+- OpenCode (MIT): quickest first agent to try; official site currently advertises free models with no account required, multi-session agents and desktop/terminal/mobile clients. Optional providers or local models can be added later.
 - Goose (Apache-2.0): general-purpose developer agent with tool integrations.
 - Qwen Code (Apache-2.0): coding agent from the Qwen ecosystem.
 - Ollama: local model runtime. Pair with a model whose licence and hardware requirements have been checked.
 
-The agent software may be free while model inference still costs money. A local model avoids per-token API charges but requires sufficient computer memory, storage and compute; do not promise high-end coding performance on low-powered phones.
+The agent software may be free while model inference still costs money. OpenCode currently advertises free built-in model options, but availability and usage limits can change. A local model avoids per-token API charges but requires sufficient computer memory, storage and compute; do not promise high-end coding performance on low-powered phones.
+
+## Recommended first installation
+
+Start with OpenCode from https://opencode.ai/ because it currently advertises free model options without requiring a separate model-provider account. Use a trusted repository checkout, grant only the access needed, and review every diff before merging. If you later have a dedicated computer/server, add OpenHands as the multi-agent control center and Goose for general-purpose subagent workflows.
 
 ## Recommended ACTIVE agent team
 
