@@ -46,7 +46,7 @@ for (const entry of catalogue.entries || []) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="${escapeHtml(description)}">
 <meta name="theme-color" content="#211b59">
-<link rel="canonical" href="${url}">
+<link rel="canonical" href="${url}">\n<link rel="manifest" href="/Prynce/manifest.webmanifest">\n<meta property="og:image" content="${BASE_URL}active-icon.svg">\n<meta name="twitter:card" content="summary">\n<meta name="twitter:title" content="${escapeHtml(entry.name)} | ACTIVE by PRYNCE">\n<meta name="twitter:description" content="${escapeHtml(description)}">\n<meta name="twitter:image" content="${BASE_URL}active-icon.svg">
 <title>${escapeHtml(entry.name)} | ACTIVE by PRYNCE</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="${escapeHtml(entry.name)} | ACTIVE by PRYNCE">
@@ -62,7 +62,7 @@ h1{font-size:clamp(32px,7vw,52px);line-height:1.05;letter-spacing:-.04em;margin:
 p{font-size:17px;line-height:1.65;color:#57566b}.status{display:inline-flex;border-radius:99px;background:#efeff8;color:#39345f;padding:8px 13px;font-size:13px;font-weight:700}
 .action{display:inline-block;margin-top:20px;padding:14px 20px;background:#211b59;color:white;border-radius:12px;text-decoration:none;font-weight:700}
 .notice{padding:14px 16px;border-radius:12px;background:#f5f4fa;color:#55516f;font-size:14px}
-.back{display:inline-block;margin-top:30px;color:#39345f;font-weight:650;text-decoration:none}
+.share-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:22px}.share{border:0;border-radius:12px;padding:14px 20px;background:#eee9fb;color:#211b59;font:700 14px system-ui;cursor:pointer}.share:hover{background:#e2d9f8}.back{display:inline-block;color:#39345f;font-weight:650;text-decoration:none}
 </style>
 </head>
 <body><main><div class="brand">ACTIVE <span style="font-weight:500;letter-spacing:0">by PRYNCE</span></div>
@@ -71,7 +71,24 @@ p{font-size:17px;line-height:1.65;color:#57566b}.status{display:inline-flex;bord
 <p>${escapeHtml(description)}</p>
 <span class="status">${status}</span>
 ${action}
-<a class="back" href="/Prynce/">← Back to ACTIVE app directory</a>
+<div class="share-row"><button class="share" type="button" id="share-app">Share this app</button><a class="back" href="/Prynce/">← Back to ACTIVE app directory</a></div>
+<script>
+document.getElementById('share-app').addEventListener('click', async () => {
+  const heading = document.querySelector('h1');
+  const data = { title: document.title, text: heading.textContent + ' — Discover it on ACTIVE by PRYNCE.', url: window.location.href };
+  try {
+    if (navigator.share) await navigator.share(data);
+    else if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(window.location.href);
+      document.getElementById('share-app').textContent = 'Link copied';
+    } else {
+      window.prompt('Copy this app link', window.location.href);
+    }
+  } catch (error) {
+    if (error && error.name !== 'AbortError') document.getElementById('share-app').textContent = 'Try sharing again';
+  }
+});
+</script>
 </main></body></html>`;
   const dir = join(outputDir, slug);
   mkdirSync(dir, { recursive: true });
