@@ -154,10 +154,37 @@ jobs:
             --out "release/ACTIVE-$RELEASE_LABEL.apk" \
             "$RUNNER_TEMP/ACTIVE-aligned.apk"
 
-          "$APKSIGNER" verify --verbose --print-certs "release/ACTIVE-$RELEASE_LABEL.apk"
+          APK_PATH="release/ACTIVE-$RELEASE_LABEL.apk"
+          "$APKSIGNER" verify --verbose --print-certs "$APK_PATH" > release/APK-SIGNATURE-VERIFICATION.txt
+
+          # Fail closed unless the APK identity matches the app configured in Capacitor.
+          AAPT="$BUILD_TOOLS/aapt"
+          test -x "$AAPT"
+          BADGING="$("$AAPT" dump badging "$APK_PATH")"
+          APK_PACKAGE="$(printf '%s\n' "$BADGING" | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -n 1)"
+          APK_VERSION_CODE="$(printf '%s\n' "$BADGING" | sed -n "s/^package:.*versionCode='\([^']*\)'.*/\1/p" | head -n 1)"
+          APK_VERSION_NAME="$(printf '%s\n' "$BADGING" | sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p" | head -n 1)"
+          EXPECTED_PACKAGE="com.prynce.active"
+          if [ "$APK_PACKAGE" != "$EXPECTED_PACKAGE" ] || [ -z "$APK_VERSION_CODE" ] || [ -z "$APK_VERSION_NAME" ]; then
+            echo "::error::APK package identity or version metadata is invalid."
+            exit 1
+          fi
+
+          # Compare the APK signing certificate with the certificate in the protected keystore.
+          EXPECTED_CERT_SHA256="$(keytool -exportcert -keystore "$KEYSTORE_PATH" -alias "$KEY_ALIAS" -storepass "$STORE_PASSWORD" | openssl dgst -sha256 | awk '{print toupper($NF)}')"
+          ACTUAL_CERT_SHA256="$(sed -n 's/.*Signer #1 certificate SHA-256 digest: //p' release/APK-SIGNATURE-VERIFICATION.txt | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          if [ -z "$EXPECTED_CERT_SHA256" ] || [ "$ACTUAL_CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::APK signing certificate does not match the protected release keystore."
+            exit 1
+          fi
+
           jarsigner -verify -verbose -certs "$SIGNED_AAB" > release/AAB-SIGNATURE-VERIFICATION.txt
-          sha256sum "release/ACTIVE-$RELEASE_LABEL.apk" "$SIGNED_AAB" | tee "release/SHA256SUMS.txt"
-          printf 'Release label: %s\nCommit: %s\n' "$RELEASE_LABEL" "$GITHUB_SHA" > release/BUILD-INFO.txt
+          sha256sum "$APK_PATH" "$SIGNED_AAB" | tee "release/SHA256SUMS.txt"
+          {
+            printf 'Release label: %s\nCommit: %s\n' "$RELEASE_LABEL" "$GITHUB_SHA"
+            printf 'Package ID: %s\nVersion code: %s\nVersion name: %s\n' "$APK_PACKAGE" "$APK_VERSION_CODE" "$APK_VERSION_NAME"
+            printf 'Signing certificate SHA-256: %s\n' "$ACTUAL_CERT_SHA256"
+          } > release/BUILD-INFO.txt
 
       - name: Upload signed Android release artifacts
         uses: actions/upload-artifact@v7
