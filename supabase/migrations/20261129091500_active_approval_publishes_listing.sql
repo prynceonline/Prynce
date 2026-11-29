@@ -59,9 +59,9 @@ begin
   returning to_jsonb(active_app_submissions.*) into v_after;
 
   if p_status = 'approved' then
-    v_slug := left(
-      trim(both '-' from regexp_replace(lower(v_submission.app_name), '[^a-z0-9]+', '-', 'g')),
-      50
+    v_slug := coalesce(
+      nullif(left(trim(both '-' from regexp_replace(lower(v_submission.app_name), '[^a-z0-9]+', '-', 'g')), 50), ''),
+      'app'
     ) || '-' || replace(v_submission.id::text, '-', '');
 
     insert into public.active_apps (
@@ -87,8 +87,8 @@ begin
       where public.active_apps.developer_id = excluded.developer_id;
   end if;
 
-  insert into public.active_admin_audit(actor_id,action,resource_id,before_state,after_state)
-  values (p_actor_id,'submission_reviewed',p_submission_id,v_before,v_after);
+  insert into public.active_admin_audit(actor_id,actor_id_snapshot,action,resource_id,before_state,after_state)
+  values (p_actor_id,p_actor_id,'submission_reviewed',p_submission_id,v_before,v_after);
   return v_after;
 end;
 $$;
