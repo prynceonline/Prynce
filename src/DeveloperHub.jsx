@@ -28,6 +28,9 @@ export default function DeveloperHub({ onClose }) {
   const [uploadingId, setUploadingId] = useState(null);
   const [adminAccess, setAdminAccess] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteConfirmation, setDeleteConfirmation] = useState('');
+  const [deletingAccount, setDeletingAccount] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
@@ -151,6 +154,21 @@ export default function DeveloperHub({ onClose }) {
     } finally { setUploadingId(null); }
   };
 
+  const deleteDeveloperAccount = async () => {
+    if (deleteConfirmation !== 'DELETE' || !session?.user) return;
+    setDeletingAccount(true); setMessage('');
+    try {
+      const { error } = await supabase.functions.invoke('active-delete-account', { body: { confirm: 'DELETE' } });
+      if (error) throw error;
+      await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+      setSession(null); setAdminAccess(false); setAdminOpen(false);
+      setDeleteOpen(false); setDeleteConfirmation('');
+      setMode('signin'); setPassword('');
+      setMessage('Your ACTIVE developer account and associated submissions and private uploads have been deleted.');
+    } catch (error) { setMessage(error.message || 'Account deletion failed. Please try again.'); }
+    finally { setDeletingAccount(false); }
+  };
+
   const field = { width:'100%', padding:'12px 13px', border:'1px solid #d9d8e8', borderRadius:10, font:'inherit', boxSizing:'border-box', background:'#fff', color:'#211b59' };
   const label = { display:'grid', gap:6, fontSize:13, fontWeight:650, color:'#35324d' };
   const button = { border:0, borderRadius:10, padding:'12px 16px', background:'#30276f', color:'#fff', fontWeight:700, cursor:'pointer', font:'inherit' };
@@ -170,7 +188,8 @@ export default function DeveloperHub({ onClose }) {
         <button disabled={busy} style={button}>{busy?'Please wait…':mode==='signup'?'Create developer account':'Sign in'}</button>
         <button type="button" onClick={()=>setMode(mode==='signup'?'signin':'signup')} style={{border:0,background:'transparent',color:'#5145a5',fontWeight:700,cursor:'pointer'}}>{mode==='signup'?'Already registered? Sign in':'New to ACTIVE? Create an account'}</button>
       </form> : <div style={{display:'grid',gap:16}}>
-        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap'}}><span style={{fontSize:13,color:'#5f5c73'}}>Signed in as <b>{session.user.email}</b></span><span style={{display:'flex',gap:7}}>{adminAccess&&<button onClick={()=>setAdminOpen(v=>!v)} style={{border:0,background:'#eeeaff',color:'#30276f',borderRadius:9,padding:'8px 12px',fontWeight:700,cursor:'pointer'}}> {adminOpen?'Hide admin review':'Admin review'} </button>}<button onClick={()=>supabase.auth.signOut()} style={{border:'1px solid #dedbea',background:'#fff',borderRadius:9,padding:'8px 12px',cursor:'pointer'}}>Sign out</button></span></div>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap'}}><span style={{fontSize:13,color:'#5f5c73'}}>Signed in as <b>{session.user.email}</b></span><span style={{display:'flex',gap:7,flexWrap:'wrap'}}>{adminAccess&&<button onClick={()=>setAdminOpen(v=>!v)} style={{border:0,background:'#eeeaff',color:'#30276f',borderRadius:9,padding:'8px 12px',fontWeight:700,cursor:'pointer'}}> {adminOpen?'Hide admin review':'Admin review'} </button>}<button onClick={()=>setDeleteOpen(v=>!v)} style={{border:'1px solid #efc8c5',background:'#fff',color:'#a3332d',borderRadius:9,padding:'8px 12px',cursor:'pointer'}}>Delete account</button><button onClick={()=>supabase.auth.signOut()} style={{border:'1px solid #dedbea',background:'#fff',borderRadius:9,padding:'8px 12px',cursor:'pointer'}}>Sign out</button></span></div>
+        {deleteOpen&&<section style={{border:'1px solid #efc8c5',background:'#fff8f7',borderRadius:12,padding:14,display:'grid',gap:9}}><b style={{color:'#9c302a'}}>Permanently delete your developer account?</b><p style={{margin:0,fontSize:12,lineHeight:1.6,color:'#6c4a47'}}>This removes your account, app submissions, developer profile and private uploaded APK files. This cannot be undone. Moderation audit records are retained with the account identifier detached.</p><label style={{display:'grid',gap:5,fontSize:12,fontWeight:700}}>Type DELETE to confirm<input value={deleteConfirmation} onChange={e=>setDeleteConfirmation(e.target.value)} style={field} autoComplete="off" /></label><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button type="button" disabled={deleteConfirmation!=='DELETE'||deletingAccount} onClick={deleteDeveloperAccount} style={{...button,background:'#a3332d',opacity:deleteConfirmation==='DELETE'&&!deletingAccount?1:.55}}>{deletingAccount?'Deleting…':'Permanently delete account'}</button><button type="button" onClick={()=>{setDeleteOpen(false);setDeleteConfirmation('')}} style={{...button,background:'#fff',color:'#514b65',border:'1px solid #ddd'}}>Cancel</button></div></section>}
         {adminOpen&&adminAccess&&<ActiveAdminPanel supabase={supabase} onClose={()=>setAdminOpen(false)}/>}
         <form onSubmit={submitApp} style={{display:'grid',gap:12}}>
           <div style={{padding:13,borderRadius:12,background:'#f4f0ff',fontSize:12,lineHeight:1.6}}><b>Developer dashboard</b><div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:8}}><span style={{padding:'5px 9px',background:'#fff',borderRadius:20}}>Apps submitted: {submissions.length}</span><span style={{padding:'5px 9px',background:'#fff',borderRadius:20}}>Private uploads: {uploads.length}</span><span style={{padding:'5px 9px',background:'#fff',borderRadius:20}}>Awaiting review: {submissions.filter(x=>x.status==='submitted'||x.status==='under_review').length}</span></div></div><h3 style={{margin:'2px 0'}}>1. Submit an app</h3>
