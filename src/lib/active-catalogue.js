@@ -58,7 +58,7 @@ export async function loadActiveCatalogue(searchQuery = '') {
       description: app.description,
       status: downloadUrl ? `Android ${androidRelease.version} available` : (app.website_url ? 'Website available' : 'Approved listing'),
       kind: 'Approved app',
-      devices: ['This device', 'Tablet', ...(downloadUrl ? [] : [])],
+      devices: app.website_url ? ['This device', 'Any browser', 'Android', 'iPhone / iPad', 'Windows', 'macOS', 'Linux', 'Tablet'] : ['This device', 'Tablet'],
       url: app.website_url || webRelease?.asset_url || null,
       downloadUrl,
       releaseVersion: androidRelease?.version || webRelease?.version || null,
