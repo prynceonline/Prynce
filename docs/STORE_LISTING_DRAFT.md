@@ -42,7 +42,8 @@ ACTIVE's Google Play version is a discovery catalogue. It does not install third
 
 - Public privacy policy URL: not yet published; requires verified operator/privacy contact details.
 - Support URL: not yet published; requires a monitored support channel.
-- Account deletion: must be available in-app and through an appropriate web route before release because developer accounts can be created.
+- In-app account deletion is now implemented in the Developer Hub. The external request page is at `https://prynceonline.github.io/Prynce/delete-account.html`; confirm the latest Pages deployment and test it with a disposable developer account before submission.
+- Privacy policy draft URL: `https://prynceonline.github.io/Prynce/privacy-policy.html`; it still contains owner contact and publisher-identity placeholders and is not store-ready.
 - App Store Connect / Play Console app records: owner must create them.
 - Screenshots and store graphics: must be captured from the final tested builds.
 - Age rating, Data safety / App Privacy, target audience, ads declaration and reviewer notes: complete from the final app behavior and actual data flows.
