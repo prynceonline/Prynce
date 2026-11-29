@@ -20,7 +20,7 @@ const apps = [
  {id:'online',name:'Prynce Online',category:'Productivity',icon:'🌐',summary:'The central Prynce digital ecosystem and online services.',status:'Website available',kind:'Prynce platform',devices:['This device','Android TV','Tablet'],url:'https://headless-bkznydlmefs-prynceonline-140c.wix-site-host.com/',tone:'online'},
  {id:'prynce-x',name:'PrynceX',category:'Shopping',icon:'✦',summary:'Prynce sales and commerce platform concept.',status:'In development',kind:'Prynce project',devices:['This device','Tablet'],tone:'prynce'}
 ];
-const categories=['For you','All apps','News','Entertainment','Shopping','Education'];
+const categories=['For you','All apps','News','Entertainment','Shopping','Education','Lifestyle','Productivity'];
 const deviceOptions=[{label:'This device',icon:Smartphone},{label:'Android TV',icon:Tv},{label:'Tablet',icon:Tablet}];
 
 function AppIcon({app,large=false}) { return <span className={'app-icon '+app.tone+(large?' large':'')}>{app.icon}</span>; }
@@ -56,6 +56,7 @@ function AppStore(){
  const filtered=useMemo(()=>catalogueApps.filter(a=>(category==='For you'||category==='All apps'||a.category===category)&&(a.name+' '+a.category+' '+a.summary).toLowerCase().includes(query.toLowerCase())&&a.devices.includes(device)&& (activeNav!=='Saved'||saved.includes(a.id))),[catalogueApps,query,category,device,activeNav,saved]);
  useEffect(()=>{if(!selected)return;const onKeyDown=e=>{if(e.key==='Escape')setSelected(null)};window.addEventListener('keydown',onKeyDown);return()=>window.removeEventListener('keydown',onKeyDown)},[selected]);
  useEffect(()=>{const sharedId=new URLSearchParams(window.location.search).get('app');if(!sharedId)return;const sharedApp=catalogueApps.find(app=>app.id===sharedId);if(sharedApp)setSelected(sharedApp)},[catalogueApps]);
+ const featuredApps=catalogueApps.filter(a=>['tv','news','jewelry','online'].includes(a.id));
  const save=(id)=>setSaved(s=>s.includes(id)?s.filter(x=>x!==id):[...s,id]);
  const shareContent=async(app=null)=>{
   const knownSlugs={news:'prynce-news-24',tv:'prynce-tv',market:'prynce-marketplace',jewelry:'step-in-jewelries',school:'school-management',rider:'rider-connect',online:'prynce-online','prynce-x':'prynce-x'};
@@ -94,11 +95,15 @@ function AppStore(){
     <div><span className="eyebrow">WELCOME TO ACTIVE</span><h1>Apps for everything.<br/><em>One place to discover.</em></h1><p>{isStoreApp?'Discover Prynce apps and useful digital experiences. Browse listings and visit publisher websites.':'Explore Prynce applications and useful digital experiences. Free to browse, open and download approved releases.'}</p><a href="#all-apps" className="explore-button">Explore apps <ChevronRight size={17}/></a></div>
     <div className="welcome-art"><div className="art-circle"></div><div className="art-card card-a"><span>📺</span><b>PRYNCE TV</b><small>Entertainment</small></div><div className="art-card card-b"><span>💎</span><b>STEP IN JEWELRIES</b><small>Shopping</small></div><div className="art-card card-c"><span>📰</span><b>NEWS 24</b><small>News</small></div><div className="art-spark">✦</div></div>
    </section>
+   <section className="featured-shelf" aria-labelledby="featured-heading">
+    <div className="shelf-heading"><div><span className="eyebrow">THE PRYNCE ECOSYSTEM</span><h2 id="featured-heading">Featured experiences</h2><p>Explore the services and projects available across ACTIVE.</p></div><button className="shelf-link" onClick={()=>{setActiveNav('Apps');setCategory('All apps');document.getElementById('all-apps')?.scrollIntoView({behavior:'smooth'})}}>View all apps <ArrowUpRight size={15}/></button></div>
+    <div className="featured-track">{featuredApps.map(app=><button className={'featured-card '+app.tone} key={app.id} onClick={()=>setSelected(app)}><span className="featured-icon"><AppIcon app={app}/></span><span className="featured-copy"><small>{app.category}</small><b>{app.name}</b><span>{app.url?'Explore now':'Discover project'}</span></span><ArrowUpRight className="featured-arrow" size={17}/></button>)}</div>
+   </section>
    <section className="developer-banner" id="developers"><div className="dev-icon"><Grid3X3/></div><div><span className="eyebrow">ACTIVE DEVELOPER CENTRE</span><h2>Build. Submit. Track. Publish.</h2><p>Create a free developer account, submit your app, follow review progress and upload a private Android package. Every step and status is shown in your Developer Hub.</p><div className="developer-steps"><span>1 · Create account</span><span>2 · Submit listing</span><span>3 · Track review</span><span>4 · Upload release</span></div></div><button className="explore-button" onClick={()=>setDeveloperHubOpen(true)}>Open Developer Hub <ArrowUpRight size={16}/></button></section>
    <section className="quick-cats"><button onClick={()=>setCategory('Entertainment')}><span className="quick-icon purple"><Tv/></span><span>Entertainment</span></button><button onClick={()=>setCategory('Shopping')}><span className="quick-icon orange"><Grid3X3/></span><span>Shopping</span></button><button onClick={()=>setCategory('Education')}><span className="quick-icon green"><Tablet/></span><span>Education</span></button><button onClick={()=>setCategory('News')}><span className="quick-icon blue"><Globe2/></span><span>News</span></button></section>
    <section className="catalogue" id="all-apps">
     <div className="section-title"><div><span className="eyebrow">DISCOVER THE PRYNCE ECOSYSTEM</span><h2>{activeNav==='Saved'?'Your saved apps':category==='For you'?'Apps made for you':category}</h2><p>{activeNav==='Saved'?'Your personal collection of apps and projects.':'Explore available projects and follow development of upcoming apps.'}</p></div><span className="result-count">{filtered.length} results{catalogueLive?' · live catalogue':''}</span></div>
-    <div className="filter-line"><span>Apps</span><span className="filter-device"><Smartphone size={14}/>{device}</span></div>
+    <div className="filter-line"><span>Browse the catalogue</span><span className="filter-device"><Smartphone size={14}/>{device}</span></div>
     <div className="app-grid">{filtered.map(a=><AppCard key={a.id} app={a} onOpen={setSelected}/>)}</div>
     {filtered.length===0&&<div className="empty"><Search/><b>{activeNav==='Saved'?'No saved apps yet':query?'No matching apps found':'No apps available for this device'}</b><span>{activeNav==='Saved'?'Open an app and select Save app to add it to this collection.':query?'Try a different app name or category.':'Try another device or browse all apps.'}</span>{activeNav==='Saved'&&<button className="empty-action" onClick={()=>{setActiveNav('Apps');setCategory('All apps')}}>Explore apps <ArrowUpRight size={14}/></button>}</div>}
    </section>
