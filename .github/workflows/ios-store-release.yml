@@ -171,9 +171,9 @@ jobs:
           with open(os.path.join(os.environ['RUNNER_TEMP'], 'appstore-api-key.json'), 'w', encoding='utf-8') as f:
               json.dump(payload, f)
           PY
-          fastlane pilot upload \\
-            --api_key_path "$RUNNER_TEMP/appstore-api-key.json" \\
-            --ipa release/ACTIVE.ipa \\
+          fastlane pilot upload \
+            --api_key_path "$RUNNER_TEMP/appstore-api-key.json" \
+            --ipa release/ACTIVE.ipa \
             --skip_waiting_for_build_processing true
 
       - name: Remove signing material
