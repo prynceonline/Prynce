@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Capacitor } from '@capacitor/core';
-import { Search, Menu, Smartphone, Tv, Tablet, ChevronDown, ChevronRight, Download, ShieldCheck, Home, Grid3X3, UserRound, ArrowUpRight, X, Star, Globe2, CircleHelp, Share2 } from 'lucide-react';
+import { Search, Menu, Smartphone, Tv, Tablet, Monitor, Laptop, ChevronDown, ChevronRight, Download, ShieldCheck, Home, Grid3X3, UserRound, ArrowUpRight, X, Star, Globe2, CircleHelp, Share2 } from 'lucide-react';
 import './styles.css';
 import { loadActiveCatalogue } from './lib/active-catalogue.js';
 import DeveloperHub from './DeveloperHub.jsx';
@@ -11,7 +11,7 @@ import DeveloperHub from './DeveloperHub.jsx';
 const isStoreApp = Capacitor.isNativePlatform();
 
 const apps = [
- {id:'news',name:'PRYNCE NEWS 24',category:'News',icon:'📰',summary:'News, opportunities and updates from Ghana and around the world.',status:'Website available',kind:'Prynce app',devices:['This device','Android TV','Tablet'],url:'https://headless-bkznydlmefs-prynceonline-140c.wix-site-host.com/',tone:'news'},
+ {id:'news',name:'PRYNCE NEWS 24',category:'News',icon:'📰',summary:'News, opportunities and updates from Ghana and around the world.',status:'Website available',kind:'Prynce app',devices:['This device',...browserDeviceLabels,'Android TV','Tablet'],url:'https://headless-bkznydlmefs-prynceonline-140c.wix-site-host.com/',tone:'news'},
  {id:'tv',name:'PRYNCE TV',category:'Entertainment',icon:'📺',summary:'Open the Prynce TV web experience for Ghanaian television, sports and entertainment.',status:'TV website available',kind:'Prynce app',devices:['This device','Android TV','Tablet'],url:'https://headless-bkznydlmefs-prynceonline-140c.wix-site-host.com/tv.html',tone:'tv'},
  {id:'market',name:'PRYNCE Marketplace',category:'Shopping',icon:'🛍️',summary:'Discover products, sellers and services in one marketplace.',status:'In development',kind:'Prynce app',devices:['This device','Tablet'],tone:'market'},
  {id:'jewelry',name:'STEP IN JEWELRIES',category:'Shopping',icon:'💎',summary:'Explore a premium jewellery shopping experience.',status:'Website available',kind:'Prynce project',devices:['This device','Tablet'],url:'https://prynceonline.wixsite.com/step-in-jewelries',tone:'jewel'},
@@ -21,7 +21,8 @@ const apps = [
  {id:'prynce-x',name:'PrynceX',category:'Shopping',icon:'✦',summary:'Prynce sales and commerce platform concept.',status:'In development',kind:'Prynce project',devices:['This device','Tablet'],tone:'prynce'}
 ];
 const categories=['For you','All apps','News','Entertainment','Shopping','Education'];
-const deviceOptions=[{label:'This device',icon:Smartphone},{label:'Android TV',icon:Tv},{label:'Tablet',icon:Tablet}];
+const browserDeviceLabels=['Any browser','Android','iPhone / iPad','Windows','macOS','Linux'];
+const deviceOptions=[{label:'This device',icon:Smartphone},{label:'Any browser',icon:Globe2},{label:'Android',icon:Smartphone},{label:'iPhone / iPad',icon:Smartphone},{label:'Windows',icon:Monitor},{label:'macOS',icon:Laptop},{label:'Linux',icon:Laptop},{label:'Android TV',icon:Tv},{label:'Tablet',icon:Tablet}];
 function getInstallGuide() {
  const ua=navigator.userAgent||'';
  const platform=navigator.platform||'';
@@ -96,7 +97,7 @@ function AppStore(){
   <div className="device-row">
    <div className="device-picker-wrap"><button className="device-picker" onClick={()=>setDeviceOpen(!deviceOpen)}><span className="check">✓</span>{device}<ChevronDown size={16}/></button>
    {deviceOpen&&<div className="device-menu">{deviceOptions.map(d=><button key={d.label} onClick={()=>{setDevice(d.label);setDeviceOpen(false)}}><d.icon size={17}/>{d.label}{device===d.label&&<span className="selected-check">✓</span>}</button>)}</div>}</div>
-   <span className="secure-note"><ShieldCheck size={14}/> Public app directory</span>
+   <span className="secure-note"><ShieldCheck size={14}/> Browser access · verified platform downloads</span>
   </div>
   <div className="category-tabs">{categories.map(c=><button key={c} className={category===c?'selected':''} onClick={()=>setCategory(c)}>{c}</button>)}</div>
   <main>
