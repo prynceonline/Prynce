@@ -23,6 +23,10 @@ on:
       - ".github/workflows/pwa-check.yml"
   workflow_dispatch:
 
+concurrency:
+  group: active-pwa-check-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
