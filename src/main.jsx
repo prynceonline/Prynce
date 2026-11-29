@@ -56,7 +56,7 @@ function AppStore(){
  const filtered=useMemo(()=>catalogueApps.filter(a=>(category==='For you'||category==='All apps'||(category==='Games'?a.category==='Entertainment':a.category===category))&&(a.name+' '+a.category+' '+a.summary).toLowerCase().includes(query.toLowerCase())&&a.devices.includes(device)&& (activeNav!=='Saved'||saved.includes(a.id))),[catalogueApps,query,category,device,activeNav,saved]);
  const save=(id)=>setSaved(s=>s.includes(id)?s.filter(x=>x!==id):[...s,id]);
  const shareContent=async(app=null)=>{
-  const slug=app?String(app.id||app.name).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):null;
+  const knownSlugs={news:'prynce-news-24',tv:'prynce-tv',market:'prynce-marketplace',jewelry:'step-in-jewelries',school:'school-management',rider:'rider-connect',online:'prynce-online','prynce-x':'prynce-x'};\n  const rawId=app?String(app.id||app.name).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):null;\n  const slug=app?(knownSlugs[rawId]||rawId):null;
   const url=app?new URL(`apps/${slug}/`,window.location.origin+import.meta.env.BASE_URL).href:window.location.href;
   const title=app?`${app.name} on ACTIVE`:'Discover ACTIVE by PRYNCE';
   const text=app?`${app.name} — ${app.summary} Discover it on ACTIVE.`:'Discover apps and digital experiences from ACTIVE by PRYNCE. Browse and share free listings.';
