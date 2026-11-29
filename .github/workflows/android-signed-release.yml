@@ -19,6 +19,7 @@ on:
         default: false
 
 permissions:
+  actions: read
   contents: write
 
 concurrency:
@@ -59,6 +60,29 @@ jobs:
 
       - name: Checkout source
         uses: actions/checkout@v7
+
+      - name: Require successful Android emulator matrix for this exact commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            RUNS="$(gh run list --workflow android-emulator-qa.yml --commit "$GITHUB_SHA" --json status,conclusion --limit 1)"
+            STATUS="$(printf '%s' "$RUNS" | jq -r '.[0].status // empty')"
+            CONCLUSION="$(printf '%s' "$RUNS" | jq -r '.[0].conclusion // empty')"
+            if [ "$STATUS" = "completed" ]; then
+              if [ "$CONCLUSION" = "success" ]; then
+                echo "Android emulator matrix passed for $GITHUB_SHA."
+                exit 0
+              fi
+              echo "::error::Android emulator matrix did not pass: $CONCLUSION"
+              exit 1
+            fi
+            echo "Waiting for Android emulator matrix (attempt $attempt/60; status: ${STATUS:-not started})."
+            sleep 30
+          done
+          echo "::error::Timed out waiting for Android emulator matrix."
+          exit 1
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
