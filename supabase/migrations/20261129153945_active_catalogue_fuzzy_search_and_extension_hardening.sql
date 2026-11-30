@@ -1,4 +1,8 @@
 CREATE SCHEMA IF NOT EXISTS extensions;
+-- pg_trgm is not guaranteed to be pre-enabled on a fresh Supabase project.
+-- Install it in the intended schema when absent; if it already exists elsewhere,
+-- move the existing extension without dropping dependent objects.
+CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA extensions;
 ALTER EXTENSION pg_trgm SET SCHEMA extensions;
 
 CREATE INDEX IF NOT EXISTS active_apps_name_trgm_idx
