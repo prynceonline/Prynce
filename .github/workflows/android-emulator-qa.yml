@@ -100,11 +100,11 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: |
-            set -euo pipefail
+            set -eu
             # Resolve the generated APK from the workspace root so the action's
             # process working directory cannot change the path.
             APK="$GITHUB_WORKSPACE/android/app/build/outputs/apk/debug/app-debug.apk"
-            if [[ ! -s "$APK" ]]; then
+            if [ ! -s "$APK" ]; then
               echo "::error::Expected QA APK was not found at $APK"
               echo "Available APK outputs:"
               find "$GITHUB_WORKSPACE/android/app/build/outputs" -maxdepth 5 -type f -name '*.apk' -print 2>/dev/null || true
