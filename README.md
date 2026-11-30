@@ -112,3 +112,6 @@ npm run android:sync
 - Never fabricate apps, ratings, reviews, download counts or release assets.
 - Keep all credentials private and use least-privilege access.
 - Prefer free and open-source tools; do not add paid services without explicit approval.
+
+
+ACTIVE publisher: Prince Shocker Links Enterprise. Support and privacy contact: Prynceonline@gmail.com.
