@@ -74,6 +74,21 @@ jobs:
           chmod +x ./gradlew
           ./gradlew assembleDebug --no-daemon
 
+      # The upstream runner documents explicit KVM permissions on Linux.
+      # Without this, ADB can remain without emulator-5554 until the boot timeout.
+      - name: Enable KVM for hardware-accelerated Android emulator
+        run: |
+          set -euo pipefail
+          if [[ -e /dev/kvm ]]; then
+            echo 'KVM device detected'
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+            ls -l /dev/kvm
+          else
+            echo '::warning::KVM device is not available on this GitHub runner; emulator will use its supported fallback.'
+          fi
+
       - name: Boot Android emulator, install and exercise app
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -81,8 +96,9 @@ jobs:
           target: default
           arch: x86_64
           profile: pixel_2
+          emulator-boot-timeout: 900
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: |
             set -euo pipefail
             APK="android/app/build/outputs/apk/debug/app-debug.apk"
