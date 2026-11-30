@@ -28,7 +28,7 @@
     "@supabase/supabase-js": "2.119.2"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.6.2",
+    "@capacitor/cli": "8.6.3",
     "typescript": "6.0.2",
     "playwright": "1.65.1",
     "axe-core": "4.14.1"
