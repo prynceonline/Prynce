@@ -1536,3 +1536,29 @@ footer > span, footer > small { color: #5f5f66; }
 
 /* WCAG 2.2 AA contrast correction for all catalogue eyebrow and compact navigation labels. */
 .eyebrow, .result-count, .bottom-nav button span { color: #55555b !important; }
+
+/* ACTIVE app detail metadata, publisher trust and honest review states */
+.app-detail-modal{max-width:560px;max-height:min(88vh,820px);overflow:auto}
+.detail-kicker{display:block;color:#7650c8;font-size:9px;font-weight:800;letter-spacing:.15em;margin-bottom:5px}
+.detail-summary{font-size:13px!important;line-height:1.7!important;color:#5f586d!important}
+.detail-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0;padding:14px;border:1px solid #ece8f3;border-radius:13px;background:#fcfbfe}
+.detail-facts>div{display:grid;gap:4px;min-width:0}
+.detail-facts span{font-size:9px;color:#827a8e}
+.detail-facts b{font-size:11px;color:#30274f;overflow-wrap:anywhere}
+.detail-platforms{display:grid;gap:9px;margin:13px 0}
+.detail-platforms>b,.detail-review-state b,.detail-security b{font-size:11px;color:#39304d}
+.detail-platforms>div{display:flex;flex-wrap:wrap;gap:7px}
+.detail-platforms span{padding:6px 9px;border-radius:99px;background:#f0ecf8;color:#57418c;font-size:9px}
+.detail-review-state{padding:13px;border:1px solid #ece8f3;border-radius:12px;background:#fff}
+.detail-review-state>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.detail-review-state>div span{font-size:9px;color:#827a8e}
+.detail-review-state p,.detail-security p{margin:6px 0 0;color:#766f80;font-size:10px;line-height:1.6}
+.detail-security{display:flex;gap:10px;align-items:flex-start;margin:12px 0;padding:12px;border-radius:12px;background:#f1f8f4;color:#31845a}
+.detail-security>div{min-width:0}
+.detail-security b{color:#315c45}
+.detail-security p{overflow-wrap:anywhere}
+.detail-contact{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.detail-contact a{display:inline-flex;align-items:center;gap:4px;color:#5e31ba;font-size:10px;font-weight:700;text-decoration:none}
+@media(max-width:520px){.app-detail-modal{max-height:86vh;padding:20px}.detail-facts{gap:9px;padding:11px}.detail-facts b{font-size:10px}.detail-summary{font-size:12px!important}}
+
+.detail-contact-pending{color:#8b8493;font-size:10px;font-style:italic}

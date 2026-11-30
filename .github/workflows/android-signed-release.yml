@@ -235,6 +235,23 @@ jobs:
             printf 'Signing certificate SHA-256: %s\n' "$ACTUAL_CERT_SHA256"
           } > release/BUILD-INFO.txt
 
+      - name: Install ClamAV and refresh malware signatures
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y clamav clamav-freshclam
+          sudo freshclam --stdout
+
+      - name: Scan signed APK and App Bundle for malware
+        run: |
+          set -euo pipefail
+          APK_PATH="release/ACTIVE-${{ inputs.release_label }}.apk"
+          AAB_PATH="android/app/build/outputs/bundle/release/app-release.aab"
+          test -s "$APK_PATH"
+          test -s "$AAB_PATH"
+          clamscan --infected --max-filesize=512M --max-scansize=1G --max-recursion=20 "$APK_PATH" "$AAB_PATH" | tee release/CLAMAV-SCAN-REPORT.txt
+          grep -Eq "^Infected files: 0$" release/CLAMAV-SCAN-REPORT.txt
+
       - name: Upload signed Android release artifacts
         uses: actions/upload-artifact@v7
         with:
@@ -246,6 +263,7 @@ jobs:
             release/AAB-SIGNATURE-VERIFICATION.txt
             android/app/build/outputs/bundle/release/app-release.aab
             release/BUILD-INFO.txt
+            release/CLAMAV-SCAN-REPORT.txt
           if-no-files-found: error
           retention-days: 30
 

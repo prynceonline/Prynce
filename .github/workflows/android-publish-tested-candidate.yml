@@ -48,6 +48,13 @@ jobs:
       - name: Set up Android SDK verification tools
         uses: android-actions/setup-android@v3
 
+      - name: Require clean ClamAV scan report from candidate build
+        run: |
+          set -euo pipefail
+          REPORT="candidate/CLAMAV-SCAN-REPORT.txt"
+          test -s "$REPORT"
+          grep -Eq "^Infected files: 0$" "$REPORT"
+
       - name: Verify candidate hash, package identity and APK signature
         env:
           RELEASE_LABEL: ${{ inputs.release_label }}

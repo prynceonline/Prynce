@@ -28,7 +28,7 @@ function safePublicUrl(value) {
 }
 
 mkdirSync(outputDir, { recursive: true });
-const urls = [BASE_URL];
+const urls = [BASE_URL, new URL('privacy-policy.html', BASE_URL).href, new URL('terms-of-use.html', BASE_URL).href];
 
 for (const entry of catalogue.entries || []) {
   const slug = slugFor(entry);
