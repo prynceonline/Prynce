@@ -24,7 +24,7 @@
     "lucide-react": "1.81.0",
     "@capacitor/core": "8.6.2",
     "@capacitor/android": "8.6.2",
-    "@capacitor/ios": "8.6.2",
+    "@capacitor/ios": "8.6.3",
     "@supabase/supabase-js": "2.119.2"
   },
   "devDependencies": {
