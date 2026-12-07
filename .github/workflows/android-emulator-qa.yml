@@ -116,8 +116,13 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: |
             set -euo pipefail
-            APK="android/app/build/outputs/apk/debug/app-debug.apk"
-            test -s "$APK"
+            APK="$(find android -type f -path "*/build/outputs/apk/debug/*.apk" -print -quit)"
+            if [ -z "$APK" ] || [ ! -s "$APK" ]; then
+              echo "::error::Debug APK was not found. Available APK outputs:"
+              find android -type f -name "*.apk" -print || true
+              exit 1
+            fi
+            echo "Installing QA package: $APK"
 
             adb install -r "$APK"
             adb shell monkey -p com.prynce.active 1
