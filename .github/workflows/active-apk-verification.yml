@@ -6,11 +6,15 @@ on:
     paths:
       - "scripts/verify-apk-release.sh"
       - ".github/workflows/active-apk-verification.yml"
+      - "supabase/functions/active-record-apk-verification/**"
+      - "supabase/config.toml"
   push:
     branches: [main]
     paths:
       - "scripts/verify-apk-release.sh"
       - ".github/workflows/active-apk-verification.yml"
+      - "supabase/functions/active-record-apk-verification/**"
+      - "supabase/config.toml"
   workflow_dispatch:
     inputs:
       upload_id:
@@ -109,92 +113,16 @@ jobs:
           signature=false
           clamav=false
           if [[ -f "$REPORT_PATH" ]]; then
-            grep -q '^RESULT=PASSED_PRELIMINARY        uses: actions/upload-artifact@v4
-        with:
-          name: active-apk-verification-report
-          path: |
-            verification/report.txt
-            verification/signer-verification.txt
-            verification/apk-badging.txt
-            verification/clamav-scan.txt
-          if-no-files-found: ignore
-          retention-days: 14
-
-      - name: Add verification summary
-        if: always()
-        run: |
-          if [[ -f verification/report.txt ]]; then
-            cat verification/report.txt >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "Verification did not produce a report. Review preceding step failures." >> "$GITHUB_STEP_SUMMARY"
-          fi
- "$REPORT_PATH" && result=passed_checks || true
+            grep -q '^RESULT=PASSED_PRELIMINARY$' "$REPORT_PATH" && result=passed_checks || true
             package_id=$(sed -n 's/^PACKAGE_ID=//p' "$REPORT_PATH" | head -n1)
             version_code=$(sed -n 's/^VERSION_CODE=//p' "$REPORT_PATH" | head -n1)
             version_name=$(sed -n 's/^VERSION_NAME=//p' "$REPORT_PATH" | head -n1)
             file_size_bytes=$(sed -n 's/^FILE_SIZE_BYTES=//p' "$REPORT_PATH" | head -n1)
             sha256=$(sed -n 's/^SHA256=//p' "$REPORT_PATH" | head -n1)
             signer_sha256=$(sed -n 's/^SIGNER_CERTIFICATE_SHA256=//p' "$REPORT_PATH" | head -n1)
-            grep -q '^ARCHIVE_INTEGRITY=passed        uses: actions/upload-artifact@v4
-        with:
-          name: active-apk-verification-report
-          path: |
-            verification/report.txt
-            verification/signer-verification.txt
-            verification/apk-badging.txt
-            verification/clamav-scan.txt
-          if-no-files-found: ignore
-          retention-days: 14
-
-      - name: Add verification summary
-        if: always()
-        run: |
-          if [[ -f verification/report.txt ]]; then
-            cat verification/report.txt >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "Verification did not produce a report. Review preceding step failures." >> "$GITHUB_STEP_SUMMARY"
-          fi
- "$REPORT_PATH" && archive=true || true
-            grep -q '^ANDROID_SIGNATURE=cryptographically_valid        uses: actions/upload-artifact@v4
-        with:
-          name: active-apk-verification-report
-          path: |
-            verification/report.txt
-            verification/signer-verification.txt
-            verification/apk-badging.txt
-            verification/clamav-scan.txt
-          if-no-files-found: ignore
-          retention-days: 14
-
-      - name: Add verification summary
-        if: always()
-        run: |
-          if [[ -f verification/report.txt ]]; then
-            cat verification/report.txt >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "Verification did not produce a report. Review preceding step failures." >> "$GITHUB_STEP_SUMMARY"
-          fi
- "$REPORT_PATH" && signature=true || true
-            grep -q '^CLAMAV_SCAN=clean_at_scan_time        uses: actions/upload-artifact@v4
-        with:
-          name: active-apk-verification-report
-          path: |
-            verification/report.txt
-            verification/signer-verification.txt
-            verification/apk-badging.txt
-            verification/clamav-scan.txt
-          if-no-files-found: ignore
-          retention-days: 14
-
-      - name: Add verification summary
-        if: always()
-        run: |
-          if [[ -f verification/report.txt ]]; then
-            cat verification/report.txt >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "Verification did not produce a report. Review preceding step failures." >> "$GITHUB_STEP_SUMMARY"
-          fi
- "$REPORT_PATH" && clamav=true || true
+            grep -q '^ARCHIVE_INTEGRITY=passed$' "$REPORT_PATH" && archive=true || true
+            grep -q '^ANDROID_SIGNATURE=cryptographically_valid$' "$REPORT_PATH" && signature=true || true
+            grep -q '^CLAMAV_SCAN=clean_at_scan_time$' "$REPORT_PATH" && clamav=true || true
           fi
           if [[ ! "$file_size_bytes" =~ ^[0-9]+$ ]] || (( file_size_bytes < 1 )); then
             echo "No complete APK report exists; evidence will not be recorded without a valid file size."
