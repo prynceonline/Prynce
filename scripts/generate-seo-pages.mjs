@@ -62,10 +62,10 @@ for (const entry of catalogue.entries || []) {
 <link rel="canonical" href="${url}">
 <link rel="manifest" href="/Prynce/manifest.webmanifest">
 <meta property="og:image" content="${BASE_URL}active-icon.svg">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeHtml(entry.name)} | ACTIVE by PRYNCE">
 <meta name="twitter:description" content="${escapeHtml(description)}">
-<meta name="twitter:image" content="${BASE_URL}active-icon.svg">
+<meta name="twitter:image" content="${BASE_URL}active-share-card.svg">
 <title>${escapeHtml(entry.name)} | ACTIVE by PRYNCE</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="${escapeHtml(entry.name)} | ACTIVE by PRYNCE">
