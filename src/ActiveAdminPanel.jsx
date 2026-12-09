@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ShieldCheck, RefreshCw, CheckCircle2, XCircle, Clock3 } from 'lucide-react';
 
 export default function ActiveAdminPanel({ supabase, onClose }) {
-  const [data, setData] = useState({ submissions: [], uploads: [], audit: [] });
+  const [data, setData] = useState({ submissions: [], uploads: [], audit: [], verifications: [] });
   const [notes, setNotes] = useState({});
   const [busyId, setBusyId] = useState(null);
   const [message, setMessage] = useState('');
@@ -14,7 +14,7 @@ export default function ActiveAdminPanel({ supabase, onClose }) {
     try {
       const { data: result, error } = await supabase.functions.invoke('active-admin-review', { method: 'GET' });
       if (error) throw error;
-      if (!result || !Array.isArray(result.submissions) || !Array.isArray(result.uploads) || !Array.isArray(result.audit)) {
+      if (!result || !Array.isArray(result.submissions) || !Array.isArray(result.uploads) || !Array.isArray(result.audit) || !Array.isArray(result.verifications)) {
         throw new Error('Administrator service returned an unexpected response. Please retry.');
       }
       setData(result);
@@ -80,7 +80,16 @@ export default function ActiveAdminPanel({ supabase, onClose }) {
       <div style={{borderTop:'1px solid #e5e1ef',paddingTop:10}}>
         <b style={{fontSize:13}}>Private uploads</b>
         {data.uploads.length===0?<p style={{fontSize:12,color:'#777'}}>No uploaded packages.</p>:data.uploads.map(file=><p key={file.id} style={{fontSize:12,margin:'7px 0',color:'#5d586d'}}>{file.original_file_name} · {(file.file_size_bytes/1048576).toFixed(1)} MB · {file.status}{file.sha256?' · SHA-256 recorded':''}</p>)}
-        <small style={{color:'#777'}}>APK binary verification and public release publishing are not enabled by this moderation panel. Uploaded files remain private.</small>
+        <div style={{marginTop:10}}>
+          <b style={{fontSize:12}}>Automated verification evidence</b>
+          {data.verifications.length===0?<p style={{fontSize:12,color:'#777'}}>No verification reports recorded yet. Automated checks do not approve or publish releases.</p>:data.verifications.slice(0,12).map(run=><p key={run.id} style={{fontSize:11,color:'#625d73',margin:'7px 0',lineHeight:1.5}}>
+            <b>{run.result.replace('_',' ')}</b> · Upload {run.upload_id.slice(0,8)} · {new Date(run.created_at).toLocaleString()}
+            {run.package_id?<> · {run.package_id}</>:null}
+            {run.sha256?<> · SHA-256 {run.sha256.slice(0,12)}…</>:null}
+            {run.signer_certificate_sha256?<> · Signer {run.signer_certificate_sha256.slice(0,12)}…</>:null}
+          </p>)}
+        </div>
+        <small style={{color:'#777'}}>Automated evidence is not a complete security guarantee or administrator approval. APKs remain private; public release publishing is not enabled.</small>
       </div>
       <div style={{borderTop:'1px solid #e5e1ef',paddingTop:10}}>
         <b style={{fontSize:13}}>Recent audit trail</b>
