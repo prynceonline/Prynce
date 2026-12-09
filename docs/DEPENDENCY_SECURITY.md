@@ -17,13 +17,31 @@ The current lockfile resolves `tar 7.5.24` through `@capacitor/cli 8.6.2`. The f
 
 Capacitor upstream issue [#8762](https://github.com/ionic-team/capacitor/issues/8762) independently reports the same tar 7.x dependency problem, including on the 9.1.1 CLI line. The current Capacitor upstream main-branch CLI manifest has moved to `tar: ^8.0.2` and requires Node.js 24 or newer. The versioned 8.6.3 package manifest still uses tar 7.x, and the 9.1.1 tag's manifest inspected during this review also still declares tar 7.x. Therefore, do not assume the newer main-branch manifest is available in a tagged, published release; do not pin to an untagged source snapshot or silently override the dependency.
 
-## Safe remediation path
+## Applied compatibility fix
 
-1. Keep the existing Capacitor 8.6.x dependency set intact for now.
-2. Verify the current lockfile's `minimatch` finding with a fresh OSV scan.
-3. Track a published Capacitor release whose CLI officially supports `tar 8.0.2+` and the project's supported Node version.
-4. Upgrade the Capacitor toolchain as a coordinated, tested change (CLI, core, Android/iOS packages, Node and Android build environment), then run web, PWA, Android, and emulator checks.
-5. Do not merge or deploy while the tar advisory remains unresolved unless the owner explicitly accepts the documented residual risk.
+A separate experiment branch, `experiment/active-capacitor-tar8-compat`, tested a narrowly scoped npm override:
+
+```json
+{
+  "overrides": {
+    "@capacitor/cli": {
+      "tar": "^8.1.5"
+    }
+  }
+}
+```
+
+The experiment passed on the existing Capacitor 8.6.2 toolchain using Node 22.14.0:
+
+- npm dependency resolution and clean `npm ci`
+- confirmed the resolved CLI tar package is 8.1.5 (8.x, not 7.x)
+- unit tests and production Vite build
+- `npx cap add android` template extraction
+- `npx cap sync android`
+
+The experiment lockfile changed only the `tar` package and its obsolete 7.x-only transitive dependencies; the Capacitor CLI and app runtime versions remained unchanged. The scoped override and exact tested lockfile are now applied to the ACTIVE development branch. This is a compatibility test result, not yet proof that the current branch's OSV scan is clean; the fresh OSV scan must confirm the advisory set is cleared.
+
+If a later Capacitor release adopts tar 8 natively, remove the override after verifying the published release and regenerating the lockfile.
 
 ## CI approval note
 
