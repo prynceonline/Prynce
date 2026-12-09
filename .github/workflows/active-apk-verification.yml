@@ -3,10 +3,6 @@ name: ACTIVE private APK verification
 on:
   workflow_dispatch:
     inputs:
-      signed_apk_url:
-        description: "Short-lived HTTPS download URL for the private quarantined APK"
-        required: true
-        type: string
       expected_package_id:
         description: "Expected Android package ID from the reviewed submission (optional)"
         required: false
@@ -29,9 +25,10 @@ jobs:
 
       - name: Validate and download private APK
         env:
-          SIGNED_APK_URL: ${{ inputs.signed_apk_url }}
+          SIGNED_APK_URL: ${{ secrets.ACTIVE_APK_SIGNED_URL }}
         run: |
           set -euo pipefail
+          [[ -n "$SIGNED_APK_URL" ]] || { echo "Configure the short-lived ACTIVE_APK_SIGNED_URL repository secret first."; exit 1; }
           [[ "$SIGNED_APK_URL" == https://* ]] || { echo "Only HTTPS download URLs are accepted."; exit 1; }
           mkdir -p verification
           curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
