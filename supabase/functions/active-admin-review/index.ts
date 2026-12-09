@@ -45,7 +45,7 @@ Deno.serve(async (req: Request) => {
   if (!adminRow) return json({ error: "This account is not an ACTIVE administrator" }, 403);
 
   if (req.method === "GET") {
-    const [submissionsResult, uploadsResult, auditResult] = await Promise.all([
+    const [submissionsResult, uploadsResult, auditResult, verificationResult] = await Promise.all([
       admin.from("active_app_submissions")
         .select("id,developer_id,app_name,summary,package_id,category,website_url,source_repository,notes,status,reviewer_notes,created_at,reviewed_at")
         .order("created_at", { ascending: false }).limit(100),
@@ -55,8 +55,11 @@ Deno.serve(async (req: Request) => {
       admin.from("active_admin_audit")
         .select("id,actor_id,action,resource_id,before_state,after_state,created_at")
         .order("created_at", { ascending: false }).limit(30),
+      admin.from("active_app_upload_verification_runs")
+        .select("id,upload_id,result,package_id,version_code,version_name,file_size_bytes,sha256,signer_certificate_sha256,created_at")
+        .order("created_at", { ascending: false }).limit(100),
     ]);
-    if (submissionsResult.error || uploadsResult.error || auditResult.error) {
+    if (submissionsResult.error || uploadsResult.error || auditResult.error || verificationResult.error) {
       return json({ error: "Could not load the moderation dashboard" }, 500);
     }
     return json({
@@ -64,6 +67,7 @@ Deno.serve(async (req: Request) => {
       submissions: submissionsResult.data || [],
       uploads: uploadsResult.data || [],
       audit: auditResult.data || [],
+      verifications: verificationResult.data || [],
     });
   }
 
