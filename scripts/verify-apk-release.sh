@@ -32,6 +32,12 @@ clamscan --no-summary --infected "$APK_PATH" > clamav-scan.txt 2>&1 || {
 sha256=$(sha256sum "$APK_PATH" | awk '{print $1}')
 signer_sha256=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' signer-verification.txt | head -n 1)
 [[ -n "$signer_sha256" ]] || fail "APK signer certificate fingerprint is unavailable"
+if [[ -n "${EXPECTED_SIGNER_SHA256:-}" ]]; then
+  actual_signer=$(printf '%s' "$signer_sha256" | tr -d ':' | tr '[:upper:]' '[:lower:]')
+  expected_signer=$(printf '%s' "$EXPECTED_SIGNER_SHA256" | tr -d ':' | tr '[:upper:]' '[:lower:]')
+  [[ "$expected_signer" =~ ^[a-f0-9]{64}$ ]] || fail "Expected signer fingerprint must be a 64-character SHA-256 hex value"
+  [[ "$actual_signer" == "$expected_signer" ]] || fail "APK signing certificate does not match the expected signing key"
+fi
 
 {
   printf 'RESULT=PASSED_PRELIMINARY\n'
