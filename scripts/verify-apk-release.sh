@@ -5,6 +5,8 @@ set -euo pipefail
 : "${REPORT_PATH:=apk-verification-report.txt}"
 : "${EXPECTED_PACKAGE_ID:=}"
 
+report_dir=$(dirname "$REPORT_PATH")
+mkdir -p "$report_dir"
 fail() { printf 'RESULT=REJECTED\nREASON=%s\n' "$1" | tee "$REPORT_PATH"; exit 1; }
 
 [[ -f "$APK_PATH" ]] || fail "APK file is missing"
@@ -12,8 +14,8 @@ size=$(stat -c '%s' "$APK_PATH")
 (( size > 0 && size <= 104857600 )) || fail "APK must be between 1 byte and 100 MiB"
 
 unzip -tqq "$APK_PATH" || fail "APK archive integrity check failed"
-apksigner verify --verbose --print-certs "$APK_PATH" > signer-verification.txt 2>&1 || fail "Android APK signature verification failed"
-aapt dump badging "$APK_PATH" > apk-badging.txt 2>&1 || fail "Android package metadata could not be read"
+apksigner verify --verbose --print-certs "$APK_PATH" > "$report_dir/"$report_dir/signer-verification.txt"" 2>&1 || fail "Android APK signature verification failed"
+aapt dump badging "$APK_PATH" > "$report_dir/"$report_dir/apk-badging.txt"" 2>&1 || fail "Android package metadata could not be read"
 
 package_id=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" apk-badging.txt | head -n 1)
 version_code=$(sed -n "s/^package:.* versionCode='\([^']*\)'.*/\1/p" apk-badging.txt | head -n 1)
@@ -23,7 +25,7 @@ if [[ -n "$EXPECTED_PACKAGE_ID" && "$package_id" != "$EXPECTED_PACKAGE_ID" ]]; t
   fail "Package ID does not match the developer submission"
 fi
 
-clamscan --no-summary --infected "$APK_PATH" > clamav-scan.txt 2>&1 || {
+clamscan --no-summary --infected "$APK_PATH" > "$report_dir/"$report_dir/clamav-scan.txt"" 2>&1 || {
   scan_status=$?
   if (( scan_status == 1 )); then fail "ClamAV detected a malware signature"; fi
   fail "ClamAV scan could not complete"
