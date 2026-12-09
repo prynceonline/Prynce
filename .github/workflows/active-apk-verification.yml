@@ -1,0 +1,211 @@
+name: ACTIVE private APK verification
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/verify-apk-release.sh"
+      - ".github/workflows/active-apk-verification.yml"
+      - "supabase/functions/active-record-apk-verification/**"
+      - "supabase/functions/active-create-apk-verification-url/**"
+      - "supabase/functions/active-release-publish/**"
+      - "supabase/config.toml"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/verify-apk-release.sh"
+      - ".github/workflows/active-apk-verification.yml"
+      - "supabase/functions/active-record-apk-verification/**"
+      - "supabase/functions/active-create-apk-verification-url/**"
+      - "supabase/config.toml"
+  workflow_dispatch:
+    inputs:
+      upload_id:
+        description: "UUID of the private ACTIVE upload row to attach this evidence to"
+        required: true
+        type: string
+      expected_package_id:
+        description: "Expected Android package ID from the reviewed submission (optional)"
+        required: false
+        type: string
+      expected_signer_sha256:
+        description: "Independently confirmed signing certificate SHA-256 for this app"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: active-apk-verification
+  cancel-in-progress: false
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check verification script syntax and style
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes shellcheck
+          bash -n scripts/verify-apk-release.sh
+          shellcheck --severity=warning scripts/verify-apk-release.sh
+      - name: Set up Deno for Edge Function type checks
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Supabase verification Edge Functions
+        run: |
+          deno check supabase/functions/active-create-apk-verification-url/index.ts
+          deno check supabase/functions/active-record-apk-verification/index.ts
+          deno check supabase/functions/active-release-publish/index.ts
+
+  verify:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout verification scripts
+        uses: actions/checkout@v4
+
+      - name: Request upload-bound private download URL
+        id: signed_url
+        env:
+          UPLOAD_ID: ${{ inputs.upload_id }}
+          WEBHOOK_SECRET: ${{ secrets.ACTIVE_VERIFICATION_WEBHOOK_SECRET }}
+          SUPABASE_URL: https://hgpiiwigenzggopznpwk.supabase.co
+        run: |
+          set -euo pipefail
+          [[ -n "$WEBHOOK_SECRET" ]] || { echo "Set ACTIVE_VERIFICATION_WEBHOOK_SECRET in GitHub Actions and Supabase Edge Function secrets."; exit 1; }
+          [[ "$UPLOAD_ID" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "A valid upload UUID is required."; exit 1; }
+          jq -n --arg upload_id "$UPLOAD_ID" '{upload_id:$upload_id}' > request.json
+          curl --fail --silent --show-error --request POST \
+            --header "Content-Type: application/json" \
+            --header "x-active-verification-secret: $WEBHOOK_SECRET" \
+            --data-binary @request.json \
+            "$SUPABASE_URL/functions/v1/active-create-apk-verification-url" > signed-url-response.json
+          signed_url=$(jq -er '.signed_url' signed-url-response.json)
+          expected_size=$(jq -er '.file_size_bytes' signed-url-response.json)
+          expected_sha256=$(jq -er '.sha256' signed-url-response.json)
+          [[ "$expected_sha256" =~ ^[a-fA-F0-9]{64}$ ]] || { echo "Broker did not return a valid registered SHA-256 checksum."; exit 1; }
+          echo "expected_sha256=$expected_sha256" >> "$GITHUB_OUTPUT"
+          [[ "$signed_url" == https://* ]] || { echo "Broker did not return an HTTPS URL."; exit 1; }
+          echo "::add-mask::$signed_url"
+          echo "url=$signed_url" >> "$GITHUB_OUTPUT"
+          echo "expected_size=$expected_size" >> "$GITHUB_OUTPUT"
+
+      - name: Download exact private APK
+        env:
+          SIGNED_APK_URL: ${{ steps.signed_url.outputs.url }}
+          EXPECTED_FILE_SIZE: ${{ steps.signed_url.outputs.expected_size }}
+          EXPECTED_SHA256: ${{ steps.signed_url.outputs.expected_sha256 }}
+        run: |
+          set -euo pipefail
+          mkdir -p verification
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+            --max-time 120 --max-filesize 104857600 "$SIGNED_APK_URL" \
+            --output verification/candidate.apk
+          test -s verification/candidate.apk
+          actual_size=$(stat -c '%s' verification/candidate.apk)
+          [[ "$actual_size" == "$EXPECTED_FILE_SIZE" ]] || { echo "Downloaded APK size does not match its registered upload."; exit 1; }
+          actual_sha256=$(sha256sum verification/candidate.apk | awk '{print $1}')
+          [[ "${actual_sha256,,}" == "${EXPECTED_SHA256,,}" ]] || { echo "Downloaded APK checksum does not match the developer-registered upload."; exit 1; }
+
+      - name: Install Android SDK build tools
+        uses: android-actions/setup-android@v3
+      - name: Install APK inspection tools
+        run: sdkmanager "build-tools;35.0.0"
+
+      - name: Install and update ClamAV signatures
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes clamav clamav-freshclam unzip
+          sudo freshclam
+
+      - name: Verify APK archive, signature, metadata and malware scan
+        env:
+          APK_PATH: verification/candidate.apk
+          REPORT_PATH: verification/report.txt
+          EXPECTED_PACKAGE_ID: ${{ inputs.expected_package_id }}
+          EXPECTED_SIGNER_SHA256: ${{ inputs.expected_signer_sha256 }}
+        run: |
+          export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
+          bash scripts/verify-apk-release.sh
+
+      - name: Record verification evidence in Supabase
+        if: always()
+        env:
+          UPLOAD_ID: ${{ inputs.upload_id }}
+          WEBHOOK_SECRET: ${{ secrets.ACTIVE_VERIFICATION_WEBHOOK_SECRET }}
+          REPORT_PATH: verification/report.txt
+          SUPABASE_URL: https://hgpiiwigenzggopznpwk.supabase.co
+        run: |
+          set -euo pipefail
+          [[ -n "$WEBHOOK_SECRET" ]] || { echo "Set ACTIVE_VERIFICATION_WEBHOOK_SECRET in GitHub Actions and Supabase Edge Function secrets."; exit 1; }
+          [[ "$UPLOAD_ID" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "A valid upload UUID is required."; exit 1; }
+          result=failed_checks
+          package_id=""
+          version_code=""
+          version_name=""
+          file_size_bytes=0
+          sha256=""
+          signer_sha256=""
+          archive=false
+          signature=false
+          clamav=false
+          if [[ -f "$REPORT_PATH" ]]; then
+            grep -q '^RESULT=PASSED_PRELIMINARY$' "$REPORT_PATH" && result=passed_checks || true
+            package_id=$(sed -n 's/^PACKAGE_ID=//p' "$REPORT_PATH" | head -n1)
+            version_code=$(sed -n 's/^VERSION_CODE=//p' "$REPORT_PATH" | head -n1)
+            version_name=$(sed -n 's/^VERSION_NAME=//p' "$REPORT_PATH" | head -n1)
+            file_size_bytes=$(sed -n 's/^FILE_SIZE_BYTES=//p' "$REPORT_PATH" | head -n1)
+            sha256=$(sed -n 's/^SHA256=//p' "$REPORT_PATH" | head -n1)
+            signer_sha256=$(sed -n 's/^SIGNER_CERTIFICATE_SHA256=//p' "$REPORT_PATH" | head -n1)
+            grep -q '^ARCHIVE_INTEGRITY=passed$' "$REPORT_PATH" && archive=true || true
+            grep -q '^ANDROID_SIGNATURE=cryptographically_valid$' "$REPORT_PATH" && signature=true || true
+            grep -q '^CLAMAV_SCAN=clean_at_scan_time$' "$REPORT_PATH" && clamav=true || true
+          fi
+          if [[ ! "$file_size_bytes" =~ ^[0-9]+$ ]] || (( file_size_bytes < 1 )); then
+            if [[ -f verification/candidate.apk ]]; then
+              file_size_bytes=$(stat -c '%s' verification/candidate.apk)
+            fi
+          fi
+          if [[ ! "$file_size_bytes" =~ ^[0-9]+$ ]] || (( file_size_bytes < 1 || file_size_bytes > 104857600 )); then
+            echo "No valid downloaded APK size is available; evidence cannot be attached to the upload."
+            exit 1
+          fi
+          jq -n \
+            --arg upload_id "$UPLOAD_ID" --arg result "$result" \
+            --arg package_id "$package_id" --arg version_code "$version_code" \
+            --arg version_name "$version_name" --arg sha256 "$sha256" \
+            --arg signer "$signer_sha256" --argjson size "$file_size_bytes" \
+            --argjson archive "$archive" --argjson signature "$signature" --argjson clamav "$clamav" \
+            '{upload_id:$upload_id,result:$result,package_id:$package_id,version_code:$version_code,version_name:$version_name,file_size_bytes:$size,sha256:$sha256,signer_certificate_sha256:$signer,archive_integrity:$archive,android_signature:$signature,clamav_scan:$clamav}' > verification/evidence.json
+          curl --fail --silent --show-error --request POST \
+            --header "Content-Type: application/json" \
+            --header "x-active-verification-secret: $WEBHOOK_SECRET" \
+            --data-binary @verification/evidence.json \
+            "$SUPABASE_URL/functions/v1/active-record-apk-verification"
+
+      - name: Publish verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: active-apk-verification-report
+          path: |
+            verification/report.txt
+            verification/signer-verification.txt
+            verification/apk-badging.txt
+            verification/clamav-scan.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Add verification summary
+        if: always()
+        run: |
+          if [[ -f verification/report.txt ]]; then
+            cat verification/report.txt >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Verification did not produce a report. Review preceding step failures." >> "$GITHUB_STEP_SUMMARY"
+          fi

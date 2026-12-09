@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ShieldCheck, RefreshCw, CheckCircle2, XCircle, Clock3 } from 'lucide-react';
 
 export default function ActiveAdminPanel({ supabase, onClose }) {
-  const [data, setData] = useState({ submissions: [], uploads: [], audit: [] });
+  const [data, setData] = useState({ submissions: [], uploads: [], audit: [], verifications: [] });
   const [notes, setNotes] = useState({});
   const [busyId, setBusyId] = useState(null);
   const [message, setMessage] = useState('');
@@ -10,27 +10,42 @@ export default function ActiveAdminPanel({ supabase, onClose }) {
 
   const load = async () => {
     setLoading(true);
-    const { data: result, error } = await supabase.functions.invoke('active-admin-review', { method: 'GET' });
-    if (error) setMessage(error.message || 'Could not load administrator data.');
-    else if (result) { setData(result); setMessage(''); }
-    setLoading(false);
+    setMessage('');
+    try {
+      const { data: result, error } = await supabase.functions.invoke('active-admin-review', { method: 'GET' });
+      if (error) throw error;
+      if (!result || !Array.isArray(result.submissions) || !Array.isArray(result.uploads) || !Array.isArray(result.audit) || !Array.isArray(result.verifications)) {
+        throw new Error('Administrator service returned an unexpected response. Please retry.');
+      }
+      setData(result);
+    } catch (error) {
+      setMessage(error?.message || 'Could not load administrator data. Please retry.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => { load(); }, []);
 
   const review = async (submission, status) => {
     setBusyId(submission.id); setMessage('');
-    const { error } = await supabase.functions.invoke('active-admin-review', {
-      body: {
-        action: 'review_submission',
-        submission_id: submission.id,
-        status,
-        reviewer_notes: notes[submission.id] || ''
-      }
-    });
-    if (error) setMessage(error.message || 'Review action failed.');
-    else { setMessage('Review status saved and recorded in the audit trail.'); await load(); }
-    setBusyId(null);
+    try {
+      const { error } = await supabase.functions.invoke('active-admin-review', {
+        body: {
+          action: 'review_submission',
+          submission_id: submission.id,
+          status,
+          reviewer_notes: notes[submission.id] || ''
+        }
+      });
+      if (error) throw error;
+      setMessage('Review status saved and recorded in the audit trail.');
+      await load();
+    } catch (error) {
+      setMessage(error?.message || 'Review action failed. Please retry.');
+    } finally {
+      setBusyId(null);
+    }
   };
 
   const panel = { border:'1px solid #dcd7f2', borderRadius:14, padding:14, background:'#fbfaff', display:'grid', gap:12 };
@@ -40,7 +55,7 @@ export default function ActiveAdminPanel({ supabase, onClose }) {
     <header style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap'}}>
       <span style={{display:'flex',alignItems:'center',gap:8,fontWeight:800}}><ShieldCheck size={18}/> Administrator review</span>
       <span style={{display:'flex',gap:7}}>
-        <button type="button" onClick={load} style={{...button,background:'#eeeaff',color:'#30276f'}}><RefreshCw size={13}/> Refresh</button>
+        <button type="button" onClick={load} disabled={loading} aria-label="Refresh administrator queue" style={{...button,background:'#eeeaff',color:'#30276f',opacity:loading ? 0.6 : 1,cursor:loading ? 'wait' : 'pointer'}}><RefreshCw size={13}/> {loading?'Refreshing…':'Refresh'}</button>
         <button type="button" onClick={onClose} style={{...button,background:'#fff',color:'#514b65',border:'1px solid #ddd'}}>Close</button>
       </span>
     </header>
@@ -65,13 +80,22 @@ export default function ActiveAdminPanel({ supabase, onClose }) {
       <div style={{borderTop:'1px solid #e5e1ef',paddingTop:10}}>
         <b style={{fontSize:13}}>Private uploads</b>
         {data.uploads.length===0?<p style={{fontSize:12,color:'#777'}}>No uploaded packages.</p>:data.uploads.map(file=><p key={file.id} style={{fontSize:12,margin:'7px 0',color:'#5d586d'}}>{file.original_file_name} · {(file.file_size_bytes/1048576).toFixed(1)} MB · {file.status}{file.sha256?' · SHA-256 recorded':''}</p>)}
-        <small style={{color:'#777'}}>APK binary verification and public release publishing are not enabled by this moderation panel. Uploaded files remain private.</small>
+        <div style={{marginTop:10}}>
+          <b style={{fontSize:12}}>Automated verification evidence</b>
+          {data.verifications.length===0?<p style={{fontSize:12,color:'#777'}}>No verification reports recorded yet. Automated checks do not approve or publish releases.</p>:data.verifications.slice(0,12).map(run=><p key={run.id} style={{fontSize:11,color:'#625d73',margin:'7px 0',lineHeight:1.5}}>
+            <b>{run.result.replace('_',' ')}</b> · Upload {run.upload_id.slice(0,8)} · {new Date(run.created_at).toLocaleString()}
+            {run.package_id?<> · {run.package_id}</>:null}
+            {run.sha256?<> · SHA-256 {run.sha256.slice(0,12)}…</>:null}
+            {run.signer_certificate_sha256?<> · Signer {run.signer_certificate_sha256.slice(0,12)}…</>:null}
+          </p>)}
+        </div>
+        <small style={{color:'#777'}}>Automated evidence is not a complete security guarantee or administrator approval. APKs remain private; public release publishing is not enabled.</small>
       </div>
       <div style={{borderTop:'1px solid #e5e1ef',paddingTop:10}}>
         <b style={{fontSize:13}}>Recent audit trail</b>
         {data.audit.slice(0,8).map(entry=><p key={entry.id} style={{fontSize:11,color:'#777',margin:'6px 0'}}>{entry.action.replace('_',' ')} · {new Date(entry.created_at).toLocaleString()}</p>)}
       </div>
     </>}
-    {message&&<p role="status" style={{margin:0,padding:9,borderRadius:8,background:'#f1effb',color:'#332a72',fontSize:12}}>{message}</p>}
+    {message&&<p role="alert" aria-live="polite" style={{margin:0,padding:9,borderRadius:8,background:'#f1effb',color:'#332a72',fontSize:12}}>{message}</p>}
   </section>;
 }

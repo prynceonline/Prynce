@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { X, UserRound, UploadCloud, ShieldCheck } from 'lucide-react';
 import ActiveAdminPanel from './ActiveAdminPanel.jsx';
+import { validateApkFile } from './lib/apk-file-validation.js';
+import { sha256File } from './lib/file-sha256.js';
 
 const supabase = createClient(
   'https://hgpiiwigenzggopznpwk.supabase.co',
@@ -122,17 +124,17 @@ export default function DeveloperHub({ onClose }) {
   const uploadApk = async (submission) => {
     const file = apkFiles[submission.id];
     if (!file || !session?.user) return;
-    if (!file.name.toLowerCase().endsWith('.apk')) {
-      setMessage('Please choose an Android APK file.');
-      return;
-    }
-    if (file.size <= 0 || file.size > 100 * 1024 * 1024) {
-      setMessage('APK files must be smaller than 100 MB.');
-      return;
-    }
     setUploadingId(submission.id); setMessage('');
     const storagePath = `${session.user.id}/${submission.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.apk`;
     try {
+      // Client validation improves feedback only; server-side package, signature and
+      // malware verification remain mandatory before public release.
+      const validationError = await validateApkFile(file);
+      if (validationError) {
+        setMessage(validationError);
+        return;
+      }
+      const fileSha256 = await sha256File(file);
       const { error: storageError } = await supabase.storage.from('active-app-releases')
         .upload(storagePath, file, { contentType: 'application/vnd.android.package-archive', upsert: false });
       if (storageError) throw storageError;
@@ -142,10 +144,12 @@ export default function DeveloperHub({ onClose }) {
         storage_path: storagePath,
         original_file_name: file.name.slice(0, 255),
         file_size_bytes: file.size,
-        mime_type: 'application/vnd.android.package-archive'
+        mime_type: 'application/vnd.android.package-archive',
+        sha256: fileSha256
       }).select('id,submission_id,original_file_name,file_size_bytes,status,created_at,sha256').single();
       if (recordError) {
-        await supabase.storage.from('active-app-releases').remove([storagePath]);
+        const { error: cleanupError } = await supabase.storage.from('active-app-releases').remove([storagePath]);
+        if (cleanupError) throw new Error(`Upload record failed: ${recordError.message}. Private storage cleanup also failed: ${cleanupError.message}. Contact ACTIVE support before retrying.`);
         throw recordError;
       }
       setUploads(current => [uploadRow, ...current]);
