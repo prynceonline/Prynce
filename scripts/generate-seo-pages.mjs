@@ -61,11 +61,11 @@ for (const entry of catalogue.entries || []) {
 <meta name="theme-color" content="#211b59">
 <link rel="canonical" href="${url}">
 <link rel="manifest" href="/Prynce/manifest.webmanifest">
-<meta property="og:image" content="${BASE_URL}active-icon.svg">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="${BASE_URL}active-share-card.svg">\n<meta property="og:image:secure_url" content="${BASE_URL}active-share-card.svg">\n<meta property="og:image:type" content="image/svg+xml">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="ACTIVE by PRYNCE — discover apps and digital experiences">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeHtml(entry.name)} | ACTIVE by PRYNCE">
 <meta name="twitter:description" content="${escapeHtml(description)}">
-<meta name="twitter:image" content="${BASE_URL}active-icon.svg">
+<meta name="twitter:image" content="${BASE_URL}active-share-card.svg">
 <title>${escapeHtml(entry.name)} | ACTIVE by PRYNCE</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="${escapeHtml(entry.name)} | ACTIVE by PRYNCE">
