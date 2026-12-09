@@ -15,8 +15,7 @@
     "ios:sync": "npm run build && cap sync ios",
     "ios:open": "cap open ios",
     "test:browser": "node scripts/active-browser-smoke.mjs",
-    "test:unit": "node --test tests/*.test.mjs",
-    "deps:refresh-minimatch": "npm update minimatch --package-lock-only --ignore-scripts --save=false"
+    "test:unit": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "6.3.0",
