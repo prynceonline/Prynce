@@ -63,10 +63,13 @@ Deno.serve(async (req: Request) => {
   if (!url || !serviceKey) return json({ error: "Server configuration is incomplete" }, 500);
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: upload, error: lookupError } = await admin.from("active_app_uploads")
-    .select("id,file_size_bytes,status").eq("id", uploadId).maybeSingle();
+    .select("id,file_size_bytes,status,sha256").eq("id", uploadId).maybeSingle();
   if (lookupError) return json({ error: "Could not locate the private upload" }, 500);
   if (!upload) return json({ error: "Private upload not found" }, 404);
   if (upload.file_size_bytes !== fileSize) return json({ error: "Reported file size does not match the registered upload" }, 409);
+  if (upload.sha256 && (!sha256 || upload.sha256.toLowerCase() !== sha256.toLowerCase())) {
+    return json({ error: "APK checksum does not match the developer-registered upload checksum" }, 409);
+  }
 
   const report = {
     workflow: "ACTIVE private APK verification",
