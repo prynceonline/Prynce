@@ -1,6 +1,10 @@
 name: ACTIVE safe transitive dependency refresh
 
 on:
+  push:
+    branches: [feature/active-catalogue-resilience]
+    paths:
+      - "package.json"
   workflow_dispatch:
 
 permissions:
@@ -25,7 +29,7 @@ jobs:
           node-version: "22.14.0"
           cache: npm
       - name: Update only the compatible minimatch dependency
-        run: npm update minimatch --package-lock-only --ignore-scripts
+        run: npm run deps:refresh-minimatch
       - name: Install from updated lockfile
         run: npm ci
       - name: Confirm minimatch version and dependency tree
