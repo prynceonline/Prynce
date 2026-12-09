@@ -1562,3 +1562,13 @@ footer > span, footer > small { color: #5f5f66; }
  body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 }
 @media(max-width:380px){.mobile-install-fab{right:12px;min-height:46px;padding:0 15px;font-size:11px}}
+
+
+/* Visible, accessible in-app update prompt for existing ACTIVE PWA installs. */
+.active-update-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px max(5vw,25px);padding:13px 16px;border:1px solid #d9c9f5;border-radius:14px;background:#f5f0ff;color:#2c1b4e}
+.active-update-banner span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.active-update-banner b{font-size:13px;font-weight:800}
+.active-update-banner small{font-size:11px;line-height:1.4;color:#625476}
+.active-update-banner button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;flex:0 0 auto;padding:0 15px;border:0;border-radius:999px;background:#5b35c8;color:#fff;font:750 11px 'DM Sans',sans-serif;cursor:pointer}
+.active-update-banner button:focus-visible{outline:3px solid #24184b;outline-offset:3px}
+@media(max-width:640px){.active-update-banner{margin:10px 13px;padding:12px;align-items:flex-start;flex-direction:column}.active-update-banner button{width:100%;min-height:42px}}
