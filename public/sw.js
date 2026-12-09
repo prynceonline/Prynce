@@ -1,6 +1,6 @@
 const APP_BASE = new URL('/Prynce/', self.location.origin).pathname;
 const CACHE_PREFIX = 'active-shell-';
-const CACHE = `${CACHE_PREFIX}v2`;
+const CACHE = `${CACHE_PREFIX}v3`;
 const CORE = [
   APP_BASE,
   `${APP_BASE}manifest.webmanifest`,
@@ -11,8 +11,11 @@ self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
       .then(cache => cache.addAll(CORE))
-      .then(() => self.skipWaiting())
   );
+});
+
+self.addEventListener('message', event => {
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', event => {
