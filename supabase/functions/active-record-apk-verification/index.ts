@@ -66,6 +66,7 @@ Deno.serve(async (req: Request) => {
     .select("id,file_size_bytes,status,sha256").eq("id", uploadId).maybeSingle();
   if (lookupError) return json({ error: "Could not locate the private upload" }, 500);
   if (!upload) return json({ error: "Private upload not found" }, 404);
+  if (upload.status !== "pending") return json({ error: "Verification evidence can only be recorded for a pending upload" }, 409);
   if (upload.file_size_bytes !== fileSize) return json({ error: "Reported file size does not match the registered upload" }, 409);
   if (upload.sha256 && (!sha256 || upload.sha256.toLowerCase() !== sha256.toLowerCase())) {
     return json({ error: "APK checksum does not match the developer-registered upload checksum" }, 409);
