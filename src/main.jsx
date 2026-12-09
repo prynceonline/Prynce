@@ -43,12 +43,15 @@ function AppCard({app,onOpen}) {
 function AppStore(){
  const [catalogueApps,setCatalogueApps]=useState(apps);
  const [catalogueLive,setCatalogueLive]=useState(false);
+ const [catalogueLoading,setCatalogueLoading]=useState(false);
+ const [catalogueError,setCatalogueError]=useState('');
+ const [catalogueRetry,setCatalogueRetry]=useState(0);
  const [developerHubOpen,setDeveloperHubOpen]=useState(false);
  const [installPrompt,setInstallPrompt]=useState(null);
  const [installHelp,setInstallHelp]=useState(false);
  const [shareFeedback,setShareFeedback]=useState('');
  const [query,setQuery]=useState('');
- useEffect(()=>{let active=true;const timer=setTimeout(()=>{loadActiveCatalogue(query).then(remote=>{if(!active)return;const names=new Set(remote.map(a=>a.name.trim().toLowerCase()));const preserved=apps.filter(a=>!names.has(a.name.trim().toLowerCase()));setCatalogueApps([...remote,...preserved]);if(remote.length)setCatalogueLive(true)}).catch(()=>{});},220);return()=>{active=false;clearTimeout(timer)}},[query]);
+ useEffect(()=>{let active=true;const timer=setTimeout(()=>{setCatalogueLoading(true);setCatalogueError('');loadActiveCatalogue(query).then(remote=>{if(!active)return;const names=new Set(remote.map(a=>a.name.trim().toLowerCase()));const preserved=apps.filter(a=>!names.has(a.name.trim().toLowerCase()));setCatalogueApps([...remote,...preserved]);setCatalogueLive(true)}).catch(()=>{if(active)setCatalogueError('Live catalogue is temporarily unavailable. You can still browse the locally available ACTIVE directory.')}).finally(()=>{if(active)setCatalogueLoading(false)});},220);return()=>{active=false;clearTimeout(timer)}},[query,catalogueRetry]);
  const [category,setCategory]=useState('For you');
  const [device,setDevice]=useState('This device');
  const [deviceOpen,setDeviceOpen]=useState(false);
@@ -117,6 +120,8 @@ function AppStore(){
    <section className="quick-cats"><button onClick={()=>setCategory('Entertainment')}><span className="quick-icon purple"><Tv/></span><span>Entertainment</span></button><button onClick={()=>setCategory('Shopping')}><span className="quick-icon orange"><Grid3X3/></span><span>Shopping</span></button><button onClick={()=>setCategory('Education')}><span className="quick-icon green"><Tablet/></span><span>Education</span></button><button onClick={()=>setCategory('News')}><span className="quick-icon blue"><Globe2/></span><span>News</span></button></section>
    <section className="catalogue" id="all-apps">
     <div className="section-title"><div><span className="eyebrow">DISCOVER THE PRYNCE ECOSYSTEM</span><h2>{activeNav==='Saved'?'Your saved apps':category==='For you'?'Apps made for you':category}</h2><p>{activeNav==='Saved'?'Your personal collection of apps and projects.':'Explore available projects and follow development of upcoming apps.'}</p></div><span className="result-count">{filtered.length} results{catalogueLive?' · live catalogue':''}</span></div>
+    {catalogueError&&<div role="status" aria-live="polite" style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap",padding:"12px 14px",marginBottom:14,border:"1px solid #e8d7a8",borderRadius:12,background:"#fffaf0",color:"#654b17",fontSize:13}}><span>{catalogueError}</span><button type="button" onClick={()=>setCatalogueRetry(value=>value+1)} style={{border:"1px solid #d9c28b",borderRadius:8,padding:"7px 11px",background:"#fff",color:"#654b17",fontWeight:700,cursor:"pointer"}}>Retry connection</button></div>}
+    {catalogueLoading&&<p role="status" aria-live="polite" style={{fontSize:12,color:"#6b6680",margin:"0 0 10px"}}>Refreshing live app listings…</p>}
     <div className="filter-line"><span>Browse the catalogue</span><span className="filter-device"><Smartphone size={14}/>{device}</span></div>
     <div className="app-grid">{filtered.map(a=><AppCard key={a.id} app={a} onOpen={setSelected}/>)}</div>
     {filtered.length===0&&<div className="empty"><Search/><b>{activeNav==='Saved'?'No saved apps yet':query?'No matching apps found':'No apps available for this device'}</b><span>{activeNav==='Saved'?'Open an app and select Save app to add it to this collection.':query?'Try a different app name or category.':'Try another device or browse all apps.'}</span>{activeNav==='Saved'&&<button className="empty-action" onClick={()=>{setActiveNav('Apps');setCategory('All apps')}}>Explore apps <ArrowUpRight size={14}/></button>}</div>}
