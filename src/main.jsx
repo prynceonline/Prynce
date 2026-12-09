@@ -45,7 +45,7 @@ function AppStore(){
  const [catalogueLive,setCatalogueLive]=useState(false);
  const [developerHubOpen,setDeveloperHubOpen]=useState(false);
  const [installPrompt,setInstallPrompt]=useState(null);
- const [appInstalled,setAppInstalled]=useState(false);
+ const [appInstalled,setAppInstalled]=useState(()=>window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true);
  const [installHelp,setInstallHelp]=useState(false);
  const [shareFeedback,setShareFeedback]=useState('');
  const [query,setQuery]=useState('');
