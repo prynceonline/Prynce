@@ -43,17 +43,13 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
 
   const { data: upload, error } = await admin.from("active_app_uploads")
-    .select("id,storage_path,file_size_bytes,status")
+    .select("id,developer_id,storage_path,file_size_bytes,status")
     .eq("id", uploadId)
     .maybeSingle();
   if (error) return json({ error: "Could not locate the private upload" }, 500);
   if (!upload) return json({ error: "Private upload not found" }, 404);
   if (upload.status !== "pending") return json({ error: "Only pending uploads can enter verification" }, 409);
-  const { data: pathRow, error: pathError } = await admin.from("active_app_uploads")
-    .select("developer_id")
-    .eq("id", uploadId)
-    .single();
-  if (pathError || !pathRow || !upload.storage_path.startsWith(pathRow.developer_id + "/")) {
+  if (!upload.storage_path || !upload.storage_path.startsWith(upload.developer_id + "/")) {
     return json({ error: "Private object path is not scoped to the upload owner" }, 409);
   }
 
