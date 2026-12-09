@@ -17,6 +17,10 @@ on:
         description: "Expected Android package ID from the reviewed submission (optional)"
         required: false
         type: string
+      expected_signer_sha256:
+        description: "Expected signing certificate SHA-256 from the previous trusted release (optional)"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -74,6 +78,7 @@ jobs:
           APK_PATH: verification/candidate.apk
           REPORT_PATH: verification/report.txt
           EXPECTED_PACKAGE_ID: ${{ inputs.expected_package_id }}
+          EXPECTED_SIGNER_SHA256: ${{ inputs.expected_signer_sha256 }}
         run: |
           export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
           bash scripts/verify-apk-release.sh
