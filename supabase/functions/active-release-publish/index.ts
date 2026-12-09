@@ -77,12 +77,11 @@ Deno.serve(async (req: Request) => {
     .from("active_app_upload_verification_runs")
     .select("id,result,package_id,sha256,signer_certificate_sha256,report,created_at")
     .eq("upload_id", upload.id)
-    .eq("result", "passed_checks")
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
   if (verificationError) return json({ error: "APK verification evidence is unavailable; release publication is blocked" }, 503);
-  if (!verification || !verification.sha256 ||
+  if (!verification || verification.result !== "passed_checks" || !verification.sha256 ||
       verification.sha256.toLowerCase() !== upload.sha256.toLowerCase() ||
       !verification.signer_certificate_sha256 ||
       verification.report?.archive_integrity !== true ||
