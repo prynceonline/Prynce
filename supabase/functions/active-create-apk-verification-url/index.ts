@@ -49,9 +49,6 @@ Deno.serve(async (req: Request) => {
   if (error) return json({ error: "Could not locate the private upload" }, 500);
   if (!upload) return json({ error: "Private upload not found" }, 404);
   if (upload.status !== "pending") return json({ error: "Only pending uploads can enter verification" }, 409);
-  if (!upload.storage_path || !upload.storage_path.startsWith(upload.id ? "" : "\u0000")) {
-    // The path must be scoped to the original developer's folder, checked below.
-  }
   const { data: pathRow, error: pathError } = await admin.from("active_app_uploads")
     .select("developer_id")
     .eq("id", uploadId)
