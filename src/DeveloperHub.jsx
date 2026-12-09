@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { X, UserRound, UploadCloud, ShieldCheck } from 'lucide-react';
 import ActiveAdminPanel from './ActiveAdminPanel.jsx';
+import { validateApkFile } from './lib/apk-file-validation.js';
 
 const supabase = createClient(
   'https://hgpiiwigenzggopznpwk.supabase.co',
@@ -122,26 +123,14 @@ export default function DeveloperHub({ onClose }) {
   const uploadApk = async (submission) => {
     const file = apkFiles[submission.id];
     if (!file || !session?.user) return;
-    if (!file.name.toLowerCase().endsWith('.apk')) {
-      setMessage('Please choose an Android APK file.');
-      return;
-    }
-    if (file.size <= 0 || file.size > 100 * 1024 * 1024) {
-      setMessage('APK files must be larger than 0 bytes and no bigger than 100 MB.');
-      return;
-    }
     setUploadingId(submission.id); setMessage('');
     const storagePath = `${session.user.id}/${submission.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.apk`;
     try {
-      // APK files are ZIP containers. This is only an early UX check; the server must
-      // still inspect the package, signature and malware status before any publication.
-      const header = new Uint8Array(await file.slice(0, 4).arrayBuffer());
-      const isZipContainer = header.length === 4 && header[0] === 0x50 && header[1] === 0x4b &&
-        ((header[2] === 0x03 && header[3] === 0x04) ||
-         (header[2] === 0x05 && header[3] === 0x06) ||
-         (header[2] === 0x07 && header[3] === 0x08));
-      if (!isZipContainer) {
-        setMessage('This file does not look like an APK package. Choose a valid Android APK.');
+      // Client validation improves feedback only; server-side package, signature and
+      // malware verification remain mandatory before public release.
+      const validationError = await validateApkFile(file);
+      if (validationError) {
+        setMessage(validationError);
         return;
       }
       const { error: storageError } = await supabase.storage.from('active-app-releases')
