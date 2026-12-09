@@ -6,7 +6,7 @@ import { sha256File } from '../src/lib/file-sha256.js';
 test('calculates a stable SHA-256 checksum for a file', async () => {
   const file = new Blob(['ACTIVE private APK checksum test']);
   const checksum = await sha256File(file, webcrypto);
-  assert.equal(checksum, ''); // replaced by expected digest during test generation
+  assert.equal(checksum, '5f97af3e28ee4a828c7cebd7c0a05b9abec982320c1f1d840037dc9c412d3478');
   assert.match(checksum, /^[a-f0-9]{64}$/);
 });
 
