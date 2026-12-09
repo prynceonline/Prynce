@@ -1,0 +1,4 @@
+project_id = "hgpiiwigenzggopznpwk"
+
+[functions.active-record-apk-verification]
+verify_jwt = false
