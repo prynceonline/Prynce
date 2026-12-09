@@ -10,27 +10,42 @@ export default function ActiveAdminPanel({ supabase, onClose }) {
 
   const load = async () => {
     setLoading(true);
-    const { data: result, error } = await supabase.functions.invoke('active-admin-review', { method: 'GET' });
-    if (error) setMessage(error.message || 'Could not load administrator data.');
-    else if (result) { setData(result); setMessage(''); }
-    setLoading(false);
+    setMessage('');
+    try {
+      const { data: result, error } = await supabase.functions.invoke('active-admin-review', { method: 'GET' });
+      if (error) throw error;
+      if (!result || !Array.isArray(result.submissions) || !Array.isArray(result.uploads) || !Array.isArray(result.audit)) {
+        throw new Error('Administrator service returned an unexpected response. Please retry.');
+      }
+      setData(result);
+    } catch (error) {
+      setMessage(error?.message || 'Could not load administrator data. Please retry.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => { load(); }, []);
 
   const review = async (submission, status) => {
     setBusyId(submission.id); setMessage('');
-    const { error } = await supabase.functions.invoke('active-admin-review', {
-      body: {
-        action: 'review_submission',
-        submission_id: submission.id,
-        status,
-        reviewer_notes: notes[submission.id] || ''
-      }
-    });
-    if (error) setMessage(error.message || 'Review action failed.');
-    else { setMessage('Review status saved and recorded in the audit trail.'); await load(); }
-    setBusyId(null);
+    try {
+      const { error } = await supabase.functions.invoke('active-admin-review', {
+        body: {
+          action: 'review_submission',
+          submission_id: submission.id,
+          status,
+          reviewer_notes: notes[submission.id] || ''
+        }
+      });
+      if (error) throw error;
+      setMessage('Review status saved and recorded in the audit trail.');
+      await load();
+    } catch (error) {
+      setMessage(error?.message || 'Review action failed. Please retry.');
+    } finally {
+      setBusyId(null);
+    }
   };
 
   const panel = { border:'1px solid #dcd7f2', borderRadius:14, padding:14, background:'#fbfaff', display:'grid', gap:12 };
@@ -40,7 +55,7 @@ export default function ActiveAdminPanel({ supabase, onClose }) {
     <header style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap'}}>
       <span style={{display:'flex',alignItems:'center',gap:8,fontWeight:800}}><ShieldCheck size={18}/> Administrator review</span>
       <span style={{display:'flex',gap:7}}>
-        <button type="button" onClick={load} style={{...button,background:'#eeeaff',color:'#30276f'}}><RefreshCw size={13}/> Refresh</button>
+        <button type="button" onClick={load} disabled={loading} aria-label="Refresh administrator queue" style={{...button,background:'#eeeaff',color:'#30276f',opacity:loading?.6:1,cursor:loading?'wait':'pointer'}}><RefreshCw size={13}/> {loading?'Refreshing…':'Refresh'}</button>
         <button type="button" onClick={onClose} style={{...button,background:'#fff',color:'#514b65',border:'1px solid #ddd'}}>Close</button>
       </span>
     </header>
@@ -72,6 +87,6 @@ export default function ActiveAdminPanel({ supabase, onClose }) {
         {data.audit.slice(0,8).map(entry=><p key={entry.id} style={{fontSize:11,color:'#777',margin:'6px 0'}}>{entry.action.replace('_',' ')} · {new Date(entry.created_at).toLocaleString()}</p>)}
       </div>
     </>}
-    {message&&<p role="status" style={{margin:0,padding:9,borderRadius:8,background:'#f1effb',color:'#332a72',fontSize:12}}>{message}</p>}
+    {message&&<p role="alert" aria-live="polite" style={{margin:0,padding:9,borderRadius:8,background:'#f1effb',color:'#332a72',fontSize:12}}>{message}</p>}
   </section>;
 }
