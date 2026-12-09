@@ -45,6 +45,7 @@ function AppStore(){
  const [catalogueLive,setCatalogueLive]=useState(false);
  const [developerHubOpen,setDeveloperHubOpen]=useState(false);
  const [installPrompt,setInstallPrompt]=useState(null);
+ const [appInstalled,setAppInstalled]=useState(false);
  const [installHelp,setInstallHelp]=useState(false);
  const [shareFeedback,setShareFeedback]=useState('');
  const [query,setQuery]=useState('');
@@ -57,7 +58,7 @@ function AppStore(){
  const [activeNav,setActiveNav]=useState('Home');
  const [saved,setSaved]=useState(()=>{try{return JSON.parse(localStorage.getItem('active-saved-apps')||'[]')}catch{return []}});
  useEffect(()=>{try{localStorage.setItem('active-saved-apps',JSON.stringify(saved))}catch{}},[saved]);
- useEffect(()=>{const capture=e=>{e.preventDefault();setInstallPrompt(e)};window.addEventListener('beforeinstallprompt',capture);return()=>window.removeEventListener('beforeinstallprompt',capture)},[]);
+ useEffect(()=>{const capture=e=>{e.preventDefault();setInstallPrompt(e)};const installed=()=>{setAppInstalled(true);setInstallPrompt(null)};window.addEventListener('beforeinstallprompt',capture);window.addEventListener('appinstalled',installed);return()=>{window.removeEventListener('beforeinstallprompt',capture);window.removeEventListener('appinstalled',installed)}},[]);
  const installApp=async()=>{if(!installPrompt){setInstallHelp(true);return}await installPrompt.prompt();setInstallPrompt(null)};
  const filtered=useMemo(()=>catalogueApps.filter(a=>(category==='For you'||category==='All apps'||a.category===category)&&(a.name+' '+a.category+' '+a.summary).toLowerCase().includes(query.toLowerCase())&&a.devices.includes(device)&& (activeNav!=='Saved'||saved.includes(a.id))),[catalogueApps,query,category,device,activeNav,saved]);
  useEffect(()=>{if(!selected)return;const onKeyDown=e=>{if(e.key==='Escape')setSelected(null)};window.addEventListener('keydown',onKeyDown);return()=>window.removeEventListener('keydown',onKeyDown)},[selected]);
@@ -100,6 +101,11 @@ function AppStore(){
    <section className="welcome">
     <div><span className="eyebrow">WELCOME TO ACTIVE</span><h1>Apps for everything.<br/><em>One place to discover.</em></h1><p>{isStoreApp?'Discover Prynce apps and useful digital experiences. Browse listings and visit publisher websites.':'Explore Prynce applications and useful digital experiences. Free to browse, open and download approved releases.'}</p><a href="#all-apps" className="explore-button">Explore apps <ChevronRight size={17}/></a></div>
     <div className="welcome-art"><div className="art-circle"></div><div className="art-card card-a"><span>📺</span><b>PRYNCE TV</b><small>Entertainment</small></div><div className="art-card card-b"><span>💎</span><b>STEP IN JEWELRIES</b><small>Shopping</small></div><div className="art-card card-c"><span>📰</span><b>NEWS 24</b><small>News</small></div><div className="art-spark">✦</div></div>
+   </section>
+   <section className="phone-install-promo" aria-labelledby="phone-install-title">
+    <div className="phone-install-icon"><Smartphone size={27}/><Download size={15}/></div>
+    <div className="phone-install-copy"><span className="eyebrow">TAKE ACTIVE WITH YOU</span><h2 id="phone-install-title">{appInstalled?'ACTIVE is on your phone':'Install ACTIVE on your phone'}</h2><p>{appInstalled?'You can open ACTIVE from your home screen.':'Add ACTIVE to your Android home screen for quick access. Free to install, with no APK download needed.'}</p><small><ShieldCheck size={13}/> Secure web-app installation · No unknown APK files</small></div>
+    <div className="phone-install-actions"><button className="phone-install-primary" onClick={installApp} disabled={appInstalled}>{appInstalled?'Installed ✓':<><Download size={16}/> Install ACTIVE</>}</button><button className="phone-install-secondary" onClick={()=>setInstallHelp(true)}>How to install</button></div>
    </section>
    <section className="featured-shelf" aria-labelledby="featured-heading">
     <div className="shelf-heading"><div><span className="eyebrow">THE PRYNCE ECOSYSTEM</span><h2 id="featured-heading">Featured experiences</h2><p>Explore the services and projects available across ACTIVE.</p></div><button className="shelf-link" onClick={()=>{setActiveNav('Apps');setCategory('All apps');document.getElementById('all-apps')?.scrollIntoView({behavior:'smooth'})}}>View all apps <ArrowUpRight size={15}/></button></div>
