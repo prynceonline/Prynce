@@ -1551,3 +1551,14 @@ footer > span, footer > small { color: #5f5f66; }
 .phone-install-primary:disabled{background:#28784e;cursor:default}
 .phone-install-secondary{border:1px solid #d9cbed;background:#fff;color:#5935a4}
 @media(max-width:640px){.phone-install-promo{margin:15px 16px 22px;padding:17px;gap:12px;align-items:flex-start;flex-wrap:wrap}.phone-install-icon{width:46px;height:46px;flex-basis:46px}.phone-install-copy{flex:1 1 calc(100% - 62px)}.phone-install-copy h2{font-size:16px}.phone-install-actions{width:100%;min-width:0;display:grid;grid-template-columns:1fr 1fr}.phone-install-primary,.phone-install-secondary{padding:0 10px;font-size:10px}}
+
+
+/* Persistent one-tap install entry point on small screens. */
+.mobile-install-fab{display:none}
+@media(max-width:760px){
+ .mobile-install-fab{position:fixed;z-index:18;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 18px;border:0;border-radius:999px;background:#5b35c8;color:#fff;box-shadow:0 8px 24px rgba(44,25,93,.28);font:750 12px 'DM Sans',sans-serif;cursor:pointer}
+ .mobile-install-fab:disabled{background:#28784e;cursor:default}
+ .mobile-install-fab svg{flex:0 0 auto}
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:380px){.mobile-install-fab{right:12px;min-height:46px;padding:0 15px;font-size:11px}}
