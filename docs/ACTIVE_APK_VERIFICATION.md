@@ -13,13 +13,14 @@ This is a quarantine-stage verification workflow. It does not approve, publish, 
 
 ## Run the verification
 
-1. In Supabase Storage, create a **short-lived signed download URL** for the private object in the `active-app-releases` bucket. Do not make the bucket public.
-2. In the GitHub repository settings, add or update the Actions repository secret named `ACTIVE_APK_SIGNED_URL` with that URL. Never paste the URL into workflow inputs, source code, issues, or logs.
-3. Open **Actions → ACTIVE private APK verification → Run workflow**.
-4. Optionally supply the expected package ID from the approved developer submission and the expected signer certificate SHA-256 from the previous trusted release. Either mismatch rejects the candidate.
-5. Inspect the job result and download the `active-apk-verification-report` artifact.
+1. Deploy the `active-create-apk-verification-url` and `active-record-apk-verification` Edge Functions and apply the verification evidence migration.
+2. Set the same high-entropy random `ACTIVE_VERIFICATION_WEBHOOK_SECRET` in Supabase Edge Function secrets and GitHub Actions repository secrets.
+3. Open **Actions → ACTIVE private APK verification → Run workflow** and enter the exact private upload row UUID.
+4. Optionally supply the expected package ID from the reviewed developer submission and the expected signer certificate SHA-256 from the previous trusted release. Either mismatch rejects the candidate.
+5. The URL broker looks up the upload row, confirms it is pending and that its storage path belongs to the developer, then generates a 10-minute signed URL for that exact private object. The workflow downloads it and checks the downloaded byte count against the database row.
+6. Inspect the job result and download the `active-apk-verification-report` artifact.
 
-The signed URL must remain valid long enough for the hosted runner to start and download the file. Remove or replace the repository secret after the run.
+No permanent signed URL is stored in GitHub secrets. The short-lived URL is masked in workflow logs and passed only between steps in the same job.
 
 ## Interpretation and limitations
 
@@ -40,6 +41,6 @@ Configure the same high-entropy random secret in both places:
 
 Also configure GitHub Actions secret `ACTIVE_APK_SIGNED_URL` with a short-lived signed URL for the private APK. Then run the workflow manually with the exact upload row UUID, expected package ID, and (for updates) previous trusted signer fingerprint.
 
-The evidence endpoint is protected by the shared webhook secret, validates the upload UUID and registered file size, and writes an append-only verification-run record. It does not change the upload's existing approval status, does not change developer submissions, and cannot publish a download. The Admin Review panel displays recorded evidence separately from approval status.
+The URL broker and evidence endpoint are protected by the shared webhook secret. The broker binds the private object to the upload UUID and developer folder. The evidence endpoint validates the upload UUID, registered file size, and registered checksum when present, then writes an append-only verification-run record. It does not change the upload's existing approval status, does not change developer submissions, and cannot publish a download. The Admin Review panel displays recorded evidence separately from approval status.
 
 **Important operational check:** the signed URL and upload UUID must refer to the same APK. The current manual workflow accepts them as separate operator-supplied values; confirm the private object path and upload row before starting a run. A future signed-URL broker should generate the URL from the upload UUID server-side to eliminate this operator-matching step.
