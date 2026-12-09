@@ -1,0 +1,49 @@
+name: ACTIVE safe transitive dependency refresh
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: active-minimatch-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/feature/active-catalogue-resilience'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/active-catalogue-resilience
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.14.0"
+          cache: npm
+      - name: Update only the compatible minimatch dependency
+        run: npm update minimatch --package-lock-only --ignore-scripts
+      - name: Install from updated lockfile
+        run: npm ci
+      - name: Confirm minimatch version and dependency tree
+        run: |
+          npm ls minimatch
+          node -e "const p=require('./package-lock.json').packages['node_modules/minimatch']; if (!p || !/^11\\.0\\.(1[0-9]|[1-9][0-9])$/.test(p.version)) process.exit(1); console.log('minimatch fixed release:', p.version)"
+      - name: Run unit tests and production build
+        run: |
+          npm run test:unit
+          npm run build
+      - name: Commit lockfile-only security update
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "No compatible minimatch lockfile update was required."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "fix(deps): refresh compatible minimatch patch"
+          git push origin HEAD:feature/active-catalogue-resilience
