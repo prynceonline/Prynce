@@ -1,0 +1,61 @@
+name: ACTIVE experimental Capacitor tar 8 compatibility
+
+on:
+  push:
+    branches:
+      - experiment/active-capacitor-tar8-compat
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/active-capacitor-tar8-compat.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout experiment branch
+        uses: actions/checkout@v4
+        with:
+          ref: experiment/active-capacitor-tar8-compat
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.14.0"
+          cache: npm
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Resolve patched CLI dependency
+        run: npm install --package-lock-only --ignore-scripts --no-audit
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Assert the vulnerable tar 7 line is absent
+        run: |
+          npm ls tar
+          node --input-type=module -e "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url); const p = require('tar/package.json'); if (!p.version.startsWith('8.')) throw new Error('Expected tar 8.x, got ' + p.version); console.log('Resolved tar:', p.version)"
+      - name: Run unit tests and production build
+        run: |
+          npm run test:unit
+          npm run build
+      - name: Exercise Capacitor Android template extraction and sync
+        run: |
+          npx cap add android
+          npx cap sync android
+          test -f android/gradlew
+          test -f android/app/src/main/AndroidManifest.xml
+      - name: Commit tested lockfile to experiment branch
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "Lockfile already matches the experiment."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "test(deps): lock patched tar 8 for Capacitor CLI"
+          git push origin HEAD:experiment/active-capacitor-tar8-compat
