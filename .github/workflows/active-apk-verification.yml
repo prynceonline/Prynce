@@ -125,7 +125,12 @@ jobs:
             grep -q '^CLAMAV_SCAN=clean_at_scan_time$' "$REPORT_PATH" && clamav=true || true
           fi
           if [[ ! "$file_size_bytes" =~ ^[0-9]+$ ]] || (( file_size_bytes < 1 )); then
-            echo "No complete APK report exists; evidence will not be recorded without a valid file size."
+            if [[ -f verification/candidate.apk ]]; then
+              file_size_bytes=$(stat -c '%s' verification/candidate.apk)
+            fi
+          fi
+          if [[ ! "$file_size_bytes" =~ ^[0-9]+$ ]] || (( file_size_bytes < 1 || file_size_bytes > 104857600 )); then
+            echo "No valid downloaded APK size is available; evidence cannot be attached to the upload."
             exit 1
           fi
           jq -n \
