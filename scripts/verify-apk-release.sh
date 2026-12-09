@@ -14,25 +14,25 @@ size=$(stat -c '%s' "$APK_PATH")
 (( size > 0 && size <= 104857600 )) || fail "APK must be between 1 byte and 100 MiB"
 
 unzip -tqq "$APK_PATH" || fail "APK archive integrity check failed"
-apksigner verify --verbose --print-certs "$APK_PATH" > "$report_dir/"$report_dir/signer-verification.txt"" 2>&1 || fail "Android APK signature verification failed"
-aapt dump badging "$APK_PATH" > "$report_dir/"$report_dir/apk-badging.txt"" 2>&1 || fail "Android package metadata could not be read"
+apksigner verify --verbose --print-certs "$APK_PATH" > "$report_dir/signer-verification.txt" 2>&1 || fail "Android APK signature verification failed"
+aapt dump badging "$APK_PATH" > "$report_dir/apk-badging.txt" 2>&1 || fail "Android package metadata could not be read"
 
-package_id=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" apk-badging.txt | head -n 1)
-version_code=$(sed -n "s/^package:.* versionCode='\([^']*\)'.*/\1/p" apk-badging.txt | head -n 1)
-version_name=$(sed -n "s/^package:.* versionName='\([^']*\)'.*/\1/p" apk-badging.txt | head -n 1)
+package_id=$(sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p" "$report_dir/apk-badging.txt" | head -n 1)
+version_code=$(sed -n "s/^package:.* versionCode='\\([^']*\\)'.*/\\1/p" "$report_dir/apk-badging.txt" | head -n 1)
+version_name=$(sed -n "s/^package:.* versionName='\\([^']*\\)'.*/\\1/p" "$report_dir/apk-badging.txt" | head -n 1)
 [[ -n "$package_id" ]] || fail "Android package ID is missing"
 if [[ -n "$EXPECTED_PACKAGE_ID" && "$package_id" != "$EXPECTED_PACKAGE_ID" ]]; then
   fail "Package ID does not match the developer submission"
 fi
 
-clamscan --no-summary --infected "$APK_PATH" > "$report_dir/"$report_dir/clamav-scan.txt"" 2>&1 || {
+clamscan --no-summary --infected "$APK_PATH" > "$report_dir/clamav-scan.txt" 2>&1 || {
   scan_status=$?
   if (( scan_status == 1 )); then fail "ClamAV detected a malware signature"; fi
   fail "ClamAV scan could not complete"
 }
 
 sha256=$(sha256sum "$APK_PATH" | awk '{print $1}')
-signer_sha256=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' signer-verification.txt | head -n 1)
+signer_sha256=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$report_dir/signer-verification.txt" | head -n 1)
 [[ -n "$signer_sha256" ]] || fail "APK signer certificate fingerprint is unavailable"
 if [[ -n "${EXPECTED_SIGNER_SHA256:-}" ]]; then
   actual_signer=$(printf '%s' "$signer_sha256" | tr -d ':' | tr '[:upper:]' '[:lower:]')
@@ -52,5 +52,5 @@ fi
   printf 'ARCHIVE_INTEGRITY=passed\n'
   printf 'ANDROID_SIGNATURE=cryptographically_valid\n'
   printf 'CLAMAV_SCAN=clean_at_scan_time\n'
-  printf 'NOTE=This report is not a complete security audit or distribution approval.\n'
+  printf 'NOTE=Automated checks only; not a security guarantee or release approval.\n'
 } | tee "$REPORT_PATH"
