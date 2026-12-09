@@ -44,3 +44,12 @@ Also configure GitHub Actions secret `ACTIVE_APK_SIGNED_URL` with a short-lived 
 The URL broker and evidence endpoint are protected by the shared webhook secret. The broker binds the private object to the upload UUID and developer folder. The evidence endpoint validates the upload UUID, registered file size, and registered checksum when present, then writes an append-only verification-run record. It does not change the upload's existing approval status, does not change developer submissions, and cannot publish a download. The Admin Review panel displays recorded evidence separately from approval status.
 
 **Important operational check:** the signed URL and upload UUID must refer to the same APK. The current manual workflow accepts them as separate operator-supplied values; confirm the private object path and upload row before starting a run. A future signed-URL broker should generate the URL from the upload UUID server-side to eliminate this operator-matching step.
+
+
+## Release publication gate
+
+The repository now tracks `supabase/functions/active-release-publish/index.ts`. The publisher requires the **latest** verification attempt for the exact upload to be `passed_checks`, with archive integrity, Android signature verification, ClamAV result, signer fingerprint, and a SHA-256 that matches both the developer upload record and the bytes re-downloaded by the publisher. If the approved submission contains a package ID, the APK package ID must match it. A later failed verification attempt overrides an earlier passing attempt.
+
+The manual workflow now requires an independently confirmed signer certificate SHA-256. Obtain that fingerprint from the app developer or a previously trusted release through a separate trusted channel before running the scan. Do not treat a certificate fingerprint merely extracted from an untrusted APK as proof of developer identity.
+
+The migration that creates `active_app_upload_verification_runs` must be applied before deploying the URL broker, evidence recorder, or gated publisher. Deploy the Edge Functions and configure the shared webhook secret only after the schema is present. Existing uploads without a registered checksum must be re-uploaded through the updated Developer Hub before entering the new verification flow.
