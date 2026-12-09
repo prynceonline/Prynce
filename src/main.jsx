@@ -46,6 +46,8 @@ function AppStore(){
  const [developerHubOpen,setDeveloperHubOpen]=useState(false);
  const [installPrompt,setInstallPrompt]=useState(null);
  const [appInstalled,setAppInstalled]=useState(()=>window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true);
+ const [updateAvailable,setUpdateAvailable]=useState(false);
+ const applyAppUpdate=()=>navigator.serviceWorker?.getRegistration().then(registration=>registration?.waiting?.postMessage({type:'SKIP_WAITING'}));
  const [installHelp,setInstallHelp]=useState(false);
  const [shareFeedback,setShareFeedback]=useState('');
  const [query,setQuery]=useState('');
@@ -59,6 +61,7 @@ function AppStore(){
  const [saved,setSaved]=useState(()=>{try{return JSON.parse(localStorage.getItem('active-saved-apps')||'[]')}catch{return []}});
  useEffect(()=>{try{localStorage.setItem('active-saved-apps',JSON.stringify(saved))}catch{}},[saved]);
  useEffect(()=>{const capture=e=>{e.preventDefault();setInstallPrompt(e)};const installed=()=>{setAppInstalled(true);setInstallPrompt(null)};window.addEventListener('beforeinstallprompt',capture);window.addEventListener('appinstalled',installed);return()=>{window.removeEventListener('beforeinstallprompt',capture);window.removeEventListener('appinstalled',installed)}},[]);
+ useEffect(()=>{if(!('serviceWorker' in navigator)||!import.meta.env.PROD)return;let active=true;let refreshing=false;const onControllerChange=()=>{if(!refreshing){refreshing=true;window.location.reload()}};navigator.serviceWorker.addEventListener('controllerchange',onControllerChange);const register=async()=>{try{const registration=await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);if(!active)return;const check=()=>{if(registration.waiting&&navigator.serviceWorker.controller)setUpdateAvailable(true)};check();registration.addEventListener('updatefound',()=>{const worker=registration.installing;if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)setUpdateAvailable(true)})});await registration.update();check()}catch{}};if(document.readyState==='complete')register();else window.addEventListener('load',register,{once:true});return()=>{active=false;window.removeEventListener('load',register);navigator.serviceWorker.removeEventListener('controllerchange',onControllerChange)}},[]);
  const installApp=async()=>{if(!installPrompt){setInstallHelp(true);return}await installPrompt.prompt();setInstallPrompt(null)};
  const filtered=useMemo(()=>catalogueApps.filter(a=>(category==='For you'||category==='All apps'||a.category===category)&&(a.name+' '+a.category+' '+a.summary).toLowerCase().includes(query.toLowerCase())&&a.devices.includes(device)&& (activeNav!=='Saved'||saved.includes(a.id))),[catalogueApps,query,category,device,activeNav,saved]);
  useEffect(()=>{if(!selected)return;const onKeyDown=e=>{if(e.key==='Escape')setSelected(null)};window.addEventListener('keydown',onKeyDown);return()=>window.removeEventListener('keydown',onKeyDown)},[selected]);
@@ -91,6 +94,7 @@ function AppStore(){
    <button className="mobile-menu" onClick={()=>setMenuOpen(!menuOpen)} aria-label="Menu" aria-expanded={menuOpen}><Menu/></button>
    {menuOpen&&<div className="device-menu main-menu"><button onClick={()=>{setActiveNav('Apps');setCategory('All apps');setMenuOpen(false)}}><Grid3X3 size={17}/> Browse all apps</button><button onClick={()=>{setActiveNav('Saved');setCategory('All apps');setMenuOpen(false)}}><UserRound size={17}/> Saved apps</button><button onClick={()=>{setDeveloperHubOpen(true);setMenuOpen(false)}}>Developer Hub</button><a href="#about" onClick={()=>setMenuOpen(false)}>About ACTIVE</a></div>}
   </header>
+  {updateAvailable&&<section className="active-update-banner" role="status" aria-live="polite"><span><b>A newer ACTIVE update is ready.</b><small>Refresh ACTIVE to use the latest version and improvements.</small></span><button onClick={applyAppUpdate}>Update ACTIVE <ArrowUpRight size={15}/></button></section>}
   <div className="device-row">
    <div className="device-picker-wrap"><button className="device-picker" onClick={()=>setDeviceOpen(!deviceOpen)}><span className="check">✓</span>{device}<ChevronDown size={16}/></button>
    {deviceOpen&&<div className="device-menu">{deviceOptions.map(d=><button key={d.label} onClick={()=>{setDevice(d.label);setDeviceOpen(false)}}><d.icon size={17}/>{d.label}{device===d.label&&<span className="selected-check">✓</span>}</button>)}</div>}</div>
@@ -141,8 +145,3 @@ function AppStore(){
 }
 createRoot(document.getElementById('root')).render(<AppStore/>);
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});
-  });
-}
