@@ -55,7 +55,7 @@ export default function ActiveAdminPanel({ supabase, onClose }) {
     <header style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap'}}>
       <span style={{display:'flex',alignItems:'center',gap:8,fontWeight:800}}><ShieldCheck size={18}/> Administrator review</span>
       <span style={{display:'flex',gap:7}}>
-        <button type="button" onClick={load} disabled={loading} aria-label="Refresh administrator queue" style={{...button,background:'#eeeaff',color:'#30276f',opacity:loading?.6:1,cursor:loading?'wait':'pointer'}}><RefreshCw size={13}/> {loading?'Refreshing…':'Refresh'}</button>
+        <button type="button" onClick={load} disabled={loading} aria-label="Refresh administrator queue" style={{...button,background:'#eeeaff',color:'#30276f',opacity:loading ? 0.6 : 1,cursor:loading ? 'wait' : 'pointer'}}><RefreshCw size={13}/> {loading?'Refreshing…':'Refresh'}</button>
         <button type="button" onClick={onClose} style={{...button,background:'#fff',color:'#514b65',border:'1px solid #ddd'}}>Close</button>
       </span>
     </header>
