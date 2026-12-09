@@ -15,6 +15,7 @@ on:
       - "scripts/verify-apk-release.sh"
       - ".github/workflows/active-apk-verification.yml"
       - "supabase/functions/active-record-apk-verification/**"
+      - "supabase/functions/active-create-apk-verification-url/**"
       - "supabase/config.toml"
   workflow_dispatch:
     inputs:
