@@ -127,12 +127,23 @@ export default function DeveloperHub({ onClose }) {
       return;
     }
     if (file.size <= 0 || file.size > 100 * 1024 * 1024) {
-      setMessage('APK files must be smaller than 100 MB.');
+      setMessage('APK files must be larger than 0 bytes and no bigger than 100 MB.');
       return;
     }
     setUploadingId(submission.id); setMessage('');
     const storagePath = `${session.user.id}/${submission.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.apk`;
     try {
+      // APK files are ZIP containers. This is only an early UX check; the server must
+      // still inspect the package, signature and malware status before any publication.
+      const header = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+      const isZipContainer = header.length === 4 && header[0] === 0x50 && header[1] === 0x4b &&
+        ((header[2] === 0x03 && header[3] === 0x04) ||
+         (header[2] === 0x05 && header[3] === 0x06) ||
+         (header[2] === 0x07 && header[3] === 0x08));
+      if (!isZipContainer) {
+        setMessage('This file does not look like an APK package. Choose a valid Android APK.');
+        return;
+      }
       const { error: storageError } = await supabase.storage.from('active-app-releases')
         .upload(storagePath, file, { contentType: 'application/vnd.android.package-archive', upsert: false });
       if (storageError) throw storageError;
@@ -145,7 +156,8 @@ export default function DeveloperHub({ onClose }) {
         mime_type: 'application/vnd.android.package-archive'
       }).select('id,submission_id,original_file_name,file_size_bytes,status,created_at,sha256').single();
       if (recordError) {
-        await supabase.storage.from('active-app-releases').remove([storagePath]);
+        const { error: cleanupError } = await supabase.storage.from('active-app-releases').remove([storagePath]);
+        if (cleanupError) throw new Error(`Upload record failed: ${recordError.message}. Private storage cleanup also failed: ${cleanupError.message}. Contact ACTIVE support before retrying.`);
         throw recordError;
       }
       setUploads(current => [uploadRow, ...current]);
