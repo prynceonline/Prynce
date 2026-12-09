@@ -1,6 +1,16 @@
 name: ACTIVE private APK verification
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/verify-apk-release.sh"
+      - ".github/workflows/active-apk-verification.yml"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/verify-apk-release.sh"
+      - ".github/workflows/active-apk-verification.yml"
   workflow_dispatch:
     inputs:
       expected_package_id:
@@ -16,7 +26,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check verification script syntax and style
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes shellcheck
+          bash -n scripts/verify-apk-release.sh
+          shellcheck --severity=warning scripts/verify-apk-release.sh
+
   verify:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
