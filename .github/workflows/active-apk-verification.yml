@@ -1,0 +1,82 @@
+name: ACTIVE private APK verification
+
+on:
+  workflow_dispatch:
+    inputs:
+      signed_apk_url:
+        description: "Short-lived HTTPS download URL for the private quarantined APK"
+        required: true
+        type: string
+      expected_package_id:
+        description: "Expected Android package ID from the reviewed submission (optional)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: active-apk-verification
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout verification scripts
+        uses: actions/checkout@v4
+
+      - name: Validate and download private APK
+        env:
+          SIGNED_APK_URL: ${{ inputs.signed_apk_url }}
+        run: |
+          set -euo pipefail
+          [[ "$SIGNED_APK_URL" == https://* ]] || { echo "Only HTTPS download URLs are accepted."; exit 1; }
+          mkdir -p verification
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+            --max-time 120 --max-filesize 104857600 "$SIGNED_APK_URL" \
+            --output verification/candidate.apk
+          test -s verification/candidate.apk
+
+      - name: Install Android SDK build tools
+        uses: android-actions/setup-android@v3
+      - name: Install APK inspection tools
+        run: sdkmanager "build-tools;35.0.0"
+
+      - name: Install and update ClamAV signatures
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes clamav clamav-freshclam unzip
+          sudo freshclam
+
+      - name: Verify APK archive, signature, metadata and malware scan
+        env:
+          APK_PATH: verification/candidate.apk
+          REPORT_PATH: verification/report.txt
+          EXPECTED_PACKAGE_ID: ${{ inputs.expected_package_id }}
+        run: |
+          export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
+          bash scripts/verify-apk-release.sh
+
+      - name: Publish verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: active-apk-verification-report
+          path: |
+            verification/report.txt
+            verification/signer-verification.txt
+            verification/apk-badging.txt
+            verification/clamav-scan.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Add verification summary
+        if: always()
+        run: |
+          if [[ -f verification/report.txt ]]; then
+            cat verification/report.txt >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Verification did not produce a report. Review preceding step failures." >> "$GITHUB_STEP_SUMMARY"
+          fi
