@@ -13,6 +13,10 @@ on:
       - ".github/workflows/active-apk-verification.yml"
   workflow_dispatch:
     inputs:
+      upload_id:
+        description: "UUID of the private ACTIVE upload row to attach this evidence to"
+        required: true
+        type: string
       expected_package_id:
         description: "Expected Android package ID from the reviewed submission (optional)"
         required: false
@@ -82,6 +86,132 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
           bash scripts/verify-apk-release.sh
+
+      - name: Record verification evidence in Supabase
+        if: always()
+        env:
+          UPLOAD_ID: ${{ inputs.upload_id }}
+          WEBHOOK_SECRET: ${{ secrets.ACTIVE_VERIFICATION_WEBHOOK_SECRET }}
+          REPORT_PATH: verification/report.txt
+          SUPABASE_URL: https://hgpiiwigenzggopznpwk.supabase.co
+        run: |
+          set -euo pipefail
+          [[ -n "$WEBHOOK_SECRET" ]] || { echo "Set ACTIVE_VERIFICATION_WEBHOOK_SECRET in GitHub Actions and Supabase Edge Function secrets."; exit 1; }
+          [[ "$UPLOAD_ID" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "A valid upload UUID is required."; exit 1; }
+          result=failed_checks
+          package_id=""
+          version_code=""
+          version_name=""
+          file_size_bytes=0
+          sha256=""
+          signer_sha256=""
+          archive=false
+          signature=false
+          clamav=false
+          if [[ -f "$REPORT_PATH" ]]; then
+            grep -q '^RESULT=PASSED_PRELIMINARY        uses: actions/upload-artifact@v4
+        with:
+          name: active-apk-verification-report
+          path: |
+            verification/report.txt
+            verification/signer-verification.txt
+            verification/apk-badging.txt
+            verification/clamav-scan.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Add verification summary
+        if: always()
+        run: |
+          if [[ -f verification/report.txt ]]; then
+            cat verification/report.txt >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Verification did not produce a report. Review preceding step failures." >> "$GITHUB_STEP_SUMMARY"
+          fi
+ "$REPORT_PATH" && result=passed_checks || true
+            package_id=$(sed -n 's/^PACKAGE_ID=//p' "$REPORT_PATH" | head -n1)
+            version_code=$(sed -n 's/^VERSION_CODE=//p' "$REPORT_PATH" | head -n1)
+            version_name=$(sed -n 's/^VERSION_NAME=//p' "$REPORT_PATH" | head -n1)
+            file_size_bytes=$(sed -n 's/^FILE_SIZE_BYTES=//p' "$REPORT_PATH" | head -n1)
+            sha256=$(sed -n 's/^SHA256=//p' "$REPORT_PATH" | head -n1)
+            signer_sha256=$(sed -n 's/^SIGNER_CERTIFICATE_SHA256=//p' "$REPORT_PATH" | head -n1)
+            grep -q '^ARCHIVE_INTEGRITY=passed        uses: actions/upload-artifact@v4
+        with:
+          name: active-apk-verification-report
+          path: |
+            verification/report.txt
+            verification/signer-verification.txt
+            verification/apk-badging.txt
+            verification/clamav-scan.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Add verification summary
+        if: always()
+        run: |
+          if [[ -f verification/report.txt ]]; then
+            cat verification/report.txt >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Verification did not produce a report. Review preceding step failures." >> "$GITHUB_STEP_SUMMARY"
+          fi
+ "$REPORT_PATH" && archive=true || true
+            grep -q '^ANDROID_SIGNATURE=cryptographically_valid        uses: actions/upload-artifact@v4
+        with:
+          name: active-apk-verification-report
+          path: |
+            verification/report.txt
+            verification/signer-verification.txt
+            verification/apk-badging.txt
+            verification/clamav-scan.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Add verification summary
+        if: always()
+        run: |
+          if [[ -f verification/report.txt ]]; then
+            cat verification/report.txt >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Verification did not produce a report. Review preceding step failures." >> "$GITHUB_STEP_SUMMARY"
+          fi
+ "$REPORT_PATH" && signature=true || true
+            grep -q '^CLAMAV_SCAN=clean_at_scan_time        uses: actions/upload-artifact@v4
+        with:
+          name: active-apk-verification-report
+          path: |
+            verification/report.txt
+            verification/signer-verification.txt
+            verification/apk-badging.txt
+            verification/clamav-scan.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Add verification summary
+        if: always()
+        run: |
+          if [[ -f verification/report.txt ]]; then
+            cat verification/report.txt >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Verification did not produce a report. Review preceding step failures." >> "$GITHUB_STEP_SUMMARY"
+          fi
+ "$REPORT_PATH" && clamav=true || true
+          fi
+          if [[ ! "$file_size_bytes" =~ ^[0-9]+$ ]] || (( file_size_bytes < 1 )); then
+            echo "No complete APK report exists; evidence will not be recorded without a valid file size."
+            exit 1
+          fi
+          jq -n \
+            --arg upload_id "$UPLOAD_ID" --arg result "$result" \
+            --arg package_id "$package_id" --arg version_code "$version_code" \
+            --arg version_name "$version_name" --arg sha256 "$sha256" \
+            --arg signer "$signer_sha256" --argjson size "$file_size_bytes" \
+            --argjson archive "$archive" --argjson signature "$signature" --argjson clamav "$clamav" \
+            '{upload_id:$upload_id,result:$result,package_id:$package_id,version_code:$version_code,version_name:$version_name,file_size_bytes:$size,sha256:$sha256,signer_certificate_sha256:$signer,archive_integrity:$archive,android_signature:$signature,clamav_scan:$clamav}' > verification/evidence.json
+          curl --fail --silent --show-error --request POST \
+            --header "Content-Type: application/json" \
+            --header "x-active-verification-secret: $WEBHOOK_SECRET" \
+            --data-binary @verification/evidence.json \
+            "$SUPABASE_URL/functions/v1/active-record-apk-verification"
 
       - name: Publish verification report
         if: always()
