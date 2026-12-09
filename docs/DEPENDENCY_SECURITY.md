@@ -9,13 +9,13 @@ The OSV-Scanner run on the earlier pull-request snapshot reported 23 advisories 
 - `minimatch 11.0.9`: one low-severity advisory, fixed in 11.0.10.
 - `tar 7.5.24`: 22 advisories, with fixes in the 8.0.x line (one requires 8.0.2).
 
-The current development-branch lockfile has `minimatch 11.0.12`, which is beyond the reported fixed version. This is a source-level remediation candidate, not a verified clean scan: rerun OSV-Scanner on the current branch before closing the finding.
+The current development-branch lockfile has `minimatch 11.0.12`. A fresh OSV scan of the current pull-request snapshot no longer reports minimatch; that finding is cleared for this lockfile snapshot.
 
 ## Remaining tar dependency
 
-The current lockfile resolves `tar 7.5.24` through `@capacitor/cli 8.6.2`, whose published 8.6.3 package metadata still declares `tar: ^7.5.3`. The tar 8.x major changes its API, so forcing it through npm overrides would bypass the upstream compatibility range and risks breaking Capacitor template extraction and packaging.
+The current lockfile resolves `tar 7.5.24` through `@capacitor/cli 8.6.2`. The fresh OSV scan reports 22 known vulnerabilities (21 high, one medium) in this single package. Capacitor's published 8.6.3 package metadata still declares `tar: ^7.5.3`. The tar 8.x major changes its API, so forcing it through npm overrides would bypass the upstream compatibility range and risks breaking Capacitor template extraction and packaging.
 
-The Capacitor upstream main-branch CLI manifest has moved to `tar: ^8.0.2` and requires Node.js 24 or newer. However, an unreleased/default-branch manifest is not sufficient proof that a tagged, published Capacitor release has adopted that dependency. Do not pin to an untagged source snapshot or silently override the dependency.
+The current Capacitor upstream main-branch CLI manifest has moved to `tar: ^8.0.2` and requires Node.js 24 or newer. The versioned 8.6.3 package manifest still uses tar 7.x, and the 9.1.1 tag's manifest inspected during this review also still declares tar 7.x. Therefore, do not assume the newer main-branch manifest is available in a tagged, published release; do not pin to an untagged source snapshot or silently override the dependency.
 
 ## Safe remediation path
 
