@@ -85,6 +85,9 @@ jobs:
             "$SUPABASE_URL/functions/v1/active-create-apk-verification-url" > signed-url-response.json
           signed_url=$(jq -er '.signed_url' signed-url-response.json)
           expected_size=$(jq -er '.file_size_bytes' signed-url-response.json)
+          expected_sha256=$(jq -er '.sha256' signed-url-response.json)
+          [[ "$expected_sha256" =~ ^[a-fA-F0-9]{64}$ ]] || { echo "Broker did not return a valid registered SHA-256 checksum."; exit 1; }
+          echo "expected_sha256=$expected_sha256" >> "$GITHUB_OUTPUT"
           [[ "$signed_url" == https://* ]] || { echo "Broker did not return an HTTPS URL."; exit 1; }
           echo "::add-mask::$signed_url"
           echo "url=$signed_url" >> "$GITHUB_OUTPUT"
@@ -94,6 +97,7 @@ jobs:
         env:
           SIGNED_APK_URL: ${{ steps.signed_url.outputs.url }}
           EXPECTED_FILE_SIZE: ${{ steps.signed_url.outputs.expected_size }}
+          EXPECTED_SHA256: ${{ steps.signed_url.outputs.expected_sha256 }}
         run: |
           set -euo pipefail
           mkdir -p verification
@@ -103,6 +107,8 @@ jobs:
           test -s verification/candidate.apk
           actual_size=$(stat -c '%s' verification/candidate.apk)
           [[ "$actual_size" == "$EXPECTED_FILE_SIZE" ]] || { echo "Downloaded APK size does not match its registered upload."; exit 1; }
+          actual_sha256=$(sha256sum verification/candidate.apk | awk '{print $1}')
+          [[ "${actual_sha256,,}" == "${EXPECTED_SHA256,,}" ]] || { echo "Downloaded APK checksum does not match the developer-registered upload."; exit 1; }
 
       - name: Install Android SDK build tools
         uses: android-actions/setup-android@v3
