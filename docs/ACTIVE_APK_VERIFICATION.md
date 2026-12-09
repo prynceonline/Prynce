@@ -16,7 +16,7 @@ This is a quarantine-stage verification workflow. It does not approve, publish, 
 1. In Supabase Storage, create a **short-lived signed download URL** for the private object in the `active-app-releases` bucket. Do not make the bucket public.
 2. In the GitHub repository settings, add or update the Actions repository secret named `ACTIVE_APK_SIGNED_URL` with that URL. Never paste the URL into workflow inputs, source code, issues, or logs.
 3. Open **Actions → ACTIVE private APK verification → Run workflow**.
-4. Optionally supply the expected package ID from the approved developer submission. A mismatch rejects the candidate.
+4. Optionally supply the expected package ID from the approved developer submission and the expected signer certificate SHA-256 from the previous trusted release. Either mismatch rejects the candidate.
 5. Inspect the job result and download the `active-apk-verification-report` artifact.
 
 The signed URL must remain valid long enough for the hosted runner to start and download the file. Remove or replace the repository secret after the run.
@@ -25,6 +25,6 @@ The signed URL must remain valid long enough for the hosted runner to start and 
 
 A passing result means the archive is readable, Android signature verification succeeds, package metadata is readable, the expected package ID (if supplied) matches, and ClamAV reports no detection using its current signatures. The report includes SHA-256 and the signer certificate fingerprint for later comparison.
 
-This is **not** a guarantee that an app is safe. ClamAV can miss malware; APK static analysis, permission review, dependency review, dynamic sandbox testing, and human approval are still required. Compare signer fingerprints across updates to enforce signing-key continuity.
+This is **not** a guarantee that an app is safe. ClamAV can miss malware; APK static analysis, permission review, dependency review, dynamic sandbox testing, and human approval are still required. Supply the previous trusted signer fingerprint on updates to enforce signing-key continuity; if omitted, the workflow records the fingerprint but cannot compare it to an earlier release.
 
 The workflow intentionally does not update Supabase rows or make a release public. Publication remains a separate, authenticated server-side action after verification and review.
