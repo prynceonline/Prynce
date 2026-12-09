@@ -1536,3 +1536,18 @@ footer > span, footer > small { color: #5f5f66; }
 
 /* WCAG 2.2 AA contrast correction for all catalogue eyebrow and compact navigation labels. */
 .eyebrow, .result-count, .bottom-nav button span { color: #55555b !important; }
+
+/* Prominent phone installation panel: PWA install first, no unverified APK links. */
+.phone-install-promo{margin:18px max(5vw,25px) 28px;padding:22px 26px;border:1px solid #e8e0f7;border-radius:16px;background:linear-gradient(105deg,#fbf9ff,#f2edff 58%,#f5f9ff);display:flex;align-items:center;gap:18px}
+.phone-install-icon{width:54px;height:54px;flex:0 0 54px;border-radius:15px;background:#5b35c8;color:#fff;display:grid;place-items:center;position:relative}
+.phone-install-icon svg:last-child{position:absolute;right:5px;bottom:5px;background:#f4b72d;color:#24184b;border-radius:50%;padding:2px}
+.phone-install-copy{flex:1;min-width:0}
+.phone-install-copy h2{font:800 19px/1.25 Manrope;color:#261a3d;margin:5px 0}
+.phone-install-copy p{font-size:12px;line-height:1.55;color:#726a7f;margin:0 0 7px}
+.phone-install-copy small{display:flex;align-items:center;gap:5px;color:#43805d;font-size:10px;font-weight:600}
+.phone-install-actions{display:flex;flex-direction:column;gap:8px;min-width:154px}
+.phone-install-primary,.phone-install-secondary{min-height:40px;border-radius:22px;padding:0 17px;display:flex;align-items:center;justify-content:center;gap:7px;font:700 11px 'DM Sans';cursor:pointer}
+.phone-install-primary{border:0;background:#6332c5;color:#fff}
+.phone-install-primary:disabled{background:#28784e;cursor:default}
+.phone-install-secondary{border:1px solid #d9cbed;background:#fff;color:#5935a4}
+@media(max-width:640px){.phone-install-promo{margin:15px 16px 22px;padding:17px;gap:12px;align-items:flex-start;flex-wrap:wrap}.phone-install-icon{width:46px;height:46px;flex-basis:46px}.phone-install-copy{flex:1 1 calc(100% - 62px)}.phone-install-copy h2{font-size:16px}.phone-install-actions{width:100%;min-width:0;display:grid;grid-template-columns:1fr 1fr}.phone-install-primary,.phone-install-secondary{padding:0 10px;font-size:10px}}
