@@ -133,6 +133,8 @@ export default function DeveloperHub({ onClose }) {
         setMessage(validationError);
         return;
       }
+      const fileDigest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+      const fileSha256 = Array.from(new Uint8Array(fileDigest), byte => byte.toString(16).padStart(2, '0')).join('');
       const { error: storageError } = await supabase.storage.from('active-app-releases')
         .upload(storagePath, file, { contentType: 'application/vnd.android.package-archive', upsert: false });
       if (storageError) throw storageError;
@@ -142,7 +144,8 @@ export default function DeveloperHub({ onClose }) {
         storage_path: storagePath,
         original_file_name: file.name.slice(0, 255),
         file_size_bytes: file.size,
-        mime_type: 'application/vnd.android.package-archive'
+        mime_type: 'application/vnd.android.package-archive',
+        sha256: fileSha256
       }).select('id,submission_id,original_file_name,file_size_bytes,status,created_at,sha256').single();
       if (recordError) {
         const { error: cleanupError } = await supabase.storage.from('active-app-releases').remove([storagePath]);
