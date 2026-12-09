@@ -15,7 +15,7 @@ The current development-branch lockfile has `minimatch 11.0.12`. A fresh OSV sca
 
 The current lockfile resolves `tar 7.5.24` through `@capacitor/cli 8.6.2`. The fresh OSV scan reports 22 known vulnerabilities (21 high, one medium) in this single package. Capacitor's published 8.6.3 package metadata still declares `tar: ^7.5.3`. The tar 8.x major changes its API, so forcing it through npm overrides would bypass the upstream compatibility range and risks breaking Capacitor template extraction and packaging.
 
-The current Capacitor upstream main-branch CLI manifest has moved to `tar: ^8.0.2` and requires Node.js 24 or newer. The versioned 8.6.3 package manifest still uses tar 7.x, and the 9.1.1 tag's manifest inspected during this review also still declares tar 7.x. Therefore, do not assume the newer main-branch manifest is available in a tagged, published release; do not pin to an untagged source snapshot or silently override the dependency.
+Capacitor upstream issue [#8762](https://github.com/ionic-team/capacitor/issues/8762) independently reports the same tar 7.x dependency problem, including on the 9.1.1 CLI line. The current Capacitor upstream main-branch CLI manifest has moved to `tar: ^8.0.2` and requires Node.js 24 or newer. The versioned 8.6.3 package manifest still uses tar 7.x, and the 9.1.1 tag's manifest inspected during this review also still declares tar 7.x. Therefore, do not assume the newer main-branch manifest is available in a tagged, published release; do not pin to an untagged source snapshot or silently override the dependency.
 
 ## Safe remediation path
 
