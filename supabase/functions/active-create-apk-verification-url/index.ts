@@ -43,12 +43,15 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
 
   const { data: upload, error } = await admin.from("active_app_uploads")
-    .select("id,developer_id,storage_path,file_size_bytes,status")
+    .select("id,developer_id,storage_path,file_size_bytes,sha256,status")
     .eq("id", uploadId)
     .maybeSingle();
   if (error) return json({ error: "Could not locate the private upload" }, 500);
   if (!upload) return json({ error: "Private upload not found" }, 404);
   if (upload.status !== "pending") return json({ error: "Only pending uploads can enter verification" }, 409);
+  if (!upload.sha256 || !/^[a-f0-9]{64}$/i.test(upload.sha256)) {
+    return json({ error: "This upload has no registered SHA-256 checksum. Re-upload the APK through the updated Developer Hub before verification." }, 409);
+  }
   if (!upload.storage_path || !upload.storage_path.startsWith(upload.developer_id + "/")) {
     return json({ error: "Private object path is not scoped to the upload owner" }, 409);
   }
@@ -60,6 +63,7 @@ Deno.serve(async (req: Request) => {
   return json({
     upload_id: upload.id,
     file_size_bytes: upload.file_size_bytes,
+    sha256: upload.sha256.toLowerCase(),
     signed_url: signed.signedUrl,
     expires_in_seconds: 600,
     public_download_enabled: false,
