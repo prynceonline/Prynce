@@ -33,5 +33,10 @@
     "typescript": "6.0.2",
     "playwright": "1.65.1",
     "axe-core": "4.14.1"
+  },
+  "overrides": {
+    "@capacitor/cli": {
+      "tar": "^8.1.5"
+    }
   }
 }
