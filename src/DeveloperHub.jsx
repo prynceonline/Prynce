@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { X, UserRound, UploadCloud, ShieldCheck } from 'lucide-react';
 import ActiveAdminPanel from './ActiveAdminPanel.jsx';
 import { validateApkFile } from './lib/apk-file-validation.js';
+import { sha256File } from './lib/file-sha256.js';
 
 const supabase = createClient(
   'https://hgpiiwigenzggopznpwk.supabase.co',
@@ -133,8 +134,7 @@ export default function DeveloperHub({ onClose }) {
         setMessage(validationError);
         return;
       }
-      const fileDigest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
-      const fileSha256 = Array.from(new Uint8Array(fileDigest), byte => byte.toString(16).padStart(2, '0')).join('');
+      const fileSha256 = await sha256File(file);
       const { error: storageError } = await supabase.storage.from('active-app-releases')
         .upload(storagePath, file, { contentType: 'application/vnd.android.package-archive', upsert: false });
       if (storageError) throw storageError;
