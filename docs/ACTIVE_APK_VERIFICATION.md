@@ -28,3 +28,18 @@ A passing result means the archive is readable, Android signature verification s
 This is **not** a guarantee that an app is safe. ClamAV can miss malware; APK static analysis, permission review, dependency review, dynamic sandbox testing, and human approval are still required. Supply the previous trusted signer fingerprint on updates to enforce signing-key continuity; if omitted, the workflow records the fingerprint but cannot compare it to an earlier release.
 
 The workflow intentionally does not update Supabase rows or make a release public. Publication remains a separate, authenticated server-side action after verification and review.
+
+
+## Recording evidence in Supabase
+
+The repository now includes a migration, `20261209090000_active_apk_verification_evidence.sql`, and the Edge Function `active-record-apk-verification`. Apply the migration to the ACTIVE Supabase project and deploy that function before expecting reports to appear in the admin dashboard.
+
+Configure the same high-entropy random secret in both places:
+- GitHub repository Actions secret: `ACTIVE_VERIFICATION_WEBHOOK_SECRET`
+- Supabase Edge Function secret: `ACTIVE_VERIFICATION_WEBHOOK_SECRET`
+
+Also configure GitHub Actions secret `ACTIVE_APK_SIGNED_URL` with a short-lived signed URL for the private APK. Then run the workflow manually with the exact upload row UUID, expected package ID, and (for updates) previous trusted signer fingerprint.
+
+The evidence endpoint is protected by the shared webhook secret, validates the upload UUID and registered file size, and writes an append-only verification-run record. It does not change the upload's existing approval status, does not change developer submissions, and cannot publish a download. The Admin Review panel displays recorded evidence separately from approval status.
+
+**Important operational check:** the signed URL and upload UUID must refer to the same APK. The current manual workflow accepts them as separate operator-supplied values; confirm the private object path and upload row before starting a run. A future signed-URL broker should generate the URL from the upload UUID server-side to eliminate this operator-matching step.
