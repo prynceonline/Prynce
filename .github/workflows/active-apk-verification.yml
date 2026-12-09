@@ -8,6 +8,7 @@ on:
       - ".github/workflows/active-apk-verification.yml"
       - "supabase/functions/active-record-apk-verification/**"
       - "supabase/functions/active-create-apk-verification-url/**"
+      - "supabase/functions/active-release-publish/**"
       - "supabase/config.toml"
   push:
     branches: [main]
@@ -58,6 +59,7 @@ jobs:
         run: |
           deno check supabase/functions/active-create-apk-verification-url/index.ts
           deno check supabase/functions/active-record-apk-verification/index.ts
+          deno check supabase/functions/active-release-publish/index.ts
 
   verify:
     if: github.event_name == 'workflow_dispatch'
