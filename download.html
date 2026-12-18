@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#211b59">
+  <meta name="description" content="Install and share ACTIVE by PRYNCE on Android, iPhone, iPad, Windows, Mac and Chromebook.">
+  <title>Download ACTIVE — Install on any device</title>
+  <link rel="manifest" href="/Prynce/manifest.webmanifest">
+  <link rel="icon" href="/Prynce/active-icon.svg" type="image/svg+xml">
+  <style>
+    :root{color-scheme:light;--ink:#211b59;--purple:#5b35c8;--muted:#6d6879;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#f7f4ff,#fff 58%,#f5f2ff);color:var(--ink);min-height:100vh}
+    main{width:min(920px,calc(100% - 32px));margin:0 auto;padding:30px 0 56px}
+    header{display:flex;align-items:center;gap:12px;margin-bottom:38px}.mark{width:46px;height:46px;border-radius:14px;background:var(--purple);color:white;display:grid;place-items:center;font-weight:900;font-size:24px}.brand{font-weight:850;letter-spacing:.06em}.brand small{display:block;color:#817a91;font-size:10px;letter-spacing:.2em}
+    .hero{background:white;border:1px solid #eae5f5;border-radius:26px;padding:clamp(24px,6vw,54px);box-shadow:0 20px 70px #29155b12}
+    .eyebrow{color:var(--purple);font-size:12px;font-weight:800;letter-spacing:.14em}h1{font-size:clamp(36px,7vw,62px);line-height:1.02;letter-spacing:-.055em;margin:13px 0}p{color:var(--muted);line-height:1.7}
+    .actions{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 19px;border-radius:12px;text-decoration:none;font-weight:750;border:0;cursor:pointer;font-size:14px}.primary{background:var(--purple);color:white}.secondary{background:#f1edfb;color:var(--purple)}
+    .devices{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:20px}.device{background:#fff;border:1px solid #eae5f5;border-radius:17px;padding:20px}.device h2{font-size:17px;margin:0 0 8px}.device p{font-size:13px;margin:0}.note{font-size:12px;background:#f7f4fc;border-radius:12px;padding:14px;margin-top:20px}.foot{display:flex;flex-wrap:wrap;gap:18px;margin-top:24px;font-size:13px}.foot a{color:var(--purple)}#status{font-size:13px;color:var(--purple);min-height:20px}
+    @media(max-width:520px){main{width:min(100% - 22px,920px);padding-top:18px}.hero{border-radius:19px}.actions .btn{width:100%}}
+  </style>
+</head>
+<body>
+<main>
+  <header><span class="mark" aria-hidden="true">A</span><span class="brand">ACTIVE<small>BY PRYNCE</small></span></header>
+  <section class="hero">
+    <span class="eyebrow">ONE APP · MANY DEVICES</span>
+    <h1>Get ACTIVE on your device.</h1>
+    <p>Open ACTIVE on Android, iPhone, iPad, Windows, Mac or Chromebook. Install it from your browser so it sits on your home screen or desktop, then share this same link with anyone.</p>
+    <div class="actions">
+      <a class="btn primary" href="/Prynce/">Open ACTIVE</a>
+      <button class="btn secondary" id="install" type="button">Install ACTIVE</button>
+      <button class="btn secondary" id="share" type="button">Share app link</button>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+    <div class="note"><strong>One important detail:</strong> ACTIVE's installable web app works across device types. Android APK files are separate builds and are not universal installers for iPhone, iPad or computers. Only install an Android package published as an approved release.</div>
+  </section>
+  <section class="devices" aria-label="Installation instructions">
+    <article class="device"><h2>Android phones & tablets</h2><p>Open this page in Chrome, tap <strong>Install ACTIVE</strong> or the browser menu ⋮, then choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p></article>
+    <article class="device"><h2>iPhone & iPad</h2><p>Open in Safari, tap <strong>Share</strong>, choose <strong>Add to Home Screen</strong>, then confirm.</p></article>
+    <article class="device"><h2>Windows, Mac & Chromebook</h2><p>Open in a supported browser such as Chrome or Edge. Use the install icon in the address bar or the browser menu and choose <strong>Install</strong>.</p></article>
+  </section>
+  <nav class="foot"><a href="/Prynce/">Open the ACTIVE app</a><a href="https://github.com/prynceonline/Prynce/releases">Android and desktop release notes</a><a href="https://github.com/prynceonline/Prynce">Source code</a></nav>
+</main>
+<script>
+let installPrompt=null;
+const appUrl=new URL('/Prynce/',location.origin).href;
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;});
+document.getElementById('install').addEventListener('click',async()=>{
+ const status=document.getElementById('status');
+ if(installPrompt){installPrompt.prompt();const choice=await installPrompt.userChoice;status.textContent=choice.outcome==='accepted'?'ACTIVE installation accepted.':'Installation was not completed.';installPrompt=null;return;}
+ status.textContent='Use your browser menu to install ACTIVE. On iPhone or iPad, use Safari → Share → Add to Home Screen.';
+});
+document.getElementById('share').addEventListener('click',async()=>{
+ const status=document.getElementById('status');
+ try{if(navigator.share){await navigator.share({title:'ACTIVE by PRYNCE',text:'Install and explore ACTIVE on your device.',url:appUrl});status.textContent='Share sheet opened.';}
+ else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(appUrl);status.textContent='ACTIVE link copied. Share it with anyone.';}
+ else{status.textContent=appUrl;}}
+ catch(error){if(error.name!=='AbortError')status.textContent='Copy this link: '+appUrl;}
+});
+if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('/Prynce/sw.js').catch(()=>{});}
+</script>
+</body>
+</html>
