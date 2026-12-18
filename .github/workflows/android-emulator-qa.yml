@@ -66,6 +66,8 @@ jobs:
           npm ci --no-audit --no-fund
           npm run build
           npx cap add android
+      - name: Generate original ACTIVE Android launcher icon and splash assets
+        run: npx --yes @capacitor/assets@4.0.0 generate --android --assetPath assets --iconBackgroundColor '#5B35C8' --iconBackgroundColorDark '#5B35C8' --splashBackgroundColor '#5B35C8' --splashBackgroundColorDark '#5B35C8'
           npx cap sync android
 
       - name: Build installable debug package for QA only
