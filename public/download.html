@@ -2,63 +2,120 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#211b59">
-  <meta name="description" content="Install and share ACTIVE by PRYNCE on Android, iPhone, iPad, Windows, Mac and Chromebook.">
-  <title>Download ACTIVE — Install on any device</title>
+  <meta name="description" content="Get ACTIVE by PRYNCE on Android, iPhone, iPad, tablets and computers. One link, simple installation.">
+  <title>Get ACTIVE — One simple download</title>
   <link rel="manifest" href="/Prynce/manifest.webmanifest">
   <link rel="icon" href="/Prynce/active-icon.svg" type="image/svg+xml">
   <style>
-    :root{color-scheme:light;--ink:#211b59;--purple:#5b35c8;--muted:#6d6879;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-    *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#f7f4ff,#fff 58%,#f5f2ff);color:var(--ink);min-height:100vh}
-    main{width:min(920px,calc(100% - 32px));margin:0 auto;padding:30px 0 56px}
-    header{display:flex;align-items:center;gap:12px;margin-bottom:38px}.mark{width:46px;height:46px;border-radius:14px;background:var(--purple);color:white;display:grid;place-items:center;font-weight:900;font-size:24px}.brand{font-weight:850;letter-spacing:.06em}.brand small{display:block;color:#817a91;font-size:10px;letter-spacing:.2em}
-    .hero{background:white;border:1px solid #eae5f5;border-radius:26px;padding:clamp(24px,6vw,54px);box-shadow:0 20px 70px #29155b12}
-    .eyebrow{color:var(--purple);font-size:12px;font-weight:800;letter-spacing:.14em}h1{font-size:clamp(36px,7vw,62px);line-height:1.02;letter-spacing:-.055em;margin:13px 0}p{color:var(--muted);line-height:1.7}
-    .actions{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 19px;border-radius:12px;text-decoration:none;font-weight:750;border:0;cursor:pointer;font-size:14px}.primary{background:var(--purple);color:white}.secondary{background:#f1edfb;color:var(--purple)}
-    .devices{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:20px}.device{background:#fff;border:1px solid #eae5f5;border-radius:17px;padding:20px}.device h2{font-size:17px;margin:0 0 8px}.device p{font-size:13px;margin:0}.note{font-size:12px;background:#f7f4fc;border-radius:12px;padding:14px;margin-top:20px}.foot{display:flex;flex-wrap:wrap;gap:18px;margin-top:24px;font-size:13px}.foot a{color:var(--purple)}#status{font-size:13px;color:var(--purple);min-height:20px}
-    @media(max-width:520px){main{width:min(100% - 22px,920px);padding-top:18px}.hero{border-radius:19px}.actions .btn{width:100%}}
+    :root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#211b59;background:#f7f5fc;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#e7ddff 0,transparent 52%),#f8f7fc}
+    main{width:min(760px,calc(100% - 28px));margin:auto;padding:clamp(20px,5vw,48px) 0 44px}
+    header{display:flex;align-items:center;gap:11px;margin-bottom:28px}.logo{width:48px;height:48px;border-radius:15px;background:#5b35c8;color:#fff;display:grid;place-items:center;font-size:26px;font-weight:900;box-shadow:0 8px 20px #5b35c833}.brand{font-weight:900;letter-spacing:.08em}.brand small{display:block;color:#827b94;font-size:10px;letter-spacing:.2em}
+    .panel{background:#fff;border:1px solid #e9e3f4;border-radius:28px;padding:clamp(23px,6vw,52px);box-shadow:0 22px 70px #24104a12;text-align:center}
+    .tag{display:inline-flex;background:#f0eaff;color:#5b35c8;padding:8px 12px;border-radius:99px;font-size:11px;font-weight:850;letter-spacing:.12em}
+    h1{font-size:clamp(38px,8vw,64px);line-height:1;letter-spacing:-.06em;margin:19px 0 12px}p{color:#706a7d;line-height:1.65;margin:0 auto;max-width:520px}
+    .device{margin:20px auto 0;color:#5b35c8;font-size:13px;font-weight:750}
+    .actions{display:grid;gap:11px;margin:28px auto 12px;max-width:420px}.btn{border:0;border-radius:15px;min-height:58px;padding:0 20px;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;font-size:16px;font-weight:850;cursor:pointer}.primary{background:#5b35c8;color:white;box-shadow:0 9px 22px #5b35c833}.secondary{background:#f1edfa;color:#4d2bb3}.btn:focus-visible{outline:3px solid #d0c1ff;outline-offset:3px}
+    #status{min-height:24px;margin-top:12px;color:#5b35c8;font-size:13px;font-weight:650;overflow-wrap:anywhere}
+    .help{margin:24px auto 0;text-align:left;background:#f8f6fc;border:1px solid #eee9f6;border-radius:17px;padding:18px;max-width:520px}.help h2{font-size:16px;margin:0 0 8px}.help p{font-size:13px;margin:0;max-width:none}.help ol{margin:10px 0 0;padding-left:20px;color:#5f596e;font-size:13px;line-height:1.8}
+    .device-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px;text-align:left}.device-card{background:#fff;border:1px solid #eae5f3;border-radius:15px;padding:14px}.device-card b{font-size:13px;display:block;margin-bottom:5px}.device-card span{font-size:11px;line-height:1.5;color:#777184;display:block}
+    footer{text-align:center;color:#898397;font-size:12px;padding:22px 8px}footer a{color:#5b35c8;font-weight:700;text-decoration:none;margin:0 7px}
+    @media(max-width:560px){main{width:calc(100% - 20px);padding-top:18px}.panel{border-radius:22px}.device-grid{grid-template-columns:1fr}.device-card{display:flex;gap:10px;align-items:center}.device-card b{min-width:112px;margin:0}}
   </style>
 </head>
 <body>
 <main>
-  <header><span class="mark" aria-hidden="true">A</span><span class="brand">ACTIVE<small>BY PRYNCE</small></span></header>
-  <section class="hero">
-    <span class="eyebrow">ONE APP · MANY DEVICES</span>
-    <h1>Get ACTIVE on your device.</h1>
-    <p>Open ACTIVE on Android, iPhone, iPad, Windows, Mac or Chromebook. Install it from your browser so it sits on your home screen or desktop, then share this same link with anyone.</p>
+  <header><span class="logo" aria-hidden="true">A</span><span class="brand">ACTIVE<small>BY PRYNCE</small></span></header>
+  <section class="panel">
+    <span class="tag">FREE · ONE LINK · YOUR DEVICE</span>
+    <h1>Get ACTIVE.<br>It's that simple.</h1>
+    <p id="intro">Use the button below to add ACTIVE to your device. The page will show the right installation method for your phone, tablet or computer.</p>
+    <div class="device" id="deviceName">Checking your device…</div>
     <div class="actions">
-      <a class="btn primary" href="/Prynce/">Open ACTIVE</a>
-      <button class="btn secondary" id="install" type="button">Install ACTIVE</button>
-      <button class="btn secondary" id="share" type="button">Share app link</button>
+      <button class="btn primary" id="getApp" type="button">↓ &nbsp; Get ACTIVE</button>
+      <a class="btn secondary" href="/Prynce/">Open ACTIVE now</a>
     </div>
     <div id="status" role="status" aria-live="polite"></div>
-    <div class="note"><strong>One important detail:</strong> ACTIVE's installable web app works across device types. Android APK files are separate builds and are not universal installers for iPhone, iPad or computers. Only install an Android package published as an approved release.</div>
+    <div class="help" id="help" aria-live="polite">
+      <h2>How to install</h2>
+      <p>Tap “Get ACTIVE”. If your browser asks you to confirm, choose Install or Add.</p>
+    </div>
   </section>
-  <section class="devices" aria-label="Installation instructions">
-    <article class="device"><h2>Android phones & tablets</h2><p>Open this page in Chrome, tap <strong>Install ACTIVE</strong> or the browser menu ⋮, then choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p></article>
-    <article class="device"><h2>iPhone & iPad</h2><p>Open in Safari, tap <strong>Share</strong>, choose <strong>Add to Home Screen</strong>, then confirm.</p></article>
-    <article class="device"><h2>Windows, Mac & Chromebook</h2><p>Open in a supported browser such as Chrome or Edge. Use the install icon in the address bar or the browser menu and choose <strong>Install</strong>.</p></article>
+  <section class="device-grid" aria-label="Supported devices">
+    <div class="device-card"><b>Android phones & tablets</b><span>Install from Chrome or a supported browser.</span></div>
+    <div class="device-card"><b>iPhone & iPad</b><span>Use Safari, then Share → Add to Home Screen.</span></div>
+    <div class="device-card"><b>Computers</b><span>Install from Chrome or Edge when offered.</span></div>
   </section>
-  <nav class="foot"><a href="/Prynce/">Open the ACTIVE app</a><a href="https://github.com/prynceonline/Prynce/releases">Android and desktop release notes</a><a href="https://github.com/prynceonline/Prynce">Source code</a></nav>
+  <footer><a href="/Prynce/">Open ACTIVE</a><a href="https://github.com/prynceonline/Prynce/releases">Release information</a><a href="https://github.com/prynceonline/Prynce">Open source code</a><p style="margin-top:10px;font-size:11px">ACTIVE by PRYNCE · One simple way to access your apps</p></footer>
 </main>
 <script>
-let installPrompt=null;
-const appUrl=new URL('/Prynce/',location.origin).href;
-window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;});
-document.getElementById('install').addEventListener('click',async()=>{
- const status=document.getElementById('status');
- if(installPrompt){installPrompt.prompt();const choice=await installPrompt.userChoice;status.textContent=choice.outcome==='accepted'?'ACTIVE installation accepted.':'Installation was not completed.';installPrompt=null;return;}
- status.textContent='Use your browser menu to install ACTIVE. On iPhone or iPad, use Safari → Share → Add to Home Screen.';
+let installPrompt = null;
+const statusEl = document.getElementById('status');
+const helpEl = document.getElementById('help');
+const button = document.getElementById('getApp');
+const ua = navigator.userAgent || '';
+const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/i.test(ua);
+const isWindows = /Windows/i.test(ua);
+const isMac = /Macintosh|Mac OS X/i.test(ua) && !isIOS;
+const isChromeOS = /CrOS/i.test(ua);
+const isSafari = /^((?!chrome|android).)*safari/i.test(ua);
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const device = isIOS ? 'iPhone or iPad' : isAndroid ? 'Android phone or tablet' : isChromeOS ? 'Chromebook' : isWindows ? 'Windows computer' : isMac ? 'Mac computer' : 'your device';
+document.getElementById('deviceName').textContent = 'Your device: ' + device;
+if (isStandalone) {
+  button.textContent = '✓ ACTIVE is installed';
+  button.disabled = true;
+  button.style.opacity = '.75';
+  statusEl.textContent = 'You already have ACTIVE on this device. Open it from your home screen or app list.';
+  helpEl.innerHTML = '<h2>You are ready!</h2><p>ACTIVE is already installed on this device. Open it from your home screen, app library or desktop.</p>';
+} else if (isIOS) {
+  button.textContent = 'Show my install steps';
+  helpEl.innerHTML = '<h2>Install on iPhone or iPad</h2><ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> icon.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b> to finish.</li></ol>';
+  if (!isSafari) statusEl.textContent = 'For the easiest install, open this link in Safari.';
+} else if (isAndroid) {
+  helpEl.innerHTML = '<h2>One-tap Android install</h2><p>When the install prompt appears, tap <b>Install</b>. If no prompt appears, open Chrome menu ⋮ and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>';
+} else if (isWindows || isMac || isChromeOS) {
+  helpEl.innerHTML = '<h2>Install on this computer</h2><p>Use Chrome or Edge. Tap Get ACTIVE, or select the install icon in the address bar / browser menu and confirm <b>Install</b>.</p>';
+} else {
+  helpEl.innerHTML = '<h2>Install on your device</h2><p>Open this page in your device’s main browser and use its menu to choose <b>Install app</b> or <b>Add to Home Screen</b>, if available.</p>';
+}
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  installPrompt = event;
+  button.textContent = '↓  Install ACTIVE now';
 });
-document.getElementById('share').addEventListener('click',async()=>{
- const status=document.getElementById('status');
- try{if(navigator.share){await navigator.share({title:'ACTIVE by PRYNCE',text:'Install and explore ACTIVE on your device.',url:appUrl});status.textContent='Share sheet opened.';}
- else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(appUrl);status.textContent='ACTIVE link copied. Share it with anyone.';}
- else{status.textContent=appUrl;}}
- catch(error){if(error.name!=='AbortError')status.textContent='Copy this link: '+appUrl;}
+window.addEventListener('appinstalled', () => {
+  installPrompt = null;
+  button.textContent = '✓ ACTIVE installed';
+  statusEl.textContent = 'ACTIVE has been installed successfully.';
 });
-if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('/Prynce/sw.js').catch(()=>{});}
+button.addEventListener('click', async () => {
+  if (isStandalone) return;
+  if (isIOS) {
+    statusEl.textContent = isSafari ? 'Follow the four steps shown below. Tap Add to finish.' : 'Please open this page in Safari first, then use Share → Add to Home Screen.';
+    return;
+  }
+  if (installPrompt) {
+    try {
+      await installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      statusEl.textContent = choice.outcome === 'accepted' ? 'Installation confirmed. Look for ACTIVE on your device.' : 'No problem. You can install ACTIVE later from your browser menu.';
+      installPrompt = null;
+    } catch {
+      statusEl.textContent = 'Open your browser menu and choose Install app or Add to Home screen.';
+    }
+    return;
+  }
+  if (isAndroid) statusEl.textContent = 'Open Chrome menu ⋮ at the top, then tap Install app or Add to Home screen.';
+  else if (isWindows || isMac || isChromeOS) statusEl.textContent = 'In Chrome or Edge, use the install icon in the address bar or browser menu.';
+  else statusEl.textContent = 'Use your browser menu and look for Install app or Add to Home Screen.';
+});
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/Prynce/sw.js').catch(() => {}));
+}
 </script>
 </body>
 </html>
