@@ -17,20 +17,20 @@
     "test:browser": "node scripts/active-browser-smoke.mjs"
   },
   "dependencies": {
-    "@vitejs/plugin-react": "6.3.0",
-    "vite": "8.4.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "vite": "8.4.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "lucide-react": "1.81.0",
+    "lucide-react": "1.92.0",
     "@capacitor/core": "8.6.2",
     "@capacitor/android": "8.6.2",
     "@capacitor/ios": "8.6.2",
-    "@supabase/supabase-js": "2.119.2"
+    "@supabase/supabase-js": "2.120.1"
   },
   "devDependencies": {
     "@capacitor/cli": "8.6.2",
     "typescript": "6.0.2",
-    "playwright": "1.65.1",
+    "playwright": "1.66.0",
     "axe-core": "4.14.1"
   }
 }
