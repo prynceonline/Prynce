@@ -72,6 +72,8 @@ jobs:
 
       - name: Generate Android project
         run: npx cap add android
+      - name: Generate original ACTIVE Android launcher icon and splash assets
+        run: npx --yes @capacitor/assets@4.0.0 generate --android --assetPath assets --iconBackgroundColor '#5B35C8' --iconBackgroundColorDark '#5B35C8' --splashBackgroundColor '#5B35C8' --splashBackgroundColorDark '#5B35C8'
 
       - name: Sync Capacitor Android
         run: npx cap sync android
