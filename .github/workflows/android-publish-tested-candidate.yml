@@ -46,7 +46,7 @@ jobs:
           path: candidate
 
       - name: Set up Android SDK verification tools
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Verify candidate hash, package identity and APK signature
         env:
