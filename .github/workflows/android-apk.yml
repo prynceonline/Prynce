@@ -64,7 +64,9 @@ jobs:
       - name: Install JavaScript dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Build web application
+      - name: Build web application for local Android WebView
+        env:
+          ACTIVE_ANDROID_BUILD: 'true'
         run: npm run build
 
       - name: Generate Android project
