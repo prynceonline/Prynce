@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { Capacitor } from '@capacitor/core';
 import { Search, Menu, Smartphone, Tv, Tablet, ChevronDown, ChevronRight, Download, ShieldCheck, Home, Grid3X3, UserRound, ArrowUpRight, X, Star, Globe2, CircleHelp, Share2 } from 'lucide-react';
 import './styles.css';
+import './active-soft-blue.css';
 import { loadActiveCatalogue } from './lib/active-catalogue.js';
 import DeveloperHub from './DeveloperHub.jsx';
 
