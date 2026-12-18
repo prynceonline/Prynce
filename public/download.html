@@ -17,7 +17,7 @@
     .tag{display:inline-flex;background:#f0eaff;color:#5b35c8;padding:8px 12px;border-radius:99px;font-size:11px;font-weight:850;letter-spacing:.12em}
     h1{font-size:clamp(38px,8vw,64px);line-height:1;letter-spacing:-.06em;margin:19px 0 12px}p{color:#706a7d;line-height:1.65;margin:0 auto;max-width:520px}
     .device{margin:20px auto 0;color:#5b35c8;font-size:13px;font-weight:750}
-    .actions{display:grid;gap:11px;margin:28px auto 12px;max-width:420px}.btn{border:0;border-radius:15px;min-height:58px;padding:0 20px;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;font-size:16px;font-weight:850;cursor:pointer}.primary{background:#5b35c8;color:white;box-shadow:0 9px 22px #5b35c833}.secondary{background:#f1edfa;color:#4d2bb3}.btn:focus-visible{outline:3px solid #d0c1ff;outline-offset:3px}
+    .actions{display:grid;gap:11px;margin:28px auto 12px;max-width:420px}.btn{border:0;border-radius:15px;min-height:58px;padding:0 20px;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;font-size:16px;font-weight:850;cursor:pointer}.primary{background:#5b35c8;color:white;box-shadow:0 9px 22px #5b35c833}.secondary{background:#f1edfa;color:#4d2bb3}.apk-link{background:#16834a;color:#fff;box-shadow:0 9px 22px #16834a25}.apk-link[hidden]{display:none}.btn:focus-visible{outline:3px solid #d0c1ff;outline-offset:3px}
     #status{min-height:24px;margin-top:12px;color:#5b35c8;font-size:13px;font-weight:650;overflow-wrap:anywhere}
     .help{margin:24px auto 0;text-align:left;background:#f8f6fc;border:1px solid #eee9f6;border-radius:17px;padding:18px;max-width:520px}.help h2{font-size:16px;margin:0 0 8px}.help p{font-size:13px;margin:0;max-width:none}.help ol{margin:10px 0 0;padding-left:20px;color:#5f596e;font-size:13px;line-height:1.8}
     .device-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px;text-align:left}.device-card{background:#fff;border:1px solid #eae5f3;border-radius:15px;padding:14px}.device-card b{font-size:13px;display:block;margin-bottom:5px}.device-card span{font-size:11px;line-height:1.5;color:#777184;display:block}
@@ -35,7 +35,7 @@
     <div class="device" id="deviceName">Checking your device…</div>
     <div class="actions">
       <button class="btn primary" id="getApp" type="button">↓ &nbsp; Get ACTIVE</button>
-      <a class="btn secondary" href="/Prynce/">Open ACTIVE now</a>
+      <a class="btn secondary" href="/Prynce/">Open ACTIVE now</a>\n      <a class="btn apk-link" id="androidApk" href="#" hidden>↓ &nbsp; Download Android APK</a>
     </div>
     <div id="status" role="status" aria-live="polite"></div>
     <div class="help" id="help" aria-live="polite">
@@ -63,6 +63,28 @@ const isMac = /Macintosh|Mac OS X/i.test(ua) && !isIOS;
 const isChromeOS = /CrOS/i.test(ua);
 const isSafari = /^((?!chrome|android).)*safari/i.test(ua);
 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const apkLink = document.getElementById('androidApk');
+// Only expose a public Android installer when the latest GitHub release contains
+// the signed, versioned release filename. Never offer app-debug.apk as a public download.
+fetch('https://api.github.com/repos/prynceonline/Prynce/releases/latest', {headers:{Accept:'application/vnd.github+json'}, cache:'no-store'})
+  .then(response => response.ok ? response.json() : Promise.reject(new Error('No published installer yet')))
+  .then(release => {
+    const asset = (release.assets || []).find(item => /^ACTIVE-[A-Za-z0-9][A-Za-z0-9._+-]{0,63}\\.apk$/.test(item.name));
+    if (!asset || !asset.browser_download_url) throw new Error('No approved Android installer is published yet');
+    apkLink.href = asset.browser_download_url;
+    apkLink.download = asset.name;
+    apkLink.hidden = false;
+    apkLink.setAttribute('aria-label', 'Download the official ACTIVE Android app');
+    if (isAndroid) {
+      button.textContent = '↓  Download ACTIVE';
+      button.onclick = () => { window.location.href = asset.browser_download_url; };
+      apkLink.hidden = true;
+      statusEl.textContent = 'Official Android installer available: ' + release.name;
+    }
+  })
+  .catch(() => {
+    if (isAndroid) statusEl.textContent = 'The signed Android installer is not published yet. You can install ACTIVE from this browser using the button above.';
+  });
 const device = isIOS ? 'iPhone or iPad' : isAndroid ? 'Android phone or tablet' : isChromeOS ? 'Chromebook' : isWindows ? 'Windows computer' : isMac ? 'Mac computer' : 'your device';
 document.getElementById('deviceName').textContent = 'Your device: ' + device;
 if (isStandalone) {
