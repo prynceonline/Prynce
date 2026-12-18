@@ -1536,3 +1536,9 @@ footer > span, footer > small { color: #5f5f66; }
 
 /* WCAG 2.2 AA contrast correction for all catalogue eyebrow and compact navigation labels. */
 .eyebrow, .result-count, .bottom-nav button span { color: #55555b !important; }
+
+
+/* Prominent universal app download entry point */
+.welcome .download-entry-button{display:inline-flex;align-items:center;gap:8px;margin-left:9px;min-height:39px;padding:0 15px;border:1px solid #d8c9f2;border-radius:24px;background:#fff;color:var(--active-purple);font:700 11px 'DM Sans';text-decoration:none;box-shadow:0 5px 15px #38216b0d}
+.welcome .download-entry-button:hover{background:#f7f3ff;border-color:#bda8e9}
+@media(max-width:760px){.welcome .download-entry-button{margin:9px 0 0;width:max-content;max-width:100%;min-height:40px}}
