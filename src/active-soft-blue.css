@@ -1,0 +1,151 @@
+/* ACTIVE soft-blue visual refresh — additive overrides; existing catalogue and behavior remain intact. */
+:root {
+  --active-blue: #2563eb;
+  --active-blue-deep: #173b91;
+  --active-blue-soft: #eaf2ff;
+  --active-ice: #f4f8ff;
+  --active-line: #dce7f8;
+  --active-shadow: 0 18px 42px rgba(42, 91, 166, .10);
+}
+body { background: linear-gradient(180deg,#f5f8ff 0%,#eef5ff 48%,#f7faff 100%); color:#14264b; }
+.store { background:transparent; }
+.topbar {
+  background:rgba(248,251,255,.88);
+  border-bottom:1px solid rgba(174,197,232,.42);
+  box-shadow:0 8px 30px rgba(40,76,132,.045);
+}
+.brand { color:#14264b; }
+.brand-logo {
+  background:linear-gradient(145deg,#60a5fa,#1d4ed8);
+  box-shadow:0 7px 16px rgba(37,99,235,.24),inset 0 1px 0 rgba(255,255,255,.55);
+}
+.search-wrap { background:#edf3ff;border:1px solid #e0eaff;border-radius:16px; }
+.search-wrap:focus-within { background:#fff;border-color:#8db7ff;box-shadow:0 0 0 4px rgba(59,130,246,.12); }
+.search-wrap input { color:#18315d; }
+.search-wrap input::placeholder { color:#7185a8; }
+.developer-nav-button,.share-site-button,.install-app-button {
+  border-color:#d8e5fa;background:rgba(255,255,255,.82);color:#2454a2;
+  box-shadow:0 4px 12px rgba(38,83,153,.06);
+}
+.developer-nav-button:hover,.share-site-button:hover,.install-app-button:hover {
+  background:#fff;border-color:#9fc1f5;
+}
+.device-row { background:transparent; }
+.device-picker { background:#e4efff;color:#194b9b;border:1px solid #d4e4ff;border-radius:13px; }
+.secure-note { color:#536b91; }
+.category-tabs {
+  background:rgba(244,248,255,.91);border-color:#dce7f8;
+}
+.category-tabs button { color:#607391; }
+.category-tabs button.selected { color:#1d55b8; }
+.category-tabs button.selected:after { background:#3478e5; }
+.welcome {
+  position:relative;
+  min-height:390px;
+  border:1px solid rgba(194,215,248,.78);
+  border-radius:30px;
+  background:
+    radial-gradient(circle at 85% 12%,rgba(255,255,255,.96),transparent 29%),
+    radial-gradient(circle at 2% 100%,rgba(150,190,255,.22),transparent 38%),
+    linear-gradient(125deg,#eaf2ff 0%,#f8fbff 54%,#e3efff 100%);
+  box-shadow:0 22px 55px rgba(46,91,160,.10),inset 0 1px 0 rgba(255,255,255,.9);
+}
+.welcome:before {
+  content:"";position:absolute;inset:14px;border:1px solid rgba(255,255,255,.62);
+  border-radius:22px;pointer-events:none;
+}
+.welcome h1 { color:#112653; }
+.welcome h1 em { color:#2563eb; }
+.welcome p { color:#53698d; }
+.eyebrow { color:#245fbd !important; }
+.explore-button {
+  background:linear-gradient(105deg,#3994ff,#2454dc);
+  box-shadow:0 10px 22px rgba(37,99,235,.25),inset 0 1px 0 rgba(255,255,255,.4);
+}
+.explore-button:hover { background:linear-gradient(105deg,#277fe9,#1e48c5); }
+.welcome .download-entry-button {
+  border-color:#c8dcfb;background:rgba(255,255,255,.82);color:#2259b3;
+  box-shadow:0 8px 20px rgba(42,91,166,.09);
+}
+.welcome-art {
+  border:1px solid rgba(255,255,255,.78);
+  border-radius:28px;
+  background:
+    radial-gradient(circle at 50% 47%,#fff 0 18%,transparent 18.5%),
+    radial-gradient(circle at 50% 47%,#dbe9ff 0 39%,transparent 39.5%),
+    linear-gradient(145deg,#f9fbff,#dceaff);
+  box-shadow:inset 8px 8px 22px rgba(255,255,255,.9),inset -8px -8px 22px rgba(95,139,206,.10);
+}
+.art-circle {
+  background:linear-gradient(145deg,#fff,#dfeaff);
+  box-shadow:12px 14px 28px rgba(53,99,164,.12),-10px -10px 26px rgba(255,255,255,.95);
+}
+.art-card {
+  border:1px solid rgba(255,255,255,.95);
+  border-radius:17px;background:rgba(255,255,255,.84);
+  box-shadow:8px 10px 24px rgba(45,85,145,.12),-5px -5px 14px rgba(255,255,255,.9);
+}
+.art-card b { color:#183565; }
+.art-card small { color:#536b91; }
+.art-spark { color:#3478e5; }
+.quick-cats button {
+  min-height:82px;border-color:#dce7f8;border-radius:18px;
+  background:linear-gradient(145deg,#fff,#f2f7ff);color:#1c3767;
+  box-shadow:7px 8px 20px rgba(43,82,140,.07),-5px -5px 16px rgba(255,255,255,.95);
+}
+.quick-cats button:hover { background:#fff;border-color:#a9c8f6;box-shadow:0 12px 24px rgba(43,82,140,.11); }
+.quick-icon.blue,.quick-icon.purple { background:#e5efff;color:#2466cf; }
+.quick-icon.orange { background:#fff2e5;color:#bd762d; }
+.quick-icon.green { background:#e7f7f0;color:#26845c; }
+.featured-card,.collection-tile,.app-card {
+  border-color:#dce7f8;background:linear-gradient(145deg,#fff,#f7faff);
+  box-shadow:7px 9px 22px rgba(44,83,141,.065),-4px -4px 14px rgba(255,255,255,.88);
+}
+.featured-card.tv,.featured-card.online { background:linear-gradient(140deg,#eaf2ff,#fff); }
+.featured-card.news { background:linear-gradient(140deg,#fff5ed,#fff); }
+.featured-card.jewel { background:linear-gradient(140deg,#fff1f7,#fff); }
+.app-card:hover,.featured-card:hover,.collection-tile:hover {
+  border-color:#a9c8f6;box-shadow:0 15px 30px rgba(39,91,166,.13);
+}
+.app-info b,.section-title h2,.shelf-heading h2,.collection-heading h2 { color:#142b55; }
+.app-desc,.section-title p,.shelf-heading p,.collection-heading p { color:#5b6f90; }
+.app-card-footer { border-color:#e5edf9; }
+.app-card-footer a,.shelf-link { color:#215bb7;border-color:#d4e3fa;background:#fff; }
+.developer-banner {
+  background:radial-gradient(circle at 90% 10%,rgba(95,164,255,.32),transparent 32%),linear-gradient(120deg,#173b83,#2867c8 65%,#4d8fe9);
+  box-shadow:0 18px 38px rgba(28,76,155,.20);
+}
+.developer-banner h2 { color:#fff; }
+.developer-banner p { color:#e2edff; }
+.developer-banner .eyebrow { color:#d6e7ff !important; }
+.developer-banner>a { color:#1e56ad;background:#fff; }
+.safety { border-color:#d9e8dc;background:rgba(255,255,255,.8); }
+.safety b { color:#254b39; }
+.safety small { color:#547362; }
+.safety>a { color:#225bb8; }
+.app-modal { border:1px solid #dce7f8; }
+.install-button { background:linear-gradient(105deg,#3994ff,#2454dc); }
+.save-button { color:#225bb8;border-color:#d6e4fa;background:#f3f7ff; }
+.bottom-nav { background:rgba(248,251,255,.94);border-color:#dce7f8; }
+.bottom-nav button.on { color:#225fc4; }
+footer { background:rgba(244,248,255,.88);border-color:#dce7f8; }
+footer .legal-links a { color:#225bb8; }
+button:focus-visible,a:focus-visible,input:focus-visible {
+  outline:3px solid #4389ee;outline-offset:3px;
+}
+@media (max-width:760px) {
+  .welcome { min-height:0;grid-template-columns:minmax(0,1fr);gap:16px;padding:24px 19px 18px;border-radius:23px; }
+  .welcome:before { inset:9px;border-radius:17px; }
+  .welcome h1 { font-size:clamp(32px,8vw,43px);line-height:1.06; }
+  .welcome p { font-size:13px; }
+  .welcome-art { min-height:190px;border-radius:20px; }
+  .quick-cats button { min-height:82px; }
+  .app-card { border-radius:17px; }
+}
+@media (max-width:380px) {
+  .welcome h1 { font-size:31px; }
+  .welcome .download-entry-button { width:100%;justify-content:center; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .app-card,.featured-card,.collection-tile,.explore-button { transition:none; }
+}
