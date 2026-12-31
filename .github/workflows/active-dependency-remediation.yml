@@ -1,0 +1,38 @@
+name: ACTIVE dependency remediation preview
+
+on:
+  push:
+    branches:
+      - feat/active-discovery-experience-2026
+    paths:
+      - ".github/workflows/active-dependency-remediation.yml"
+      - "package.json"
+      - "package-lock.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview-safe-lockfile-update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.12.0"
+          cache: npm
+      - name: Apply non-breaking dependency updates to lockfile
+        run: npm audit fix --package-lock-only --ignore-scripts --no-fund
+      - name: Install updated locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build ACTIVE
+        run: npm run build
+      - name: Report remaining dependency advisories
+        run: npm audit --omit=dev --audit-level=high || true
+      - name: Upload proposed lockfile for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: active-safe-package-lock
+          path: package-lock.json
+          retention-days: 5
