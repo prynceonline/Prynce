@@ -104,7 +104,7 @@ function AppStore(){
      <a href={`${import.meta.env.BASE_URL}download.html`} className="download-entry-button"><Download size={16}/> Download ACTIVE for any device</a></div>
     <div className="welcome-art"><div className="art-circle"></div><div className="art-card card-a"><span>📺</span><b>PRYNCE TV</b><small>Entertainment</small></div><div className="art-card card-b"><span>💎</span><b>STEP IN JEWELRIES</b><small>Shopping</small></div><div className="art-card card-c"><span>📰</span><b>NEWS 24</b><small>News</small></div><div className="art-spark">✦</div></div>
    </section>
-   <ActiveUpgrade apps={featuredApps} onOpen={setSelected} onCategory={name=>{setActiveNav('Apps');setCategory(name);document.getElementById('all-apps')?.scrollIntoView({behavior:'smooth'})}}/>
+   <ActiveUpgrade apps={featuredApps} onOpen={setSelected} onSave={save} savedIds={saved} onCategory={name=>{setActiveNav('Apps');setCategory(name);document.getElementById('all-apps')?.scrollIntoView({behavior:'smooth'})}}/>
    <section className="collection-shelf" aria-labelledby="collections-heading">
     <div className="collection-heading"><div><span className="eyebrow">EXPLORE YOUR WAY</span><h2 id="collections-heading">Discover by collection</h2><p>Curated places to start, from entertainment to everyday tools.</p></div></div>
     <div className="collection-grid">
