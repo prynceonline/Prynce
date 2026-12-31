@@ -37,13 +37,13 @@ for (const entry of catalogue.entries || []) {
   const websiteUrl = safePublicUrl(entry.website);
   const androidReleaseUrl = safePublicUrl(entry.android_release);
   const websiteAvailable = entry.status === 'website_available' && websiteUrl;
-  const status = androidReleaseUrl ? 'Free Android download available' : websiteAvailable ? 'Website available' : 'In development';
+  const status = androidReleaseUrl ? 'Free Android download available' : websiteAvailable ? 'Website available' : entry.status === 'project_listed' ? 'Project directory listing' : 'In development';
   const description = entry.description || `${entry.name} — ${entry.category} project from PRYNCE. ${androidReleaseUrl ? 'A public Android release is available.' : websiteAvailable ? 'Open the official website from ACTIVE.' : 'This project is still in development and is not available to download yet.'}`;
   const actions = [
     androidReleaseUrl ? `<a class="action" href="${escapeHtml(androidReleaseUrl)}" rel="noopener noreferrer" download>Download Android app — free</a>` : '',
     websiteAvailable ? `<a class="action secondary" href="${escapeHtml(websiteUrl)}" rel="noopener noreferrer">Open official website</a>` : ''
   ].filter(Boolean).join('');
-  const action = actions || '<p class="notice">This project is being prepared. A download link will appear here when a public release is available.</p>';
+  const action = actions || (entry.status === 'project_listed' ? '<p class="notice">This is a project directory profile. A verified public website or release link has not yet been added.</p>' : '<p class="notice">This project is being prepared. A download link will appear here when a public release is available.</p>');
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
