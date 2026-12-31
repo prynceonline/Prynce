@@ -1,0 +1,103 @@
+name: ACTIVE Wix full application build
+
+on:
+  push:
+    branches:
+      - feat/active-discovery-experience-2026
+    paths:
+      - "src/**"
+      - "public/**"
+      - "scripts/**"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.js"
+      - ".github/workflows/active-wix-full-app-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-wix-static-app:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out ACTIVE source
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.12.0"
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build production application
+        run: npm run build
+
+      - name: Prepare Wix subpath release
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          import shutil
+          import zipfile
+
+          source = Path("dist")
+          root = Path("wix-upload")
+          target = root / "Prynce"
+          if not source.exists() or not (source / "index.html").exists():
+              raise SystemExit("Production dist/index.html is missing")
+          if root.exists():
+              shutil.rmtree(root)
+          target.mkdir(parents=True)
+          for item in source.iterdir():
+              destination = target / item.name
+              if item.is_dir():
+                  shutil.copytree(item, destination)
+              else:
+                  shutil.copy2(item, destination)
+
+          base = "https://headless-qrwposqgpag-prynceonline-140c.wix-site-host.com/Prynce/"
+          for page in target.rglob("*.html"):
+              text = page.read_text(encoding="utf-8")
+              text = text.replace("/Prynce/manifest.webmanifest", "/Prynce/manifest.json")
+              text = text.replace("https://prynceonline.github.io/Prynce/", base)
+              page.write_text(text, encoding="utf-8")
+
+          old_manifest = target / "manifest.webmanifest"
+          if not old_manifest.exists():
+              raise SystemExit("PWA manifest is missing from production build")
+          manifest = json.loads(old_manifest.read_text(encoding="utf-8"))
+          manifest["start_url"] = "/Prynce/index.html"
+          manifest["scope"] = "/Prynce/"
+          manifest["id"] = "/Prynce/"
+          for shortcut in manifest.get("shortcuts", []):
+              shortcut["url"] = "/Prynce/index.html" + shortcut.get("url", "").split("#", 1)[-1].join(["#", ""]) if "#" in shortcut.get("url", "") else "/Prynce/index.html"
+          (target / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          old_manifest.unlink()
+
+          sw = target / "sw.js"
+          if not sw.exists():
+              raise SystemExit("Service worker is missing from production build")
+          sw_text = sw.read_text(encoding="utf-8")
+          sw_text = sw_text.replace("manifest.webmanifest", "manifest.json")
+          sw_text = sw_text.replace("${APP_BASE},", "${APP_BASE}index.html,")
+          sw.write_text(sw_text, encoding="utf-8")
+
+          (root / "WIX_APP_RELEASE.txt").write_text("ACTIVE full application bundle. The Prynce/ folder is the deployable site subpath.\n", encoding="utf-8")
+          archive = Path("active-wix-full-app.zip")
+          with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:
+              for file in root.rglob("*"):
+                  if file.is_file():
+                      bundle.write(file, file.relative_to(root))
+          print(f"Prepared {archive} ({archive.stat().st_size} bytes)")
+          PY
+
+      - name: Upload Wix-ready production bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: active-wix-full-app
+          path: active-wix-full-app.zip
+          retention-days: 5
