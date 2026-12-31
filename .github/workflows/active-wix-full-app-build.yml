@@ -83,7 +83,7 @@ jobs:
               raise SystemExit("Service worker is missing from production build")
           sw_text = sw.read_text(encoding="utf-8")
           sw_text = sw_text.replace("manifest.webmanifest", "manifest.json")
-          sw_text = sw_text.replace("${APP_BASE},", "${APP_BASE}index.html,")
+          sw_text = sw_text.replace("  APP_BASE,", "  `${APP_BASE}index.html`,")
           sw.write_text(sw_text, encoding="utf-8")
 
           (root / "WIX_APP_RELEASE.txt").write_text("ACTIVE full application bundle. The Prynce/ folder is the deployable site subpath.\n", encoding="utf-8")
