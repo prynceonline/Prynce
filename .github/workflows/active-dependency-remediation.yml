@@ -22,8 +22,10 @@ jobs:
         with:
           node-version: "22.12.0"
           cache: npm
-      - name: Apply non-breaking dependency updates to lockfile
-        run: npm audit fix --package-lock-only --ignore-scripts --no-fund || true
+      - name: Preview patched tar override and lockfile updates
+        run: |
+          npm pkg set 'overrides.tar=8.2.1'
+          npm audit fix --package-lock-only --ignore-scripts --no-fund || true
       - name: Install updated locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Build ACTIVE
@@ -35,6 +37,7 @@ jobs:
         with:
           name: active-safe-package-lock
           path: |
+            package.json
             package-lock.json
             npm-audit-report.json
           retention-days: 5
