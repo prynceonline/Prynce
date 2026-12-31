@@ -3,7 +3,7 @@
   "store": "ACTIVE",
   "publisher": "PRYNCE",
   "access_policy": "Free browsing and free access to approved free releases",
-  "generated_at": "2026-11-28",
+  "generated_at": "2026-12-31",
   "entries": [
     {
       "id": "prynce-news-24",
@@ -11,17 +11,18 @@
       "category": "News",
       "type": "Prynce platform",
       "status": "website_available",
-      "website": "https://headless-bkznydlmefs-prynceonline-140c.wix-site-host.com/",
+      "website": "https://headless-bkznydlmefs-prynceonline-140c.wix-site-host.com/news24.html",
       "android_release": null,
       "devices": [
         "phone",
         "tablet",
         "android_tv"
-      ]
+      ],
+      "brand_mark": "N24"
     },
     {
       "id": "prynce-tv",
-      "name": "PRYNCE TV",
+      "name": "PRYNCE ORIGINAL TV",
       "category": "Entertainment",
       "type": "Prynce app",
       "status": "website_available",
@@ -31,7 +32,8 @@
         "phone",
         "tablet",
         "android_tv"
-      ]
+      ],
+      "brand_mark": "TV"
     },
     {
       "id": "prynce-marketplace",
@@ -44,7 +46,8 @@
       "devices": [
         "phone",
         "tablet"
-      ]
+      ],
+      "brand_mark": "PM"
     },
     {
       "id": "step-in-jewelries",
@@ -96,7 +99,8 @@
         "phone",
         "tablet",
         "android_tv"
-      ]
+      ],
+      "brand_mark": "PO"
     },
     {
       "id": "prynce-x",
@@ -106,6 +110,66 @@
       "status": "in_development",
       "website": null,
       "android_release": null,
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "prynce-cinema",
+      "name": "PRYNCE CINEMA",
+      "category": "Entertainment",
+      "type": "Prynce app",
+      "status": "website_available",
+      "website": "https://headless-bkznydlmefs-prynceonline-140c.wix-site-host.com/youtube.html",
+      "android_release": null,
+      "brand_mark": "PC",
+      "description": "The Prynce movie and cinema experience for discovering films and entertainment.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "prynce-bible",
+      "name": "PRYNCE BIBLE",
+      "category": "Education",
+      "type": "Prynce platform",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "B",
+      "description": "The Prynce Bible platform and scripture study project. In development; no public download is available yet.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "active-homework",
+      "name": "ACTIVE HOMEWORK",
+      "category": "Education",
+      "type": "Prynce app",
+      "status": "website_available",
+      "website": "https://headless-bkznydlmefs-prynceonline-140c.wix-site-host.com/active-homework",
+      "android_release": null,
+      "brand_mark": "HW",
+      "description": "Learning support and homework tools for Ghanaian students and families.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "sm-food",
+      "name": "SM FOOD",
+      "category": "Shopping",
+      "type": "Prynce project",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "SM",
+      "description": "The SM FOOD restaurant and food discovery project. In development; no public download is available yet.",
       "devices": [
         "phone",
         "tablet"
