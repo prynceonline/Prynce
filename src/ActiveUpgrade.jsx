@@ -10,7 +10,7 @@ function Artwork({ app }) {
     <span className="active-artwork-orbit active-orbit-one" />
     <span className="active-artwork-orbit active-orbit-two" />
     <span className="active-artwork-mark">
-      {imageUrl ? <img src={imageUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.hidden=true;}}/> : <Art size={43} strokeWidth={1.45}/>}
+      {imageUrl ? <img src={imageUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.hidden=true;}}/> : app.brandMark ? <span className="active-project-mark">{app.brandMark}</span> : <Art size={43} strokeWidth={1.45}/>}
     </span>
     <span className="active-artwork-caption">{app.category}</span>
   </div>;
