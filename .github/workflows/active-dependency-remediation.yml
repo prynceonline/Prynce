@@ -23,16 +23,18 @@ jobs:
           node-version: "22.12.0"
           cache: npm
       - name: Apply non-breaking dependency updates to lockfile
-        run: npm audit fix --package-lock-only --ignore-scripts --no-fund
+        run: npm audit fix --package-lock-only --ignore-scripts --no-fund || true
       - name: Install updated locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Build ACTIVE
         run: npm run build
       - name: Report remaining dependency advisories
-        run: npm audit --omit=dev --audit-level=high || true
+        run: npm audit --json > npm-audit-report.json || true
       - name: Upload proposed lockfile for review
         uses: actions/upload-artifact@v4
         with:
           name: active-safe-package-lock
-          path: package-lock.json
+          path: |
+            package-lock.json
+            npm-audit-report.json
           retention-days: 5
