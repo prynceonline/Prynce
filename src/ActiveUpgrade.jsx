@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight, Bookmark, Compass, Download, GraduationCap, Newspaper, Play, ShoppingBag, Sparkles, Smartphone, Tv, Globe2 } from 'lucide-react';
+import { ArrowUpRight, Compass, Download, GraduationCap, Newspaper, ShoppingBag, Sparkles, Smartphone, Tv, Globe2 } from 'lucide-react';
 
 const categoryArt = {
   News: Newspaper,
