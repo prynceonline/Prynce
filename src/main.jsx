@@ -6,6 +6,7 @@ import './styles.css';
 import './active-soft-blue.css';
 import { loadActiveCatalogue } from './lib/active-catalogue.js';
 import DeveloperHub from './DeveloperHub.jsx';
+import ActiveUpgrade from './ActiveUpgrade.jsx';
 
 // Store-distributed native builds must not download or install third-party APKs.
 // The public web catalogue remains the separate release-download channel.
@@ -103,10 +104,7 @@ function AppStore(){
      <a href={`${import.meta.env.BASE_URL}download.html`} className="download-entry-button"><Download size={16}/> Download ACTIVE for any device</a></div>
     <div className="welcome-art"><div className="art-circle"></div><div className="art-card card-a"><span>📺</span><b>PRYNCE TV</b><small>Entertainment</small></div><div className="art-card card-b"><span>💎</span><b>STEP IN JEWELRIES</b><small>Shopping</small></div><div className="art-card card-c"><span>📰</span><b>NEWS 24</b><small>News</small></div><div className="art-spark">✦</div></div>
    </section>
-   <section className="featured-shelf" aria-labelledby="featured-heading">
-    <div className="shelf-heading"><div><span className="eyebrow">THE PRYNCE ECOSYSTEM</span><h2 id="featured-heading">Featured experiences</h2><p>Explore the services and projects available across ACTIVE.</p></div><button className="shelf-link" onClick={()=>{setActiveNav('Apps');setCategory('All apps');document.getElementById('all-apps')?.scrollIntoView({behavior:'smooth'})}}>View all apps <ArrowUpRight size={15}/></button></div>
-    <div className="featured-track">{featuredApps.map(app=><button className={'featured-card '+app.tone} key={app.id} onClick={()=>setSelected(app)}><span className="featured-icon"><AppIcon app={app}/></span><span className="featured-copy"><small>{app.category}</small><b>{app.name}</b><span>{app.url?'Explore now':'Discover project'}</span></span><ArrowUpRight className="featured-arrow" size={17}/></button>)}</div>
-   </section>
+   <ActiveUpgrade apps={featuredApps} onOpen={setSelected} onCategory={name=>{setActiveNav('Apps');setCategory(name);document.getElementById('all-apps')?.scrollIntoView({behavior:'smooth'})}}/>
    <section className="collection-shelf" aria-labelledby="collections-heading">
     <div className="collection-heading"><div><span className="eyebrow">EXPLORE YOUR WAY</span><h2 id="collections-heading">Discover by collection</h2><p>Curated places to start, from entertainment to everyday tools.</p></div></div>
     <div className="collection-grid">
