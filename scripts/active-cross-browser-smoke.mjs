@@ -59,11 +59,11 @@ try {
       ];
 
       if (viewport.width === 360) {
-        await page.getByLabel('Search apps').fill('PRYNCE TV');
-        const tvCard = page.getByRole('button', { name: /PRYNCE TV/ }).first();
+        await page.getByLabel('Search apps').fill('PRYNCE ORIGINAL TV');
+        const tvCard = page.getByRole('button', { name: /PRYNCE ORIGINAL TV/ }).first();
         await tvCard.waitFor({ state: 'visible', timeout: 10000 });
         await tvCard.click();
-        await page.locator('.app-modal').getByRole('heading', { name: 'PRYNCE TV' }).waitFor();
+        await page.locator('.app-modal').getByRole('heading', { name: 'PRYNCE ORIGINAL TV' }).waitFor();
         await page.getByRole('button', { name: 'Save app' }).click();
         checks.push(['app detail opens and saved state updates', await page.getByRole('button', { name: 'Saved ✓' }).isVisible()]);
         await page.locator('.modal-close').last().click();

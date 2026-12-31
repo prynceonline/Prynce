@@ -20,6 +20,26 @@ ACTIVE is Prynce's public app-discovery platform. It helps people discover appro
 
 **Android download status:** No customer-facing APK is approved for download yet. The earlier debug APK is not a supported release and must not be promoted as a phone installer. The automatic debug-build workflow now retains short-lived CI test artifacts only. The historical Active.1.0 debug release has been converted to a draft so its unverified APK is no longer listed as a public release. The signed-release workflow can create a private signed candidate; it will publish a public APK only when the user explicitly confirms that the exact candidate passed installation and core-flow checks on representative physical Android phones. A build or emulator pass alone is not proof of real-device compatibility or store approval.
 
+## Prynce ecosystem directory
+**Published Wix directory:** https://headless-qrwposqgpag-prynceonline-140c.wix-site-host.com/ — a public directory with 35 searchable project cards, category filters and verified project destinations. **Full ACTIVE app on Wix:** https://headless-qrwposqgpag-prynceonline-140c.wix-site-host.com/Prynce/index.html — the production React PWA with its existing Supabase-backed catalogue, saved apps and developer flows. Wix site dashboard: https://manage.wix.com/dashboard/be9fbce4-77d2-4fcc-8d65-866cbf228398. The root directory source is preserved under `wix-directory/`; the full app has a repeatable Wix build workflow at `.github/workflows/active-wix-full-app-build.yml`.
+
+
+The production Wix PWA uses a dedicated root-scoped `active-pwa-sw.js` worker for its `/Prynce/` install scope. The dependency lockfile also pins the patched `tar` 8.2.2 override; the remediation workflow verified `npm ci`, the production build and **zero npm audit vulnerabilities** before committing the update.
+
+The ACTIVE homepage includes a searchable, device-aware directory of **35 Prynce apps, platforms and project profiles**. Each entry has a distinct lightweight project mark, category, short description and honest availability state. Publisher-supplied artwork can take priority when a verified image URL is available; the built-in lettermarks are original directory identities, not claims that they are official third-party logos.
+
+Projects currently represented:
+
+- PRYNCE ONLINE, PRYNCE ORIGINAL TV, PRYNCE CINEMA, PRYNCE SPORT, PRYNCE NEWS 24, PRYNCE CREATIVE
+- SM FOOD, FOOD CONNECT GLOBAL, PRYNCE CHOW
+- PRYNCEX, PRYNCE MARKETPLACE, TRUST BUY CENTRAL, PRYNCE E-SHOP, STEP IN JEWELRIES, ACTIVE GLOBAL MARKETPLACE
+- ACTIVE HOMEWORK, CHRIST BETHEL SCHOOL MANAGEMENT, GCLA LEARNING APP, PRYNCE ACADEMY / PRYNCE KIDS, PRYNCE BIBLE
+- SHOCKER AI, PRYNCE TECHNOLOGY, PRYNCE INTELLIGENCE, PRYNCELAB, GAMEPLUG AI
+- RIDERS CONNECT, SAND US DELIVERY, PRYNCE SECURITY, PRYNCE BUSINESS
+- ACTIVE MEDIA GHANA, ICGC CONNECT, THE PRYNCE DIARY, WEIJA JUSTICE PORTAL, PRYNCE NEWS SOCIAL HUB, ACTIVE VENOM
+
+Only confirmed website destinations are clickable as live project websites. Other entries remain clearly labelled as project profiles or in-development projects; they do not receive invented website links, ratings, download counts or APK buttons. The static directory is separate from the Supabase approved-app catalogue and does not approve or publish database records.
+
 ## Install ACTIVE on a phone now
 
 ACTIVE can be opened and installed as a web app without waiting for Google Play or Apple's App Store:

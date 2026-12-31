@@ -1,0 +1,56 @@
+name: ACTIVE dependency remediation preview
+
+on:
+  push:
+    branches:
+      - feat/active-discovery-experience-2026
+    paths:
+      - ".github/workflows/active-dependency-remediation.yml"
+      - "package.json"
+      - "package-lock.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  preview-safe-lockfile-update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.12.0"
+          cache: npm
+      - name: Preview patched tar override and lockfile updates
+        run: |
+          npm pkg set 'overrides.tar=8.2.2'
+          npm audit fix --package-lock-only --ignore-scripts --no-fund || true
+      - name: Install updated locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build ACTIVE
+        run: npm run build
+      - name: Report remaining dependency advisories
+        run: |
+          npm audit --json > npm-audit-report.json || true
+          node -e "const r=require('./npm-audit-report.json'); const n=r.metadata?.vulnerabilities?.total ?? 1; console.log('Remaining vulnerabilities:', n); if(n!==0) process.exit(1)"
+      - name: Commit validated dependency updates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "fix: update vulnerable transitive tar dependency"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo "No dependency changes to commit."
+          fi
+      - name: Upload proposed lockfile for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: active-safe-package-lock
+          path: |
+            package.json
+            package-lock.json
+            npm-audit-report.json
+          retention-days: 5
