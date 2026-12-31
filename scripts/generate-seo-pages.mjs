@@ -38,7 +38,8 @@ for (const entry of catalogue.entries || []) {
   const androidReleaseUrl = safePublicUrl(entry.android_release);
   const websiteAvailable = entry.status === 'website_available' && websiteUrl;
   const status = androidReleaseUrl ? 'Free Android download available' : websiteAvailable ? 'Website available' : entry.status === 'project_listed' ? 'Project directory listing' : 'In development';
-  const description = entry.description ? `${entry.description} ${androidReleaseUrl ? 'A public Android release is available.' : 'An Android download is not available to download yet.'}` : `${entry.name} — ${entry.category} project from PRYNCE. ${androidReleaseUrl ? 'A public Android release is available.' : websiteAvailable ? 'Open the official website from ACTIVE.' : 'This project is still in development and is not available to download yet.'}`;
+  const baseDescription = entry.description || `${entry.name} — ${entry.category} project from PRYNCE. ${websiteAvailable ? 'Open the official website from ACTIVE.' : 'This project is still in development.'}`;
+  const description = `${baseDescription} ${androidReleaseUrl ? 'A public Android release is available.' : 'An Android download is not available to download yet.'}`;
   const actions = [
     androidReleaseUrl ? `<a class="action" href="${escapeHtml(androidReleaseUrl)}" rel="noopener noreferrer" download>Download Android app — free</a>` : '',
     websiteAvailable ? `<a class="action secondary" href="${escapeHtml(websiteUrl)}" rel="noopener noreferrer">Open official website</a>` : ''
