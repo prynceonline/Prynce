@@ -1640,3 +1640,24 @@ footer > span, footer > small { color: #5f5f66; }
 /* WCAG AA contrast fixes identified by the browser accessibility audit */
 .active-spotlight-footer>span{color:#6f687d}
 .active-collection small{color:#6f687d}
+
+/* ACTIVE recent-project shelf and authentic logo-led home artwork */
+.art-card .art-icon-wrap{grid-row:span 2;display:grid;place-items:center;width:35px;height:35px;margin:0}
+.art-card .art-icon-wrap .app-icon{width:35px;height:35px;border-radius:10px;font-size:16px}
+.art-card .art-icon-wrap .app-icon-image{padding:3px;border-radius:10px}
+.recent-shelf{margin:0 max(5vw,25px) 30px;padding:19px;border:1px solid #dce7f8;border-radius:20px;background:linear-gradient(145deg,#fff,#f3f7ff);box-shadow:7px 9px 22px rgba(44,83,141,.055)}
+.recent-shelf-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:13px}
+.recent-shelf-heading h2{font:800 21px Manrope;letter-spacing:-.04em;color:#142b55;margin:5px 0}
+.recent-shelf-heading p{font-size:10px;color:#5b6f90;margin:0}
+.recent-shelf-heading>button{border:1px solid #d4e3fa;background:#fff;color:#245bb4;border-radius:9px;padding:8px 11px;font-size:10px;font-weight:750;cursor:pointer}
+.recent-shelf-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.recent-app{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid #e0e9f8;border-radius:13px;background:#fff;text-align:left;color:#183565;cursor:pointer}
+.recent-app>.app-icon{width:37px;height:37px;flex:0 0 37px;border-radius:10px;font-size:18px}
+.recent-app>.app-icon .app-icon-image{padding:3px}
+.recent-app>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.recent-app b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;font-weight:800}
+.recent-app small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;color:#7185a8}
+.recent-app>svg{flex:0 0 auto;color:#7d9ac4}
+.recent-app:hover{border-color:#9fc1f5;box-shadow:0 8px 18px rgba(37,99,235,.09)}
+@media(max-width:760px){.recent-shelf{margin-left:15px;margin-right:15px;padding:14px}.recent-shelf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.recent-shelf-heading{align-items:flex-start;flex-direction:column}.recent-shelf-grid{grid-template-columns:1fr}.recent-app{padding:9px}}
