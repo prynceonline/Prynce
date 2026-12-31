@@ -85,7 +85,9 @@ function AppStore(){
  const [menuOpen,setMenuOpen]=useState(false);
  const [activeNav,setActiveNav]=useState('Home');
  const [saved,setSaved]=useState(()=>{try{return JSON.parse(localStorage.getItem('active-saved-apps')||'[]')}catch{return []}});
+ const [recent,setRecent]=useState(()=>{try{return JSON.parse(localStorage.getItem('active-recent-apps')||'[]')}catch{return []}});
  useEffect(()=>{try{localStorage.setItem('active-saved-apps',JSON.stringify(saved))}catch{}},[saved]);
+ useEffect(()=>{try{localStorage.setItem('active-recent-apps',JSON.stringify(recent))}catch{}},[recent]);
  useEffect(()=>{const capture=e=>{e.preventDefault();setInstallPrompt(e)};window.addEventListener('beforeinstallprompt',capture);return()=>window.removeEventListener('beforeinstallprompt',capture)},[]);
  const installApp=async()=>{if(!installPrompt){setInstallHelp(true);return}await installPrompt.prompt();setInstallPrompt(null)};
  const filtered=useMemo(()=>catalogueApps.filter(a=>(category==='For you'||category==='All apps'||a.category===category)&&(a.name+' '+a.category+' '+a.summary).toLowerCase().includes(query.toLowerCase())&&a.devices.includes(device)&& (activeNav!=='Saved'||saved.includes(a.id))),[catalogueApps,query,category,device,activeNav,saved]);
@@ -93,6 +95,8 @@ function AppStore(){
  useEffect(()=>{const sharedId=new URLSearchParams(window.location.search).get('app');if(!sharedId)return;const sharedApp=catalogueApps.find(app=>app.id===sharedId);if(sharedApp)setSelected(sharedApp)},[catalogueApps]);
  const featuredApps=catalogueApps.filter(a=>['tv','news','cinema','online','homework','bible','sm-food','market','jewelry','prynce-x','prynce-sport','active-media-ghana'].includes(a.id));
  const save=(id)=>setSaved(s=>s.includes(id)?s.filter(x=>x!==id):[...s,id]);
+ const openApp=(app)=>{setRecent(items=>[app.id,...items.filter(id=>id!==app.id)].slice(0,8));setSelected(app)};
+ const recentApps=useMemo(()=>recent.map(id=>catalogueApps.find(app=>app.id===id)).filter(Boolean),[recent,catalogueApps]);
  const shareContent=async(app=null)=>{
   const knownSlugs={news:'prynce-news-24',tv:'prynce-tv',cinema:'prynce-cinema',bible:'prynce-bible',homework:'active-homework','sm-food':'sm-food',market:'prynce-marketplace',jewelry:'step-in-jewelries',school:'christ-bethel-school-management',rider:'riders-connect',online:'prynce-online','prynce-x':'pryncex', 'prynce-sport':'prynce-sport','prynce-creative':'prynce-creative','food-connect-global':'food-connect-global','prynce-chow':'prynce-chow','trust-buy-central':'trust-buy-central','prynce-e-shop':'prynce-e-shop','active-global-marketplace':'active-global-marketplace','gcla-learning-app':'gcla-learning-app','prynce-academy-kids':'prynce-academy-kids','shocker-ai':'shocker-ai','prynce-technology':'prynce-technology','prynce-intelligence':'prynce-intelligence','pryncelab':'pryncelab','gameplug-ai':'gameplug-ai','riders-connect':'riders-connect','sand-us-delivery':'sand-us-delivery','prynce-security':'prynce-security','prynce-business':'prynce-business','active-media-ghana':'active-media-ghana','icgc-connect':'icgc-connect','the-prynce-diary':'the-prynce-diary','weija-justice-portal':'weija-justice-portal','prynce-news-social-hub':'prynce-news-social-hub','active-venom':'active-venom'};
   const rawId=app?String(app.id||app.name).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):null;
@@ -129,9 +133,13 @@ function AppStore(){
    <section className="welcome">
     <div><span className="eyebrow">WELCOME TO ACTIVE</span><h1>Apps for everything.<br/><em>One place to discover.</em></h1><p>{isStoreApp?'Discover Prynce apps and useful digital experiences. Browse listings and visit publisher websites.':'Explore Prynce applications and useful digital experiences. Free to browse, open and download approved releases.'}</p><a href="#all-apps" className="explore-button">Explore apps <ChevronRight size={17}/></a>
      <a href={`${import.meta.env.BASE_URL}download.html`} className="download-entry-button"><Download size={16}/> Download ACTIVE for any device</a></div>
-    <div className="welcome-art"><div className="art-circle"></div><div className="art-card card-a"><span>📺</span><b>PRYNCE TV</b><small>Entertainment</small></div><div className="art-card card-b"><span>💎</span><b>STEP IN JEWELRIES</b><small>Shopping</small></div><div className="art-card card-c"><span>📰</span><b>NEWS 24</b><small>News</small></div><div className="art-spark">✦</div></div>
+    <div className="welcome-art"><div className="art-circle"></div><div className="art-card card-a"><span className="art-icon-wrap"><AppIcon app={apps.find(a=>a.id==='tv')}/></span><b>PRYNCE ORIGINAL TV</b><small>Entertainment</small></div><div className="art-card card-b"><span className="art-icon-wrap"><AppIcon app={apps.find(a=>a.id==='jewelry')}/></span><b>STEP IN JEWELRIES</b><small>Shopping</small></div><div className="art-card card-c"><span className="art-icon-wrap"><AppIcon app={apps.find(a=>a.id==='news')}/></span><b>PRYNCE NEWS 24</b><small>News</small></div><div className="art-spark">✦</div></div>
    </section>
-   <ActiveUpgrade apps={featuredApps} onOpen={setSelected} onSave={save} savedIds={saved} onCategory={name=>{setActiveNav('Apps');setCategory(name);document.getElementById('all-apps')?.scrollIntoView({behavior:'smooth'})}}/>
+   <ActiveUpgrade apps={featuredApps} onOpen={openApp} onSave={save} savedIds={saved} onCategory={name=>{setActiveNav('Apps');setCategory(name);document.getElementById('all-apps')?.scrollIntoView({behavior:'smooth'})}}/>
+   {recentApps.length>0&&<section className="recent-shelf" aria-labelledby="recent-heading">
+    <div className="recent-shelf-heading"><div><span className="eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2 id="recent-heading">Recently opened</h2><p>Your latest Prynce destinations, kept on this device.</p></div><button onClick={()=>setRecent([])}>Clear history</button></div>
+    <div className="recent-shelf-grid">{recentApps.slice(0,4).map(app=><button className="recent-app" key={app.id} onClick={()=>openApp(app)}><AppIcon app={app}/><span><b>{app.name}</b><small>{app.category} · {app.status}</small></span><ChevronRight size={16}/></button>)}</div>
+   </section>}
    <section className="collection-shelf" aria-labelledby="collections-heading">
     <div className="collection-heading"><div><span className="eyebrow">EXPLORE YOUR WAY</span><h2 id="collections-heading">Discover by collection</h2><p>Curated places to start, from entertainment to everyday tools.</p></div></div>
     <div className="collection-grid">
@@ -145,7 +153,7 @@ function AppStore(){
    <section className="catalogue" id="all-apps">
     <div className="section-title"><div><span className="eyebrow">DISCOVER THE PRYNCE ECOSYSTEM</span><h2>{activeNav==='Saved'?'Your saved apps':category==='For you'?'Apps made for you':category}</h2><p>{activeNav==='Saved'?'Your personal collection of apps and projects.':'Explore available projects and follow development of upcoming apps.'}</p></div><span className="result-count">{filtered.length} results{catalogueLive?' · live catalogue':''}</span></div>
     <div className="filter-line"><span>Browse the catalogue</span><span className="filter-device"><Smartphone size={14}/>{device}</span></div>
-    <div className="app-grid">{filtered.map(a=><AppCard key={a.id} app={a} onOpen={setSelected}/>)}</div>
+    <div className="app-grid">{filtered.map(a=><AppCard key={a.id} app={a} onOpen={openApp}/>)}</div>
     {filtered.length===0&&<div className="empty"><Search/><b>{activeNav==='Saved'?'No saved apps yet':query?'No matching apps found':'No apps available for this device'}</b><span>{activeNav==='Saved'?'Open an app and select Save app to add it to this collection.':query?'Try a different app name or category.':'Try another device or browse all apps.'}</span>{activeNav==='Saved'&&<button className="empty-action" onClick={()=>{setActiveNav('Apps');setCategory('All apps')}}>Explore apps <ArrowUpRight size={14}/></button>}</div>}
    </section>
 
