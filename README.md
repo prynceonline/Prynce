@@ -21,6 +21,8 @@ ACTIVE is Prynce's public app-discovery platform. It helps people discover appro
 **Android download status:** No customer-facing APK is approved for download yet. The earlier debug APK is not a supported release and must not be promoted as a phone installer. The automatic debug-build workflow now retains short-lived CI test artifacts only. The historical Active.1.0 debug release has been converted to a draft so its unverified APK is no longer listed as a public release. The signed-release workflow can create a private signed candidate; it will publish a public APK only when the user explicitly confirms that the exact candidate passed installation and core-flow checks on representative physical Android phones. A build or emulator pass alone is not proof of real-device compatibility or store approval.
 
 ## Prynce ecosystem directory
+**Published Wix directory:** https://headless-qrwposqgpag-prynceonline-140c.wix-site-host.com/ — a dedicated public directory companion with 35 searchable project cards, category filters, verified project destinations and a link to the full ACTIVE PWA. Wix site dashboard: https://manage.wix.com/dashboard/be9fbce4-77d2-4fcc-8d65-866cbf228398. This static Wix directory is separate from the Supabase-backed full ACTIVE app.
+
 
 The ACTIVE homepage includes a searchable, device-aware directory of **35 Prynce apps, platforms and project profiles**. Each entry has a distinct lightweight project mark, category, short description and honest availability state. Publisher-supplied artwork can take priority when a verified image URL is available; the built-in lettermarks are original directory identities, not claims that they are official third-party logos.
 
