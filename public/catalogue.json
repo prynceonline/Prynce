@@ -37,7 +37,7 @@
     },
     {
       "id": "prynce-marketplace",
-      "name": "PRYNCE Marketplace",
+      "name": "PRYNCE MARKETPLACE",
       "category": "Shopping",
       "type": "Prynce app",
       "status": "in_development",
@@ -60,11 +60,12 @@
       "devices": [
         "phone",
         "tablet"
-      ]
+      ],
+      "brand_mark": "SJ"
     },
     {
       "id": "school-management",
-      "name": "School Management",
+      "name": "CHRIST BETHEL SCHOOL MANAGEMENT",
       "category": "Education",
       "type": "Prynce app",
       "status": "in_development",
@@ -73,11 +74,12 @@
       "devices": [
         "phone",
         "tablet"
-      ]
+      ],
+      "brand_mark": "CB"
     },
     {
       "id": "rider-connect",
-      "name": "Rider Connect",
+      "name": "RIDERS CONNECT",
       "category": "Lifestyle",
       "type": "Prynce app",
       "status": "in_development",
@@ -85,11 +87,12 @@
       "android_release": null,
       "devices": [
         "phone"
-      ]
+      ],
+      "brand_mark": "RC"
     },
     {
       "id": "prynce-online",
-      "name": "Prynce Online",
+      "name": "PRYNCE ONLINE",
       "category": "Productivity",
       "type": "Prynce platform",
       "status": "website_available",
@@ -104,7 +107,7 @@
     },
     {
       "id": "prynce-x",
-      "name": "PrynceX",
+      "name": "PRYNCEX",
       "category": "Shopping",
       "type": "Prynce project",
       "status": "in_development",
@@ -113,7 +116,8 @@
       "devices": [
         "phone",
         "tablet"
-      ]
+      ],
+      "brand_mark": "PX"
     },
     {
       "id": "prynce-cinema",
@@ -170,6 +174,351 @@
       "android_release": null,
       "brand_mark": "SM",
       "description": "The SM FOOD restaurant and food discovery project. In development; no public download is available yet.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "prynce-sport",
+      "name": "PRYNCE SPORT",
+      "category": "Entertainment",
+      "type": "Prynce project",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "PS",
+      "description": "The Prynce sports destination for leagues, fixtures and sports coverage.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "prynce-creative",
+      "name": "PRYNCE CREATIVE",
+      "category": "Productivity",
+      "type": "Prynce project",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "CR",
+      "description": "Creative services and media production across the Prynce ecosystem.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "food-connect-global",
+      "name": "FOOD CONNECT GLOBAL",
+      "category": "Shopping",
+      "type": "Prynce project",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "FC",
+      "description": "A global food discovery and connection project.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "prynce-chow",
+      "name": "PRYNCE CHOW",
+      "category": "Shopping",
+      "type": "Prynce project",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "CH",
+      "description": "Food ordering and discovery under the Prynce ecosystem.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "trust-buy-central",
+      "name": "TRUST BUY CENTRAL",
+      "category": "Shopping",
+      "type": "Prynce project",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "TB",
+      "description": "A commerce and trusted-buying project.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "prynce-e-shop",
+      "name": "PRYNCE E-SHOP",
+      "category": "Shopping",
+      "type": "Prynce project",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "ES",
+      "description": "Prynce online shopping and retail project.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "active-global-marketplace",
+      "name": "ACTIVE GLOBAL MARKETPLACE",
+      "category": "Shopping",
+      "type": "Prynce project",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "AG",
+      "description": "A global marketplace project within the ACTIVE ecosystem.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "gcla-learning-app",
+      "name": "GCLA LEARNING APP",
+      "category": "Education",
+      "type": "Prynce project",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "GL",
+      "description": "A learning and education platform project.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "prynce-academy-kids",
+      "name": "PRYNCE ACADEMY / PRYNCE KIDS",
+      "category": "Education",
+      "type": "Prynce project",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "PK",
+      "description": "Learning and educational experiences for children and families.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "shocker-ai",
+      "name": "SHOCKER AI",
+      "category": "Productivity",
+      "type": "Prynce project",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "SA",
+      "description": "A named Prynce technology project in the ecosystem directory.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "prynce-technology",
+      "name": "PRYNCE TECHNOLOGY",
+      "category": "Productivity",
+      "type": "Prynce project",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "PT",
+      "description": "Technology products and services across Prynce.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "prynce-intelligence",
+      "name": "PRYNCE INTELLIGENCE",
+      "category": "Productivity",
+      "type": "Prynce project",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "PI",
+      "description": "A Prynce intelligence and research project.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "pryncelab",
+      "name": "PRYNCELAB",
+      "category": "Productivity",
+      "type": "Prynce project",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "PL",
+      "description": "Research, experimentation and product development under Prynce.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "gameplug-ai",
+      "name": "GAMEPLUG AI",
+      "category": "Entertainment",
+      "type": "Prynce project",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "GP",
+      "description": "A gaming and interactive entertainment project.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "sand-us-delivery",
+      "name": "SAND US DELIVERY",
+      "category": "Lifestyle",
+      "type": "Prynce project",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "SD",
+      "description": "A delivery and logistics project in the Prynce ecosystem.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "prynce-security",
+      "name": "PRYNCE SECURITY",
+      "category": "Productivity",
+      "type": "Prynce project",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "PS",
+      "description": "Security services and digital safety project.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "prynce-business",
+      "name": "PRYNCE BUSINESS",
+      "category": "Productivity",
+      "type": "Prynce project",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "PB",
+      "description": "Business tools and services across the Prynce ecosystem.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "active-media-ghana",
+      "name": "ACTIVE MEDIA GHANA",
+      "category": "Entertainment",
+      "type": "Prynce project",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "AM",
+      "description": "Media, publishing and promotion project in Ghana.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "icgc-connect",
+      "name": "ICGC CONNECT",
+      "category": "Education",
+      "type": "Prynce project",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "IC",
+      "description": "A church connection and digital community platform project.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "the-prynce-diary",
+      "name": "THE PRYNCE DIARY",
+      "category": "News",
+      "type": "Prynce project",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "PD",
+      "description": "Editorial stories, reflections and publishing project.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "weija-justice-portal",
+      "name": "WEIJA JUSTICE PORTAL",
+      "category": "Productivity",
+      "type": "Prynce project",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "WJ",
+      "description": "A justice information and public service portal project.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "prynce-news-social-hub",
+      "name": "PRYNCE NEWS SOCIAL HUB",
+      "category": "News",
+      "type": "Prynce project",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "NS",
+      "description": "A social publishing and news community project.",
+      "devices": [
+        "phone",
+        "tablet"
+      ]
+    },
+    {
+      "id": "active-venom",
+      "name": "ACTIVE VENOM",
+      "category": "Entertainment",
+      "type": "Prynce project",
+      "status": "in_development",
+      "website": null,
+      "android_release": null,
+      "brand_mark": "AV",
+      "description": "An entertainment and digital experience project under ACTIVE.",
       "devices": [
         "phone",
         "tablet"
