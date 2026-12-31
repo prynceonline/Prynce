@@ -52,6 +52,10 @@ jobs:
           if root.exists():
               shutil.rmtree(root)
           target.mkdir(parents=True)
+          root_worker = Path('public/active-pwa-sw.js')
+          if not root_worker.exists():
+              raise SystemExit('Wix-scoped service worker is missing')
+          shutil.copy2(root_worker, root / 'active-pwa-sw.js')
           for item in source.iterdir():
               destination = target / item.name
               if item.is_dir():
