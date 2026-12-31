@@ -13,14 +13,18 @@ import ActiveUpgrade from './ActiveUpgrade.jsx';
 const isStoreApp = Capacitor.isNativePlatform();
 
 const apps = [
- {id:'news',name:'PRYNCE NEWS 24',category:'News',icon:'📰',summary:'News, opportunities and updates from Ghana and around the world.',status:'Website available',kind:'Prynce app',devices:['This device','Android TV','Tablet'],url:'https://headless-bkznydlmefs-prynceonline-140c.wix-site-host.com/',tone:'news'},
- {id:'tv',name:'PRYNCE TV',category:'Entertainment',icon:'📺',summary:'Open the Prynce TV web experience for Ghanaian television, sports and entertainment.',status:'TV website available',kind:'Prynce app',devices:['This device','Android TV','Tablet'],url:'https://headless-bkznydlmefs-prynceonline-140c.wix-site-host.com/tv.html',tone:'tv'},
- {id:'market',name:'PRYNCE Marketplace',category:'Shopping',icon:'🛍️',summary:'Discover products, sellers and services in one marketplace.',status:'In development',kind:'Prynce app',devices:['This device','Tablet'],tone:'market'},
+ {id:'news',name:'PRYNCE NEWS 24',category:'News',icon:'📰',brandMark:'N24',summary:'News, opportunities and updates from Ghana and around the world.',status:'Website available',kind:'Prynce app',devices:['This device','Android TV','Tablet'],url:'https://headless-bkznydlmefs-prynceonline-140c.wix-site-host.com/news24.html',tone:'news'},
+ {id:'tv',name:'PRYNCE ORIGINAL TV',category:'Entertainment',icon:'📺',brandMark:'TV',summary:'The original Prynce television experience for Ghanaian stations, sports and entertainment.',status:'Website available',kind:'Prynce app',devices:['This device','Android TV','Tablet'],url:'https://headless-bkznydlmefs-prynceonline-140c.wix-site-host.com/tv.html',tone:'tv'},
+ {id:'cinema',name:'PRYNCE CINEMA',category:'Entertainment',icon:'🎬',brandMark:'PC',summary:'The Prynce movie and cinema experience for discovering films and entertainment.',status:'Website available',kind:'Prynce app',devices:['This device','Tablet'],url:'https://headless-bkznydlmefs-prynceonline-140c.wix-site-host.com/youtube.html',tone:'cinema'},
+ {id:'bible',name:'PRYNCE BIBLE',category:'Education',icon:'✝',brandMark:'B',summary:'The Prynce Bible platform and scripture study project.',status:'In development',kind:'Prynce platform',devices:['This device','Tablet'],tone:'bible'},
+ {id:'homework',name:'ACTIVE HOMEWORK',category:'Education',icon:'📚',brandMark:'HW',summary:'Learning support and homework tools for Ghanaian students and families.',status:'Website available',kind:'Prynce app',devices:['This device','Tablet'],url:'https://headless-bkznydlmefs-prynceonline-140c.wix-site-host.com/active-homework',tone:'homework'},
+ {id:'sm-food',name:'SM FOOD',category:'Shopping',icon:'🍽️',brandMark:'SM',summary:'The SM FOOD restaurant and food discovery project.',status:'In development',kind:'Prynce project',devices:['This device','Tablet'],tone:'food'},
+ {id:'market',name:'PRYNCE Marketplace',category:'Shopping',icon:'🛍️',brandMark:'PM',summary:'Discover products, sellers and services in one marketplace.',status:'In development',kind:'Prynce app',devices:['This device','Tablet'],tone:'market'},
  {id:'jewelry',name:'STEP IN JEWELRIES',category:'Shopping',icon:'💎',summary:'Explore a premium jewellery shopping experience.',status:'Website available',kind:'Prynce project',devices:['This device','Tablet'],url:'https://prynceonline.wixsite.com/step-in-jewelries',tone:'jewel'},
  {id:'school',name:'School Management',category:'Education',icon:'🎓',summary:'A digital school experience for students, parents and teachers.',status:'In development',kind:'Prynce app',devices:['This device','Tablet'],tone:'school'},
  {id:'rider',name:'Rider Connect',category:'Lifestyle',icon:'🏍️',summary:'Connect riders with opportunities and delivery services.',status:'In development',kind:'Prynce app',devices:['This device'],tone:'rider'},
- {id:'online',name:'Prynce Online',category:'Productivity',icon:'🌐',summary:'The central Prynce digital ecosystem and online services.',status:'Website available',kind:'Prynce platform',devices:['This device','Android TV','Tablet'],url:'https://headless-bkznydlmefs-prynceonline-140c.wix-site-host.com/',tone:'online'},
- {id:'prynce-x',name:'PrynceX',category:'Shopping',icon:'✦',summary:'Prynce sales and commerce platform concept.',status:'In development',kind:'Prynce project',devices:['This device','Tablet'],tone:'prynce'}
+ {id:'online',name:'Prynce Online',category:'Productivity',icon:'🌐',brandMark:'PO',summary:'The central Prynce digital ecosystem and online services.',status:'Website available',kind:'Prynce platform',devices:['This device','Android TV','Tablet'],url:'https://headless-bkznydlmefs-prynceonline-140c.wix-site-host.com/',tone:'online'},
+ {id:'prynce-x',name:'PrynceX',category:'Shopping',icon:'✦',brandMark:'PX',summary:'The Prynce sales and commerce platform.',status:'In development',kind:'Prynce project',devices:['This device','Tablet'],tone:'prynce'}
 ];
 const categories=['For you','All apps','News','Entertainment','Shopping','Education','Lifestyle','Productivity'];
 const deviceOptions=[{label:'This device',icon:Smartphone},{label:'Android TV',icon:Tv},{label:'Tablet',icon:Tablet}];
@@ -28,7 +32,7 @@ const deviceOptions=[{label:'This device',icon:Smartphone},{label:'Android TV',i
 function AppIcon({app,large=false}) {
  const imageUrl=typeof app.iconUrl==='string' && (app.iconUrl.startsWith('https://') || app.iconUrl.startsWith('http://')) ? app.iconUrl : null;
  return <span className={'app-icon '+app.tone+(large?' large':'')}>
-  <span className="app-icon-fallback" aria-hidden="true">{app.icon||'⬡'}</span>
+  <span className={'app-icon-fallback '+(app.brandMark?'app-brand-mark':'')} aria-hidden="true">{app.brandMark||app.icon||'⬡'}</span>
   {imageUrl&&<img className="app-icon-image" src={imageUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={event=>{event.currentTarget.hidden=true;}}/>}
  </span>;
 }
@@ -64,13 +68,13 @@ function AppStore(){
  const filtered=useMemo(()=>catalogueApps.filter(a=>(category==='For you'||category==='All apps'||a.category===category)&&(a.name+' '+a.category+' '+a.summary).toLowerCase().includes(query.toLowerCase())&&a.devices.includes(device)&& (activeNav!=='Saved'||saved.includes(a.id))),[catalogueApps,query,category,device,activeNav,saved]);
  useEffect(()=>{if(!selected)return;const onKeyDown=e=>{if(e.key==='Escape')setSelected(null)};window.addEventListener('keydown',onKeyDown);return()=>window.removeEventListener('keydown',onKeyDown)},[selected]);
  useEffect(()=>{const sharedId=new URLSearchParams(window.location.search).get('app');if(!sharedId)return;const sharedApp=catalogueApps.find(app=>app.id===sharedId);if(sharedApp)setSelected(sharedApp)},[catalogueApps]);
- const featuredApps=catalogueApps.filter(a=>['tv','news','jewelry','online'].includes(a.id));
+ const featuredApps=catalogueApps.filter(a=>['tv','news','cinema','online','homework','bible','sm-food','market','jewelry','prynce-x'].includes(a.id));
  const save=(id)=>setSaved(s=>s.includes(id)?s.filter(x=>x!==id):[...s,id]);
  const shareContent=async(app=null)=>{
-  const knownSlugs={news:'prynce-news-24',tv:'prynce-tv',market:'prynce-marketplace',jewelry:'step-in-jewelries',school:'school-management',rider:'rider-connect',online:'prynce-online','prynce-x':'prynce-x'};
+  const knownSlugs={news:'prynce-news-24',tv:'prynce-tv',cinema:'prynce-cinema',bible:'prynce-bible',homework:'active-homework','sm-food':'sm-food',market:'prynce-marketplace',jewelry:'step-in-jewelries',school:'school-management',rider:'rider-connect',online:'prynce-online','prynce-x':'prynce-x'};
   const rawId=app?String(app.id||app.name).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):null;
   const slug=app?(knownSlugs[rawId]||rawId):null;
-  const staticSlugs=new Set(['prynce-news-24','prynce-tv','prynce-marketplace','step-in-jewelries','school-management','rider-connect','prynce-online','prynce-x']);
+  const staticSlugs=new Set(['prynce-news-24','prynce-tv','prynce-cinema','prynce-bible','active-homework','sm-food','prynce-marketplace','step-in-jewelries','school-management','rider-connect','prynce-online','prynce-x']);
   const url=app?new URL(staticSlugs.has(slug)?`apps/${slug}/`:`?app=${encodeURIComponent(app.id)}`,window.location.origin+import.meta.env.BASE_URL).href:window.location.href;
   const title=app?`${app.name} on ACTIVE`:'Discover ACTIVE by PRYNCE';
   const text=app?`${app.name} — ${app.summary} Discover it on ACTIVE.`:'Discover apps and digital experiences from ACTIVE by PRYNCE. Browse and share free listings.';
