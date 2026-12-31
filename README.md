@@ -24,6 +24,8 @@ ACTIVE is Prynce's public app-discovery platform. It helps people discover appro
 **Published Wix directory:** https://headless-qrwposqgpag-prynceonline-140c.wix-site-host.com/ — a public directory with 35 searchable project cards, category filters and verified project destinations. **Full ACTIVE app on Wix:** https://headless-qrwposqgpag-prynceonline-140c.wix-site-host.com/Prynce/index.html — the production React PWA with its existing Supabase-backed catalogue, saved apps and developer flows. Wix site dashboard: https://manage.wix.com/dashboard/be9fbce4-77d2-4fcc-8d65-866cbf228398. The root directory source is preserved under `wix-directory/`; the full app has a repeatable Wix build workflow at `.github/workflows/active-wix-full-app-build.yml`.
 
 
+The production Wix PWA uses a dedicated root-scoped `active-pwa-sw.js` worker for its `/Prynce/` install scope. The dependency lockfile also pins the patched `tar` 8.2.2 override; the remediation workflow verified `npm ci`, the production build and **zero npm audit vulnerabilities** before committing the update.
+
 The ACTIVE homepage includes a searchable, device-aware directory of **35 Prynce apps, platforms and project profiles**. Each entry has a distinct lightweight project mark, category, short description and honest availability state. Publisher-supplied artwork can take priority when a verified image URL is available; the built-in lettermarks are original directory identities, not claims that they are official third-party logos.
 
 Projects currently represented:
