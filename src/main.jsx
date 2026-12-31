@@ -163,6 +163,9 @@ createRoot(document.getElementById('root')).render(<AppStore/>);
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});
+    const isWixStaticHost = window.location.hostname.endsWith('.wix-site-host.com');
+    const workerUrl = isWixStaticHost ? '/active-pwa-sw.js' : `${import.meta.env.BASE_URL}sw.js`;
+    const workerOptions = isWixStaticHost ? { scope: '/Prynce/' } : undefined;
+    navigator.serviceWorker.register(workerUrl, workerOptions).catch(() => {});
   });
 }
