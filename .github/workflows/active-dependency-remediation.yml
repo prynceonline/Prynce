@@ -24,7 +24,7 @@ jobs:
           cache: npm
       - name: Preview patched tar override and lockfile updates
         run: |
-          npm pkg set 'overrides.tar=8.2.1'
+          npm pkg set 'overrides.tar=8.2.2'
           npm audit fix --package-lock-only --ignore-scripts --no-fund || true
       - name: Install updated locked dependencies
         run: npm ci --no-audit --no-fund
