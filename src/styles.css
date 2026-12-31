@@ -1607,3 +1607,28 @@ footer > span, footer > small { color: #5f5f66; }
 .active-spotlight-footer>button{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid #e7e1f1;border-radius:999px;background:#faf9fd;color:#59458f;font-size:11px;font-weight:750;cursor:pointer}
 .active-spotlight-footer>button[aria-pressed="true"]{background:#eee8ff;border-color:#d8cdf4;color:#4b2c9b}
 .active-spotlight-open:focus-visible,.active-spotlight-footer>button:focus-visible{outline:3px solid #8b72d7;outline-offset:3px}
+
+
+/* Project catalogue: clear Play Store-style identity and compact project cards */
+.app-brand-mark{display:grid;place-items:center;width:100%;height:100%;border-radius:inherit;background:linear-gradient(145deg,#5b35c8,#26145c);color:#fff;font:800 15px/1 Manrope,sans-serif;letter-spacing:-.07em;text-shadow:0 1px 2px #0002}
+.app-icon.large .app-brand-mark{font-size:21px}
+.app-icon.cinema{background:#f1eaff}.app-icon.bible{background:#fff1e8}.app-icon.homework{background:#e9f4ff}.app-icon.food{background:#fff0e4}
+.app-icon.cinema .app-brand-mark{background:linear-gradient(145deg,#6735c8,#27154f)}
+.app-icon.bible .app-brand-mark{background:linear-gradient(145deg,#c76b3d,#7b351c)}
+.app-icon.homework .app-brand-mark{background:linear-gradient(145deg,#3684c9,#17436f)}
+.app-icon.food .app-brand-mark{background:linear-gradient(145deg,#d67a35,#803b18)}
+.app-icon.news .app-brand-mark{background:linear-gradient(145deg,#d95b38,#8c271a)}
+.app-icon.tv .app-brand-mark{background:linear-gradient(145deg,#385fcb,#1b2c72)}
+.app-icon.online .app-brand-mark{background:linear-gradient(145deg,#2185a7,#17456b)}
+.app-icon.market .app-brand-mark{background:linear-gradient(145deg,#b87b27,#714514)}
+.app-icon.prynce .app-brand-mark{background:linear-gradient(145deg,#8b4acb,#42156d)}
+.app-icon.jewel .app-brand-mark{background:linear-gradient(145deg,#c65b91,#6b214a)}
+.app-card{min-height:132px}
+.app-card-main{min-height:66px}
+.app-card-footer{min-height:28px}
+.active-project-mark{display:grid;place-items:center;width:78px;height:78px;border-radius:23px;background:linear-gradient(145deg,#5b35c8,#211b59);color:#fff;font:800 25px/1 Manrope,sans-serif;letter-spacing:-.07em;box-shadow:0 9px 20px #211b592b}
+.active-artwork-cinema .active-project-mark{background:linear-gradient(145deg,#6735c8,#27154f)}
+.active-artwork-bible .active-project-mark{background:linear-gradient(145deg,#c76b3d,#7b351c)}
+.active-artwork-homework .active-project-mark{background:linear-gradient(145deg,#3684c9,#17436f)}
+.active-artwork-food .active-project-mark{background:linear-gradient(145deg,#d67a35,#803b18)}
+@media(max-width:760px){.app-card{min-height:0}.app-brand-mark{font-size:14px}.active-project-mark{width:68px;height:68px;border-radius:20px;font-size:22px}}
