@@ -31,7 +31,7 @@ export default function ActiveUpgrade({ apps, onOpen, onCategory, onSave, savedI
     </div>
     {picks.length > 0 && <div className="active-spotlight-grid">
       {picks.map((app, index) => <article className={`active-spotlight active-spotlight-${index + 1}`} key={app.id}>
-        <button className="active-spotlight-open" onClick={() => onOpen(app)} aria-label={`View ${app.name} details`}>
+        <button className="active-spotlight-open" onClick={() => onOpen(app)} title={`View ${app.name} details`}>
           <Artwork app={app}/>
           <span className="active-spotlight-content"><small>{app.category} · {app.kind}</small><b>{app.name}</b><span>{app.summary}</span><span className="active-spotlight-status"><i className={app.url || app.downloadUrl ? 'is-available' : 'is-building'}/>{app.status}</span><em>{app.downloadUrl ? 'View release' : 'Open experience'} <ArrowUpRight size={15}/></em></span>
         </button>
